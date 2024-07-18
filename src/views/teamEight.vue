@@ -1,0 +1,289 @@
+<template>
+  <div class="main">
+    <div class="titlebox">
+      <div>1</div>
+      <div>比赛名称</div>
+      <div>3</div>
+    </div>
+    <div class="setbox">
+      <div>
+        语音播报
+        <el-switch
+          v-model="voicevalue"
+          active-color="#13ce66"
+          inactive-color="#ff4949"
+        >
+        </el-switch>
+      </div>
+      <div>
+        <i class="el-icon-s-tools"></i>
+      </div>
+    </div>
+    <div class="contentbox">
+      <el-checkbox-group
+        v-model="checkList"
+        @change="handleCheckedCitiesChange"
+      >
+        <div class="matchbox" v-for="(item, index) in matchList" :key="index">
+          <div class="timebox">00:00:00</div>
+          <div class="statusbox">
+            <div class="signbox">{{ index + 1 }}</div>
+            <div class="tipsbox1" v-if="item.status == 1"></div>
+            <div class="tipsbox2" v-else></div>
+          </div>
+          <div class="viewbox">
+            <!-- <div class="depletebox"></div> -->
+            <div class="numbox">2</div>
+            <div class="namebox">张三</div>
+          </div>
+          <div class="checkView">
+            <div>队伍名称</div>
+            <!-- <el-checkbox :label="item.id" :key="item.id">{{
+              item.name
+            }}</el-checkbox> -->
+            <el-checkbox :label="item.id" :key="item.id"></el-checkbox>
+          </div>
+        </div>
+      </el-checkbox-group>
+    </div>
+    <div class="operatebox">
+      <div class="text">1</div>
+      <div>2</div>
+      <div>3</div>
+      <div>4</div>
+      <div>1</div>
+      <div>2</div>
+      <div>3</div>
+      <div>4</div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      voicevalue: true,
+      matchList: [
+        {
+          id: 1,
+          name: "选手1",
+          status: 1,
+        },
+        {
+          id: 2,
+          name: "选手2",
+          status: 1,
+        },
+        {
+          id: 3,
+          name: "选手3",
+          status: 0,
+        },
+        {
+          id: 4,
+          name: "选手4",
+          status: 0,
+        },
+        {
+          id: 5,
+          name: "选手1",
+          status: 1,
+        },
+        {
+          id: 6,
+          name: "选手2",
+          status: 1,
+        },
+        {
+          id: 7,
+          name: "选手3",
+          status: 0,
+        },
+        {
+          id: 8,
+          name: "选手4",
+          status: 0,
+        },
+      ],
+      checkList: [],
+    };
+  },
+  methods: {
+    handleCheckedCitiesChange(val) {
+      console.log(val);
+    },
+  },
+};
+</script>
+<style>
+.el-checkbox .el-checkbox__inner {
+  width: 18px; 
+  height: 18px; 
+}
+</style>
+<style scoped>
+/* 定义开启状态时的边框颜色 */
+::v-deep .el-switch__core:not(.is-checked) {
+  border: 1px solid white !important; /* 关闭状态边框颜色 */
+}
+
+/* 定义关闭状态时的边框颜色 */
+.el-switch__core.is-checked {
+  border: 1px solid white !important; /* 开启状态边框颜色 */
+}
+::v-deep .el-checkbox-group {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: black !important;
+  font-size: 16px;
+}
+::v-deep .el-checkbox__label{
+	padding: 0;
+	width: 0;
+	font-size: 0;
+}
+
+</style>
+<style lang="scss" scoped>
+.main {
+  width: 100%;
+  height: 100%;
+  background-color: aqua;
+  font-size: 20px;
+  position: relative;
+}
+.titlebox {
+  width: 100%;
+  height: 80px;
+  line-height: 80px;
+  border: 1px solid #999;
+  font-size: 20px;
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 40px;
+}
+.setbox {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 40px;
+}
+.contentbox {
+  width: 83%;
+  height: 80%;
+  // height: 600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  background-color: aquamarine;
+}
+.matchbox {
+  width: 330px;
+  height: 320px;
+  border: 1px solid #999;
+  margin-top: 30px;
+}
+.timebox {
+  width: 100%;
+  height: 50px;
+  line-height: 50px;
+  text-align: center;
+  background-color: #fff;
+  color: black;
+  font-size: 20px;
+}
+.statusbox {
+  width: 50px;
+  // height: 50px;
+  // background-color: rgb(0, 255, 85);
+}
+.signbox {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  border-radius: 50%;
+  // border: 1px solid green;
+  font-size: 20px;
+  margin: 0 auto;
+  background-color: rgb(42, 22, 112);
+  color: rgb(212, 184, 242);
+  font-weight: 800;
+}
+.tipsbox1 {
+  width: 15px;
+  height: 15px;
+  background-color: rgb(0, 219, 239);
+  border-radius: 50%;
+  margin: 0 auto;
+  margin-top: 6px;
+}
+.tipsbox2 {
+  width: 15px;
+  height: 15px;
+  background-color: #999;
+  border-radius: 50%;
+  margin: 0 auto;
+  margin-top: 6px;
+}
+.viewbox {
+  width: 100%;
+  height: 50%;
+  // background-color: burlywood;
+  display: flex;
+  flex-direction: column;
+  // justify-content: center;
+  align-items: center;
+}
+.depletebox {
+}
+.numbox {
+  // flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  -webkit-text-stroke: 1px rgb(247, 93, 3);
+  text-stroke: 1px rgb(247, 93, 3);
+
+  /* 其他样式 */
+  background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
+  color: transparent;
+  -webkit-background-clip: text;
+  // color: rgb(236, 17, 17);
+  font-size: 90px;
+  font-weight: bold;
+}
+.namebox {
+  width: 80%;
+  // line-height: 40px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: rgb(221, 221, 231);
+  border-bottom: 4px solid rgb(209, 204, 226);
+}
+.checkView {
+  width: 80%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  line-height: 40px;
+  margin: 0 auto;
+}
+.operatebox {
+  width: 100%;
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  box-sizing: border-box;
+  padding: 0 40px;
+  display: flex;
+}
+</style>
