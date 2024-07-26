@@ -1,9 +1,13 @@
 <template>
   <div class="main">
+    <div class="mainbox">
+      <div class="logbox"></div>
     <div class="titlebox">
-      <div>九格体育科技</div>
-      <div>比赛设置</div>
-      <div class="listbox">1</div>
+      <div class="headbox"></div>
+    </div>
+    <div class="listbox">
+      <div class="list1"></div>
+      <div class="list2"></div>
     </div>
     <div class="installbox">
       <div class="install">
@@ -34,16 +38,19 @@
             </template>
           </el-select>
         </div>
-        <div class="setbox" v-if="modeVal ==2 || modeVal == ''">
+        <div class="setbox" v-if="modeVal == 2 || modeVal == ''">
           <div class="tipsbox">数量</div>
           <el-input v-model="num" placeholder="请输入内容"></el-input>
         </div>
-        <div class="timebox setbox" v-if="modeVal == 1 || modeVal == 2 ||modeVal == ''">
+        <div
+          class="timebox setbox"
+          v-if="modeVal == 1 || modeVal == 2 || modeVal == ''"
+        >
           <div class="tipsbox">时间设置</div>
           <el-input v-model="minutes"></el-input> 分
           <el-input v-model="seconds"></el-input> 秒
         </div>
-        <div class="timebox setbox" v-if="modeVal == 1 "></div>
+        <div class="timebox setbox" v-if="modeVal == 1"></div>
       </div>
       <div class="install">
         <div class="setbox">
@@ -72,7 +79,7 @@
         </div>
         <div class="setbox">
           <div class="tipsbox">比赛类型</div>
-          <el-select v-model="typeVal" @click="typeFun" placeholder="请选择">
+          <el-select v-model="typeVal" @change="typeFun" placeholder="请选择">
             <el-option
               v-for="item in typeOptions"
               :key="item.value"
@@ -84,7 +91,7 @@
         </div>
         <div class="setbox">
           <div class="tipsbox">对战人数</div>
-          <el-select v-model="numberVal" placeholder="请选择">
+          <el-select v-model="numberVal" @change="battleFun" placeholder="请选择">
             <el-option
               v-for="item in numberOptions"
               :key="item.value"
@@ -99,12 +106,14 @@
     <!-- 选手设备管理 -->
     <div class="managebox">
       <div class="managetitle">
-        选手设备管理 <el-button type="primary">全部断开</el-button>
+        选手设备管理 
+        <!-- <el-button type="primary">全部断开</el-button> -->
+        <div class="operatebox">全部断开</div>
       </div>
       <!--2人PK -->
-      <div class="twobox" v-if="false">
+      <div class="twobox" v-if="typeVal == 2&&numberVal == 1">
         <div class="two">
-          <div>位置1</div>
+          <div style="margin:10px 0 0 0px">位置1</div>
           <div v-for="(item, index) in twoposition1" :key="index">
             <el-select
               v-model="item.position"
@@ -124,7 +133,7 @@
           </div>
         </div>
         <div class="two">
-          <div>位置2</div>
+          <div style="margin:10px 0 0 0px">位置2</div>
           <div v-for="(item, index) in twoposition2" :key="index">
             <el-select
               v-model="item.position"
@@ -143,13 +152,13 @@
             </el-select>
           </div>
         </div>
-        <div class="two"></div>
-        <div class="two"></div>
+        <div class="two1"></div>
+        <div class="two1"></div>
       </div>
       <!-- 4人PK -->
-      <div class="fourbox" v-if="false">
+      <div class="fourbox" v-if="typeVal == 2&&numberVal == 2">
         <div class="four">
-          <div>位置1</div>
+          <div style="margin:10px 0 0 0px">位置1</div>
           <div v-for="(item, index) in fourposition1" :key="index">
             <el-select
               v-model="item.position"
@@ -169,7 +178,7 @@
           </div>
         </div>
         <div class="four">
-          <div>位置2</div>
+          <div style="margin:10px 0 0 0px">位置2</div>
           <div v-for="(item, index) in fourposition2" :key="index">
             <el-select
               v-model="item.position"
@@ -189,7 +198,7 @@
           </div>
         </div>
         <div class="four">
-          <div>位置3</div>
+          <div style="margin:10px 0 0 0px">位置3</div>
           <div v-for="(item, index) in fourposition3" :key="index">
             <el-select
               v-model="item.position"
@@ -209,7 +218,7 @@
           </div>
         </div>
         <div class="four">
-          <div>位置4</div>
+          <div style="margin:10px 0 0 0px">位置4</div>
           <div v-for="(item, index) in fourposition4" :key="index">
             <el-select
               v-model="item.position"
@@ -230,13 +239,14 @@
         </div>
       </div>
       <!-- 多人PK -->
-      <div class="multiplebox">
+      <div class="multiplebox" v-if="typeVal == 1">
         <div
           v-for="(item, index) in multipleList"
           :key="index"
           class="smallMultiple"
         >
-          <div>位置1</div>
+        <div class="tiplebox">
+          <div>{{ item.name }}</div>
           <el-select
             v-model="item.mac"
             placeholder="请选择"
@@ -254,7 +264,9 @@
           </el-select>
         </div>
       </div>
+      </div>
     </div>
+  </div>
   </div>
 </template>
 
@@ -313,27 +325,27 @@ export default {
       // 多人pk
       numberOptions1: [
         {
-          value: "1",
+          value: "2",
           label: "2",
         },
         {
-          value: "2",
+          value: "4",
           label: "4",
         },
         {
-          value: "3",
+          value: "8",
           label: "8",
         },
         {
-          value: "4",
+          value: "16",
           label: "16",
         },
         {
-          value: "5",
+          value: "32",
           label: "32",
         },
         {
-          value: "6",
+          value: "60",
           label: "60",
         },
       ],
@@ -532,66 +544,66 @@ export default {
 
       //多人pk列表------------------------------------
       multipleList: [
-        {
-          id: "1",
-          name: "位置1",
-          mac: "",
-        },
-        {
-          id: "2",
-          name: "位置2",
-          mac: "",
-        },
-        {
-          id: "3",
-          name: "位置3",
-          mac: "",
-        },
-        {
-          id: "4",
-          name: "位置4",
-          mac: "",
-        },
-        {
-          id: "5",
-          name: "位置5",
-          mac: "",
-        },
-        {
-          id: "6",
-          name: "位置6",
-          mac: "",
-        },
-        {
-          id: "7",
-          name: "位置1",
-          mac: "",
-        },
-        {
-          id: "8",
-          name: "位置2",
-          mac: "",
-        },
-        {
-          id: "9",
-          name: "位置3",
-          mac: "",
-        },
-        {
-          id: "10",
-          name: "位置4",
-          mac: "",
-        },
-        {
-          id: "11",
-          name: "位置5",
-          mac: "",
-        },
-        {
-          id: "12",
-          name: "位置6",
-          mac: "",
-        },
+        // {
+        //   id: "1",
+        //   name: "位置1",
+        //   mac: "",
+        // },
+        // {
+        //   id: "2",
+        //   name: "位置2",
+        //   mac: "",
+        // },
+        // {
+        //   id: "3",
+        //   name: "位置3",
+        //   mac: "",
+        // },
+        // {
+        //   id: "4",
+        //   name: "位置4",
+        //   mac: "",
+        // },
+        // {
+        //   id: "5",
+        //   name: "位置5",
+        //   mac: "",
+        // },
+        // {
+        //   id: "6",
+        //   name: "位置6",
+        //   mac: "",
+        // },
+        // {
+        //   id: "7",
+        //   name: "位置1",
+        //   mac: "",
+        // },
+        // {
+        //   id: "8",
+        //   name: "位置2",
+        //   mac: "",
+        // },
+        // {
+        //   id: "9",
+        //   name: "位置3",
+        //   mac: "",
+        // },
+        // {
+        //   id: "10",
+        //   name: "位置4",
+        //   mac: "",
+        // },
+        // {
+        //   id: "11",
+        //   name: "位置5",
+        //   mac: "",
+        // },
+        // {
+        //   id: "12",
+        //   name: "位置6",
+        //   mac: "",
+        // },
       ],
 
       // 设备列表mac
@@ -612,15 +624,37 @@ export default {
     };
   },
   methods: {
-   // 比赛模式
-   modeFun(val){
+    // 比赛模式
+    modeFun(val) {},
+    // 比赛类型
+    typeFun(val) {
+      // 
+      this.numberVal = ''
+      if (val == 1) {
+        this.numberOptions = this.numberOptions1;
+      } else if (val == 2) {
+        this.numberOptions = this.numberOptions2;
+      }
+    },
+    // 对战人数
+    battleFun(val){
+      this.multipleList = []
+      // 多人对战
+      if(this.typeVal == 1){
+        for(let i =0;i<val;i++){
+          let obj = {}
+          obj.id = i+1
+          obj.name = '位置' + obj.id
+          obj.mac = ''
+          this.multipleList.push(obj)
+        }
+        console.log(this.multipleList,'multipleListmultipleList')
+      }
+      // 双人PK
+      if(this.type == 2){
 
-   },
-   // 比赛类型
-   typeFun(val){
-    // 
-
-   },
+      }
+    },
     // 2人团体赛
     handleTwoChange1(event, index) {
       if (event && event != "") {
@@ -923,7 +957,6 @@ export default {
 ::v-deep .setbox .el-input {
   width: 280px;
   margin-top: 5px;
- 
 }
 ::v-deep .setbox .el-input__inner {
   width: 280px;
@@ -932,12 +965,11 @@ export default {
   margin-top: 5px;
   border: none !important;
   box-shadow: none !important;
-  background-color: rgba(68,98,158,0.7) !important;
+  background-color: rgba(68, 98, 158, 0.7) !important;
 }
 ::v-deep .el-input {
   width: 250px;
   margin-top: 5px;
- 
 }
 ::v-deep .el-input__inner {
   width: 250px;
@@ -946,7 +978,7 @@ export default {
   margin-top: 5px;
   border: none !important;
   box-shadow: none !important;
-  background-color: rgba(68,98,158,0.7) !important;
+  background-color: rgba(68, 98, 158, 0.7) !important;
 }
 
 ::v-deep .timebox .el-input {
@@ -965,85 +997,206 @@ export default {
 .main {
   width: 100%;
   height: 100%;
-  // background-color: aqua;
+  overflow-y: hidden;
+  background: url('../assets/PC-beijing.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.mainbox{
+  width: 100%;
+  height: 100%;
   font-size: 20px;
+  overflow-y: auto;
+  color: white;
+  position: relative;
 }
 .titlebox {
   width: 100%;
-  height: 90px;
-  line-height: 90px;
-  border: 1px solid #999;
-  font-size: 20px;
+  height: 120px;
   display: flex;
-  justify-content: space-between;
+  // justify-content: space-between;
   box-sizing: border-box;
   padding: 0 40px;
+  background: url('../assets/installTitle.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.logbox{
+  width: 220px;
+  height: 60px;
+  display: flex;
+  float: right;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: url('../assets/PC-logo.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.headbox{
+  width:550px;
+  height: 70px;
+  background: url('../assets/installHead.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  // background-color: aqua;
+  margin: 0 auto;
+  margin-top: 20px;
 }
 .listbox {
-  width: 200px;
-  height: 100%;
-  background-color: aqua;
+  width: 160px;
+  height: 55px;
+  // background-color: aqua;
   display: flex;
+  justify-content: space-between;
+  float: right;
+  position: absolute;
+  top: 30px;
+  right: 30px;
+}
+.list1{
+  width:60px;
+  height: 45px;
+  background: url('../assets/PC-icon1.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list1:hover{
+  width:60px;
+  height: 45px;
+  background: url('../assets/PC-icon2.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2{
+  width:60px;
+  height: 45px;
+  background: url('../assets/PC-icon6.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2:hover{
+  width:60px;
+  height: 45px;
+  background: url('../assets/PC-icon5.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .installbox {
-  margin-top: 50px;
-  width: 100%;
+  width:100%;
+  margin-top: 30px;
+  margin: 0 auto;
+  box-sizing: border-box;
   // box-sizing: border-box;
   // padding: 0 40px;
   // display: flex;
   // justify-content: space-between;
 }
 .install {
-  width: 82%;
+  // width: 82%;
+  width:1560px;
   box-sizing: border-box;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
+  
 }
 .setbox {
   width: 280px;
   height: 100px;
-  background-color: aqua;
-  //padding: 10px;
+  background: url('../assets/installicon2.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 10px 0;
   // text-align: center;
 }
-.tipsbox{
-  margin-left: 10px;
+.tipsbox {
+  // margin-left: 10px;
 }
 .managebox {
-  width: 82%;
+  // width: 82%;
+  width:1560px;
   box-sizing: border-box;
   margin: 0 auto;
   margin-top: 30px;
+  
+}
+.managetitle{
+  line-height: 40px;
+  display: flex;
+}
+.operatebox{
+  width:120px;
+  height:45px;
+  line-height: 40px;
+  text-align: center;
+  font-size: 18px;
+  background: url('../assets/installicon1.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin-left: 20px;
 }
 // 2人团体赛
 .twobox {
-  width: 100%;
+  // width: 100%;
+  width: 1540px;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
+  margin-top: 10px;
 }
 .two {
   width: 250px;
+  background: url('../assets/installicon2.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  
+}
+.two1 {
+  width: 250px;
+  
 }
 // 4人团体赛
 .fourbox {
-  width: 100%;
+  width: 1540px;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
+  margin-top: 10px;
+  // background-color: aqua;
 }
 .four {
   width: 250px;
+  background: url('../assets/installicon2.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .multiplebox {
   width: 100%;
   display: flex;
-  justify-content: space-between;
+  margin-top: 10px;
+  // justify-content: space-between;
   flex-wrap: wrap;
+  // background: url('../assets/installicon2.png');
+  // background-repeat: no-repeat;
+  // background-size: 100% 100%;
 }
 .smallMultiple {
-  width: 250px;
+  width: 260px;
   margin-bottom: 15px;
+  // margin-left: 2px;
+  box-sizing: border-box;
+
+}
+.tiplebox{
+  width: 250px;
+  background: url('../assets/installicon2.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  // background-color: blue;
+ margin: 0 auto;
+ padding-top: 10px;
+ box-sizing: border-box;
+
 }
 </style>

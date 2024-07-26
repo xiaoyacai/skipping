@@ -1,9 +1,14 @@
 <template>
   <div class="main">
+    <div class="logbox"></div>
+    <div class="teambox1">组号</div>
     <div class="titlebox">
-      <div>1</div>
-      <div>比赛名称</div>
-      <div>3</div>
+      <div class="headbox"></div>
+    </div>
+    <div class="teambox2">小组名称</div>
+    <div class="listbox">
+      <div class="list1"></div>
+      <div class="list2"></div>
     </div>
     <div class="setbox">
       <div>
@@ -16,7 +21,6 @@
         </el-switch>
       </div>
       <div>
-        <i class="el-icon-s-tools"></i>
       </div>
     </div>
     <!-- 内容 -->
@@ -51,12 +55,12 @@
           <div class="left">张三</div>
         </div>
         <div class="vsbox">
-          <div class="tipbox">VS</div>
+          <div class="tipbox"></div>
         </div>
         <div class="matchbox">
           <div class="left">张三</div>
           <div class="right">
-            <div class="topbox">
+            <div class="topbox1">
               <div class="mark">
                 <div class="signbox">1</div>
                 <div class="tipsbox1" v-if="group2.status == 1"></div>
@@ -124,14 +128,14 @@
     </div>
     <!-- 按钮操作 -->
     <div class="operatebox">
-      <div class="text">1</div>
-      <div>2</div>
-      <div>3</div>
-      <div>4</div>
-      <div>1</div>
-      <div>2</div>
-      <div>3</div>
-      <div>4</div>
+      <div class="musicbox">1</div>
+      <div class="box">2</div>
+      <div class="box">3</div>
+      <div class="box">4</div>
+      <div class="box">1</div>
+      <div class="box">2</div>
+      <div class="box">3</div>
+      <div class="box">4</div>
     </div>
   </div>
 </template>
@@ -287,20 +291,111 @@ export default {
 .main {
   width: 100%;
   height: 100%;
-  background-color: aqua;
+  overflow-y: hidden;
+  background: url("../assets/PC-beijing.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   font-size: 20px;
   position: relative;
 }
 .titlebox {
   width: 100%;
-  height: 80px;
-  line-height: 80px;
-  border: 1px solid #999;
-  font-size: 20px;
+  height: 120px;
   display: flex;
-  justify-content: space-between;
+  // justify-content: space-between;
   box-sizing: border-box;
   padding: 0 40px;
+  background: url("../assets/installTitle.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.logbox {
+  width: 220px;
+  height: 60px;
+  display: flex;
+  float: right;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: url("../assets/PC-logo.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.teambox1 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+
+  position: absolute;
+  top: 20px;
+  left: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+.teambox2 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+  position: absolute;
+  top: 20px;
+  right: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+.headbox {
+  width: 630px;
+  height: 70px;
+  background: url("../assets/PC-headIcon.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  // background-color: aqua;
+  margin: 0 auto;
+  margin-top: 20px;
+}
+
+.listbox {
+  width: 160px;
+  height: 55px;
+  // background-color: aqua;
+  display: flex;
+  justify-content: space-between;
+  float: right;
+  position: absolute;
+  top: 30px;
+  right: 30px;
+}
+.list1 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon3.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list1:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon4.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon6.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon5.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .setbox {
   width: 100%;
@@ -312,19 +407,21 @@ export default {
 .contentbox {
   width: 80%;
   // height: 560px;
-  height: 66%;
-  background-color: rgb(11, 197, 11);
+  height: 65%;
   margin: 0 auto;
+  background: url('../assets/PC-icon11.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   //   display: flex;
   //   justify-content: space-between;
-  margin-top: 50px;
-  padding: 50px;
+  margin-top: 90px;
+  padding: 60px 50px 50px 50px;
   box-sizing: border-box;
 }
 .content {
   width: 100%;
   height: 100%;
-  background-color: rgb(12, 94, 12);
+  // background-color: rgb(12, 94, 12);
   display: flex;
   justify-content: space-between;
   position: relative;
@@ -332,15 +429,17 @@ export default {
 .timebox {
   width: 100%;
   position: absolute;
-  top: -90px;
+  top: -125px;
 }
 .time {
   width: 40%;
-  height: 80px;
-  line-height: 80px;
-  background-color: chartreuse;
+  height: 100px;
+  line-height: 100px;
   margin: 0 auto;
   text-align: center;
+  background: url('../assets/timeIcon1.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .matchbox {
   width: 540px;
@@ -355,22 +454,29 @@ export default {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: aqua;
+ 
 }
 .topbox {
   width: 100%;
   // height: 220px;
-  // background-color: chocolate;
+ 
   display: flex;
   //   justify-content: space-between;
   position: relative;
+}
+.topbox1 {
+  // height: 220px;
+  width: 100%;
+  text-align: right;
+ 
 }
 .mark{
   // width: 50px;
   // float:right;
   // background-color:red;
-  position: absolute;
-  right: 0;
+  // position: absolute;
+  // right: 0;
+  float: right;
 }
 .signbox {
   width: 50px;
@@ -384,6 +490,7 @@ export default {
   background-color: rgb(42, 22, 112);
   color: rgb(212, 184, 242);
   font-weight: 800;
+ 
 }
 .tipsbox1 {
   width: 18px;
@@ -403,7 +510,6 @@ export default {
 }
 .num {
   width: 80%;
- // background-color: #ff512f;
   margin: auto;
   text-align: center;
 }
@@ -541,10 +647,22 @@ export default {
   width: 100%;
   position: absolute;
   left: 0;
-  bottom: 30px;
+  bottom: 10px;
   box-sizing: border-box;
-  padding: 0 40px;
+  padding: 0 30px;
   display: flex;
+  justify-content: space-between;
+ // background-color: aqua;
+}
+.musicbox{
+  width:260px;
+  height: 55px;
+  background-color: aqua;
+}
+.box{
+  width:180px;
+  height: 55px;
+  background-color: aqua;
 }
 .text {
   -webkit-text-stroke: 1px black;

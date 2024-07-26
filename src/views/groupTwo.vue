@@ -1,9 +1,14 @@
 <template>
   <div class="main">
+    <div class="logbox"></div>
+    <div class="teambox1">组号</div>
     <div class="titlebox">
-      <div>1</div>
-      <div>比赛名称</div>
-      <div>3</div>
+      <div class="headbox"></div>
+    </div>
+    <div class="teambox2">小组名称</div>
+    <div class="listbox">
+      <div class="list1"></div>
+      <div class="list2"></div>
     </div>
     <div class="setbox">
       <div>
@@ -26,8 +31,8 @@
       </div> -->
       <div class="content">
         <div class="timebox">
-        <div class="time">00:00:00</div>
-      </div>
+          <div class="time">00:00:00</div>
+        </div>
         <div class="matchbox">
           <div class="topbox">
             <div>
@@ -284,20 +289,111 @@ export default {
 .main {
   width: 100%;
   height: 100%;
-  background-color: aqua;
+  overflow-y: hidden;
+  background: url("../assets/PC-beijing.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   font-size: 20px;
   position: relative;
 }
 .titlebox {
   width: 100%;
-  height: 80px;
-  line-height: 80px;
-  border: 1px solid #999;
-  font-size: 20px;
+  height: 120px;
   display: flex;
-  justify-content: space-between;
+  // justify-content: space-between;
   box-sizing: border-box;
   padding: 0 40px;
+  background: url("../assets/installTitle.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.logbox {
+  width: 220px;
+  height: 60px;
+  display: flex;
+  float: right;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: url("../assets/PC-logo.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.teambox1 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+
+  position: absolute;
+  top: 20px;
+  left: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+.teambox2 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+  position: absolute;
+  top: 20px;
+  right: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+.headbox {
+  width: 630px;
+  height: 70px;
+  background: url("../assets/PC-headIcon.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  // background-color: aqua;
+  margin: 0 auto;
+  margin-top: 20px;
+}
+
+.listbox {
+  width: 160px;
+  height: 55px;
+  // background-color: aqua;
+  display: flex;
+  justify-content: space-between;
+  float: right;
+  position: absolute;
+  top: 30px;
+  right: 30px;
+}
+.list1 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon3.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list1:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon4.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon6.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.list2:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon5.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .setbox {
   width: 100%;

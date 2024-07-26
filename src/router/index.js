@@ -46,7 +46,7 @@ const routes = [
     name:'musicSet',
     component: () => import('../views/musicSet.vue')
   },
-  // 比赛场次
+  // 16人比赛场次
   {
     path:'/competition',
     name:'competition',
