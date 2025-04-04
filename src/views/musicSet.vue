@@ -2,91 +2,81 @@
   <div class="main">
     <div class="mainbox">
       <div class="logbox"></div>
-    <div class="titlebox">
-      <div class="headbox"></div>
+      <div class="titlebox">
+        <div class="headbox"></div>
+      </div>
+      <div class="listbox">
+        <div class="list1" @click="back"></div>
+        <!-- <div class="list2"></div> -->
+      </div>
+      <!-- 上传音乐 -->
+      <div class="uploadbox">
+        <el-upload
+          class="custom-upload"
+          action="#"
+          :on-change="change"
+          :on-preview="handlePreview"
+          :on-remove="handleRemove"
+          :before-remove="beforeRemove"
+          multiple
+          :limit="1"
+          :auto-upload="false"
+          :on-exceed="handleExceed"
+          :file-list="fileList"
+        >
+          <!-- <el-button size="small" type="primary">点击上传</el-button> -->
+          <div class="operatebox">点击上传</div>
+          <div slot="tip" class="el-upload__tip">
+            只能上传jpg/png文件，且不超过500kb
+          </div>
+        </el-upload>
+      </div>
+      <div class="tablecontainer">
+        <el-table
+          :data="List"
+          border
+          style="width: 100%"
+          max-height="540"
+          class="table-style"
+        >
+          <el-table-column type="index" label="序号" width="100" align="center">
+          </el-table-column>
+          <el-table-column prop="filename" label="名称" align="center">
+          </el-table-column>
+          <el-table-column prop="longTime" label="时长" align="center">
+          </el-table-column>
+          <el-table-column prop="address" label="操作" align="center">
+            <template v-slot="{ row }">
+              <div class="box1" v-if="row.status == 0" @click="select1(row)">
+                选择
+              </div>
+              <div class="box2" v-if="row.status == 1" @click="select2(row)">
+                已选择
+              </div>
+              <!-- <el-button type="primary" @click="select(row)">主要按钮</el-button> -->
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
-    <div class="listbox">
-      <div class="list1"></div>
-      <!-- <div class="list2"></div> -->
-    </div>
-    <!-- 上传音乐 -->
-    <div class="uploadbox">
-      <el-upload
-        class="custom-upload"
-        action="#"
-        :on-preview="handlePreview"
-        :on-remove="handleRemove"
-        :before-remove="beforeRemove"
-        multiple
-        :limit="3"
-        :on-exceed="handleExceed"
-        :file-list="fileList"
-      >
-        <!-- <el-button size="small" type="primary">点击上传</el-button> -->
-        <div class="operatebox">点击上传</div>
-        <div slot="tip" class="el-upload__tip">
-          只能上传jpg/png文件，且不超过500kb
-        </div>
-      </el-upload>
-    </div>
-    <div class="tablebox">
-      <el-table
-        :data="List"
-        border
-        style="width: 100%"
-        max-height="540"
-        class="table-style"
-      >
-        <el-table-column type="index" label="序号" width="100" align="center">
-        </el-table-column>
-        <el-table-column prop="name" label="名称" align="center">
-        </el-table-column>
-        <el-table-column prop="time" label="时长" align="center">
-        </el-table-column>
-        <el-table-column prop="address" label="操作" align="center">
-          <template v-slot="{ row }">
-            <div class="box1"  @click="select(row)">选择</div>
-            <!-- <el-button type="primary" @click="select(row)">主要按钮</el-button> -->
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
-  </div>
   </div>
 </template>
 
 <script>
+import { getUpload, getMusicList, selectMusic } from "../api/index";
 export default {
   data() {
     return {
       // fileList: [],
-      fileList: [{name: 'food.jpeg', url: 'https://fuss10.elemecdn.com/3/63/4e7f3a15429bfda99bce42a18cdd1jpeg.jpeg?imageMogr2/thumbnail/360x360/format/webp/quality/100'}, {name: 'food2.jpeg', url: 'https://fuss10.elemecdn.com/3/63/4e7f3a15429bfda99bce42a18cdd1jpeg.jpeg?imageMogr2/thumbnail/360x360/format/webp/quality/100'}],
-      List: [
-        {
-          name: "Morning Energy",
-          time: "03:17",
-        },
-        {
-          name: "Morning Energy",
-          time: "03:17",
-        },
-        {
-          name: "Morning Energy",
-          time: "03:17",
-        },
-        {
-          name: "Morning Energy",
-          time: "03:17",
-        },
-        {
-          name: "Morning Energy",
-          time: "03:17",
-        },
-      ],
+      fileList: [],
+      List: [],
     };
   },
+  mounted() {
+    this.getList();
+  },
   methods: {
-    select(row) {},
+    // 移除
     handleRemove(file, fileList) {
       console.log(file, fileList);
     },
@@ -95,7 +85,7 @@ export default {
     },
     handleExceed(files, fileList) {
       this.$message.warning(
-        `当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${
+        `当前限制选择 1 个文件，本次选择了 ${files.length} 个文件，共选择了 ${
           files.length + fileList.length
         } 个文件`
       );
@@ -103,9 +93,114 @@ export default {
     beforeRemove(file, fileList) {
       return this.$confirm(`确定移除 ${file.name}?`);
     },
+    // 获取音乐列表
+    async getList() {
+      let res = await getMusicList();
+      console.log(res, "------");
+      let arr = res.data.data;
+      for (let i = 0; i < arr.length; i++) {
+        let longTime = this.formatSecondsAsMMSS(arr[i].long);
+        arr[i].longTime = longTime;
+      }
+      this.List = arr;
+    },
+    formatSecondsAsMMSS(seconds) {
+      // 计算分钟和秒
+      const minutes = Math.floor(seconds / 60); // 计算分钟
+      const remainingSeconds = seconds % 60; // 计算剩余秒数
+
+      // 将分钟和秒转换为字符串，并确保它们都是两位数
+      const minutesStr = minutes.toString().padStart(2, "0");
+      const secondsStr = remainingSeconds.toString().padStart(2, "0");
+
+      // 返回格式化的字符串
+      return `${minutesStr}:${secondsStr}`;
+    },
+    // 选择
+    async select1(row) {
+      let res = await selectMusic({
+        id: row.id,
+      });
+      if (res.result == 1) {
+        // this.$message.success(res.message)
+        this.$message({
+          message: res.message,
+          type: "success",
+          customClass: "warning-message",
+        });
+        this.getList();
+      } else {
+        // this.$message.error(res.message);
+        this.$message({
+          message: res.message,
+          type: "error",
+          customClass: "warning-message",
+        });
+      }
+    },
+    select2(row) {},
+    // 上传文件时触发
+    async change(file, fileList) {
+      console.log(file,'------')
+      let res = await getUpload({
+        file: file.raw,
+      });
+      if (res.result == 1) {
+        // this.$message.success(res.message)
+        this.$message({
+          message: res.message,
+          type: "success",
+          customClass: "warning-message",
+        });
+        this.getList();
+      } else {
+        // this.$message.error(res.message);
+        this.$message({
+          message: res.message,
+          type: "error",
+          customClass: "warning-message",
+        });
+      }
+      this.fileList = []
+    },
+    back(){
+      // this.$router.push("/teamEight");
+      this.$router.go(-1)
+     
+    }
   },
 };
 </script>
+<style>
+.tablecontainer .el-table .el-table__row {
+  border-bottom: 1px solid white !important;
+}
+.tablecontainer .el-table .el-table__body tr.el-table__row {
+  border-bottom: 1px solid white;
+}
+
+.tablecontainer .el-table .el-table__body td {
+  border-bottom: 1px solid white;
+}
+.tablecontainer .el-table__row > td {
+  border: 1px solid white;
+}
+</style>
+<style lang="scss">
+.custom-message .el-message__icon {
+  width: 10px; /* 调整图标的宽度 */
+  height: 10px; /* 调整图标的高度 */
+}
+.warning-message {
+  font-size: 16px;
+  .el-message__content {
+    color: #555;
+  }
+  .el-message__icon {
+    font-size: 24px;
+  }
+}
+</style>
 <style>
 /* 自定义上传文件列表的样式 */
 .custom-upload .el-upload-list__item-name {
@@ -123,7 +218,6 @@ export default {
 .el-table th.is-leaf {
   text-align: center;
   font-size: 18px;
-  
 }
 .el-table .cell {
   height: 70px;
@@ -146,7 +240,7 @@ export default {
 }
 /* 修改悬停颜色 （子代选择器）*/
 .table-style >>> .el-table__body tr:hover > td {
-  background-color: transparent!important;
+  background-color: transparent !important;
 }
 </style>
 
@@ -157,11 +251,11 @@ export default {
   // background-color: aqua;
   font-size: 20px;
   overflow-y: hidden;
-  background: url('../assets/PC-beijing.png');
+  background: url("../assets/PC-beijing.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.mainbox{
+.mainbox {
   width: 100%;
   height: 100%;
   font-size: 20px;
@@ -176,11 +270,11 @@ export default {
   // justify-content: space-between;
   box-sizing: border-box;
   padding: 0 40px;
-  background: url('../assets/installTitle.png');
+  background: url("../assets/installTitle.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.logbox{
+.logbox {
   width: 220px;
   height: 60px;
   display: flex;
@@ -188,14 +282,14 @@ export default {
   position: absolute;
   top: 20px;
   left: 20px;
-  background: url('../assets/PC-logo.png');
+  background: url("../assets/PC-logo.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.headbox{
-  width:550px;
+.headbox {
+  width: 550px;
   height: 70px;
-  background: url('../assets/musicicon1.png');
+  background: url("../assets/musicicon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   // background-color: aqua;
@@ -213,76 +307,76 @@ export default {
   top: 30px;
   right: 30px;
 }
-.list1{
-  width:60px;
+.list1 {
+  width: 60px;
   height: 45px;
-  background: url('../assets/PC-icon1.png');
+  background: url("../assets/PC-icon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.list1:hover{
-  width:60px;
+.list1:hover {
+  width: 60px;
   height: 45px;
-  background: url('../assets/PC-icon2.png');
+  background: url("../assets/PC-icon2.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.list2{
-  width:60px;
+.list2 {
+  width: 60px;
   height: 45px;
-  background: url('../assets/PC-icon6.png');
+  background: url("../assets/PC-icon6.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.list2:hover{
-  width:60px;
+.list2:hover {
+  width: 60px;
   height: 45px;
-  background: url('../assets/PC-icon5.png');
+  background: url("../assets/PC-icon5.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.operatebox{
-  width:120px;
-  height:45px;
+.operatebox {
+  width: 120px;
+  height: 45px;
   line-height: 40px;
   text-align: center;
   font-size: 18px;
-  background: url('../assets/overallIcon2.png');
+  background: url("../assets/overallIcon2.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.el-upload__tip{
+.el-upload__tip {
   font-size: 22px;
-  color:rgb(250,208,11);
-  margin:10px 0
+  color: rgb(250, 208, 11);
+  margin: 10px 0;
 }
 .uploadbox {
   width: 86%;
   margin: 0 auto;
   margin-top: 30px;
 }
-.tablebox {
+.tablecontainer {
   width: 86%;
   margin: 0 auto;
 }
-.box1{
-  width:120px;
-  height:45px;
+.box1 {
+  width: 120px;
+  height: 45px;
   line-height: 40px;
   text-align: center;
   font-size: 18px;
-  background: url('../assets/installicon1.png');
+  background: url("../assets/installicon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   margin: 0 auto;
 }
-.box2{
-  width:120px;
-  height:45px;
+.box2 {
+  width: 120px;
+  height: 45px;
   line-height: 40px;
   text-align: center;
   font-size: 18px;
-  background: url('../assets/overallIcon1.png');
+  background: url("../assets/overallIcon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   margin: 0 auto;

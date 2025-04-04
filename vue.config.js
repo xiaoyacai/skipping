@@ -31,18 +31,18 @@ module.exports = {
         host: 'localhost', //指定要使用的主机IP。默认情况下这是localhost。
         open: true, //自动启动浏览器
         compress: true, //为所服务的一切启用gzip压缩
-        // proxy: {
-        //     '/api': {
+        proxy: {
+            '/api': {
 
-        //         target: 'http://1.94.5.139:90', // 目标接口的域名
-        //         // target: 'http://118.121.201.4:8103/',
-        //         // secure: true,  // https 的时候 使用该参数
-        //         changeOrigin: true, // 是否跨域
-        //         pathRewrite: {
-        //             '^/api': '' // 重写路径
-        //         }
-        //     }
-        // }
+                target: 'http://192.168.3.199', // 目标接口的域名
+                // target: 'http://118.121.201.4:8103/',
+                // secure: true,  // https 的时候 使用该参数
+                changeOrigin: true, // 是否跨域
+                pathRewrite: {
+                    '^/api': 'api' // 重写路径
+                }
+            }
+        }
     },
     chainWebpack: config => {
         config.module

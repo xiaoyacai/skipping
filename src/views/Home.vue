@@ -1,11 +1,15 @@
 <template>
   <div class="home">
-    <div class="box" :style="{backgroundColor:this.$store.state.color}"></div>
-    <el-button type="primary" @click="add">按钮</el-button>
-    <el-button type="primary" @click="change">按钮</el-button>
+    <div class="home-login">
+      <div class="login-png"></div>
+      <div class="login-go" @click="goTo">进入比赛</div>
+    </div>
+    <!-- <div class="box" :style="{backgroundColor:this.$store.state.color}"></div>
+    <el-button type="primary" @click="change">进入比赛</el-button>
     <div v-for = "(item,index) in afterList" :key="index">
       <count-to :startVal="beforeList[index].num" :endVal="item.num" :duration="duration" class="text"></count-to>
-    </div>
+    </div> -->
+
   </div>
 </template>
 
@@ -40,13 +44,27 @@ export default {
           num:30
         }
       ],
-      duration: 3000,
-      color:'red' 
-
-      
+      duration: 1000,
+      color:'red'   
     }
   },
+  mounted(){
+    // this.initWebSocket();
+    // window.addEventListener("onmessageWS", this.getSocketData);
+
+  },
   methods:{
+    goTo(){
+      this.$router.push("/teamEight");
+    },
+    // 创建连接
+    async initWebSocket() {
+      this.$websocket.initWebSocket();
+    },
+    getSocketData(res) {
+      // console.log(res,'接收信息')
+    },
+
     add(){
       // this.nums = 10 + this.nums
       // console.log(this.nums)
@@ -72,16 +90,61 @@ export default {
       ]
 
     },
-    change(){
-      this.$store.commit('SET_COLOR','green')
+   change(){
+      // this.$store.commit('SET_COLOR','green')
+      // 默认没有数据时显示8 单人页面
+      this.$router.push("/teamSixty");
+    },
+    toLine(){
+      this.initWebSocket();
+    },
+    toMessage(){
+      let str = '我发消息了'
+      this.$websocket.sendWebsocket(str);
+    },
+    // 断开连接
+    closeSocket(){
+      this.$$websocket.close()
     }
   }
  
 };
 </script>
 <style scoped lang="scss">
-.box{
-  width:300px;
+.home {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  font-size:30px
+}
+.home-login{
+  width:70%;
+  height: 500px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  // background-color: aqua;
+  transform: translate(-50%, -50%);
+}
+.login-png{
+  width:100%;
+  height:300px;
+  background: url('../assets/PC-logo-CMStipuM.png');
+  background-size: 100% 100%;
+  margin-bottom: 40px;
+}
+.login-go{
+  width:180px;
+  height: 60px;
+  line-height: 60px;
+  border: 1px solid rgb(247, 93, 3);
+  text-align: center;
+  margin: 0 auto;
+  color: rgb(247, 93, 3);
+  cursor: pointer;
+}
+.box {
+  width: 300px;
   height: 300px;
 }
 .text{

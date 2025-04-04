@@ -9,7 +9,7 @@ const routes = [
     path: "/",
     name: "Home",
     component: Home,
-  },   
+  },
   {
     path: "/about",
     name: "About",
@@ -19,16 +19,16 @@ const routes = [
     component: () =>
       import(/* webpackChunkName: "about" */ "../views/About.vue"),
   },
-  {
-    path: '/text',
-    name: 'Text',
-    component: () => import('../views/text.vue')
-  },
-  {
-    path: '/textTwo',
-    name: 'textTwo',
-    component: () => import('../views/text1.vue')
-  },
+  // {
+  //   path: '/text',
+  //   name: 'Text',
+  //   component: () => import('../views/text.vue')
+  // },
+  // {
+  //   path: '/textTwo',
+  //   name: 'textTwo',
+  //   component: () => import('../views/text1.vue')
+  // },
   {
     path: '/calendar',
     name: 'calendar',
@@ -42,66 +42,114 @@ const routes = [
   },
   // 音乐设置
   {
-    path:'/musicSet',
-    name:'musicSet',
+    path: '/musicSet',
+    name: 'musicSet',
     component: () => import('../views/musicSet.vue')
   },
-  // 16人比赛场次
+  // 2人团体赛比赛表格
   {
-    path:'/competition',
-    name:'competition',
+    path: '/competeGrouptwo',
+    name: 'competeGrouptwo',
+    component: () => import('../views/competeGrouptwo.vue')
+
+  },
+  // 2人比赛表格
+  {
+    path: '/competeTeamtwo',
+    name: 'competeTeamtwo',
+    component: () => import('../views/competeTeamtwo.vue')
+  },
+
+  // 4人团体赛比赛表格
+  {
+    path: '/competeGroupfour',
+    name: 'competeGroupfour',
+    component: () => import('../views/competeGroupfour.vue')
+
+  },
+  // 4人比赛表格
+  {
+    path: '/competeTeamfour',
+    name: 'competeTeamfour',
+    component: () => import('../views/competeTeamfour.vue')
+  },
+  // 8人比赛表格
+  {
+    path: '/competeTeameight',
+    name: 'competeTeameight',
+    component: () => import('../views/competeTeameight.vue')
+  },
+
+  // 16人比赛场次表格
+  {
+    path: '/competition',
+    name: 'competition',
     component: () => import('../views/competition.vue')
   },
-  // 两人团体赛
+  // 32人比赛场次表格
+
   {
-    path:'/teamTwo',
-    name:'teamTwo',
+    path: '/competeTeamthirtytwo',
+    name: 'competeTeamthirtytwo',
+    component: () => import('../views/competeTeamthirtytwo.vue')
+  },
+  // 60人比赛表格
+  {
+    path:'/competeTeamsixty',
+    name:'competeTeamsixty',
+    component: () => import('../views/competeTeamsixty.vue')
+  },
+
+  // 两人团体赛(单个)
+  {
+    path: '/teamTwo',
+    name: 'teamTwo',
     component: () => import('../views/teamTwo.vue')
   },
-  // 四人团体赛
+  // 四人团体赛(单个)
   {
-    path:'/teamFour',
-    name:'teamFour',
+    path: '/teamFour',
+    name: 'teamFour',
     component: () => import('../views/teamFour.vue')
   },
-  // 八人团体赛
+  // 八人团体赛(单个)
   {
-    path:'/teamEight',
-    name:'teamEight',
+    path: '/teamEight',
+    name: 'teamEight',
     component: () => import('../views/teamEight.vue')
   },
-  // 16人团体赛
+  // 16人团体赛(单个)
   {
-    path:'/teamSixteen',
-    name:'teamSixteen',
+    path: '/teamSixteen',
+    name: 'teamSixteen',
     component: () => import('../views/teamSixteen.vue')
   },
-  // 32人团体赛
+  // 32人团体赛(单个)
   {
-    path:'/teamThirtytwo',
-    name:'teamThirtytwo',
+    path: '/teamThirtytwo',
+    name: 'teamThirtytwo',
     component: () => import('../views/teamThirtytwo.vue')
   },
-  // 60人团体赛
+  // 60人团体赛(单个)
   {
-    path:'/teamSixty',
-    name:'teamSixty',
-    component: ()=> import('../views/teamSixty.vue')
+    path: '/teamSixty',
+    name: 'teamSixty',
+    component: () => import('../views/teamSixty.vue')
   },
   // 4人小组赛
   {
-    path:'/groupFour',
-    name:'groupFour',
+    path: '/groupFour',
+    name: 'groupFour',
     component: () => import('../views/groupFour.vue')
   },
   // 2人小组赛
   {
-    path:'/groupTwo',
-    name:'groupTwo',
+    path: '/groupTwo',
+    name: 'groupTwo',
     component: () => import('../views/groupTwo.vue')
   }
 
-  
+
 ];
 
 const router = new VueRouter({

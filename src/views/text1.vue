@@ -1,12 +1,12 @@
 <template>
   <div class="main">
     <div class="four_lc" ref="_four_lc">
-      <img
+      <!-- <img
         style="left: 0px; width: 800px; height: 300px"
         src="../assets/6e55ce57554a63cff358365e508a1df3.jpeg"
         class="four_lc_img"
         ref="_four_lc_"
-      />
+      /> -->
     </div>
     <button class="left" @click="btnLeft()">向左</button>
     <button class="right" @click="btnRight()">向右</button>

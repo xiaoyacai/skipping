@@ -7,12 +7,13 @@
     </div>
     <div class="teambox2">小组名称</div>
     <div class="listbox">
-      <div class="list1"></div>
-      <div class="list2"></div>
+      <div class="list1" @click="goExcel"></div>
+      <div class="list2" @click="goInstall"></div>
     </div>
     <div class="setbox">
       <div class="videobox">
-        语音播报
+        <span v-if="$store.state.language == 1">Voice Announcements</span>
+        <span v-if="$store.state.language != 1">语音播报</span>
         <el-switch
           v-model="voicevalue"
           active-color="#13ce66"
@@ -21,7 +22,7 @@
         </el-switch>
       </div>
       <!-- 计时器 -->
-      <div class="timebox">1111</div>
+      <div class="timebox">00:00:00</div>
       <!-- <div>
           <i class="el-icon-s-tools"></i>
         </div> -->
@@ -35,6 +36,9 @@
           <!-- <div class="timebox">00:00:00</div> -->
           <div class="statusbox">
             <div class="signbox">{{ index + 1 }}</div>
+            <div class="signbox">
+              <div class="ranking1"></div>
+            </div>
             <div class="tipsbox1" v-if="item.status == 1"></div>
             <div class="tipsbox2" v-else></div>
           </div>
@@ -55,19 +59,67 @@
       </el-checkbox-group>
     </div>
     <div class="operatebox">
-      <div class="musicbox">1</div>
-      <div class="box">2</div>
-      <div class="box">3</div>
-      <div class="box">4</div>
-      <div class="box">1</div>
-      <div class="box">2</div>
-      <div class="box">3</div>
-      <div class="box">4</div>
+      <div class="musicbox">
+        <div class="music">
+          <div class="mp3box">
+            <span v-if="src != ''"> {{ this.filename }} </span>
+            <audio
+              id="myAudio"
+              ref="audioPlayer"
+              :style="audioStyle"
+              @ended="audioEnded"
+              @timeupdate="onTimeUpdate"
+              v-if="src != ''"
+            >
+              <source :src="src" type="audio/mpeg" />
+              <!-- <source src="../assets/video/Call your ..._lan.mp3" type="audio/mpeg" /> -->
+            </audio>
+            <!-- <audio controls :style="audioStyle">
+              <source src="../assets/video/Call your ..._lan.mp3" type="audio/mpeg" />
+            </audio> -->
+          </div>
+          <div class="applybox">
+            <i
+              v-if="isPlay"
+              class="el-icon-video-pause"
+              @click="pauseAudio"
+            ></i>
+            <i v-else class="el-icon-video-play" @click="playAudio"></i>
+          </div>
+          <div class="applybox">
+            <i class="el-icon-setting" @click="goTomusic"></i>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="smallbox">下一组</div>
+      </div>
+      <div class="box">
+        <div class="smallbox">开始</div>
+      </div>
+      <div class="box"><div class="smallbox" @click="ResetEvent">复位</div></div>
+      <div class="box"><div class="smallbox">加</div></div>
+      <div class="box"><div class="smallbox">减</div></div>
+      <div class="box">
+        <div class="smallbox"  @click="confirmEvent">确认得分</div>
+      </div>
+      <div class="connectbox">
+        <div class="box1">
+          <div class="smallbox1">重跳</div>
+        </div>
+        <div class="specialbox"></div>
+      </div>
+       <!-- 确认得分音效 confirm -->
+       <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
+      
+      <!-- 复位音效 reset -->
+      <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
     </div>
   </div>
 </template>
   
   <script>
+import { getMusicList } from "../api/index";
 export default {
   data() {
     return {
@@ -155,11 +207,91 @@ export default {
         },
       ],
       checkList: [],
+      audioStyle: {
+        width: "100%", // 宽度
+        height: "45px", // 高度
+        backgroundColor: "transparent", // 背景颜色
+        border: "none", // 边框
+        borderRadius: "5px", // 边框圆角
+        padding: "5px", // 内边距
+        boxSizing: "border-box", // 盒模型
+        cursor: "pointer", // 鼠标样式
+      },
+      src: "",
+      filename: "",
+      isPlay: false,
     };
   },
+  mounted() {
+    this.getList();
+    // var myAudio = document.getElementById("myAudio");
+    // myAudio.addEventListener("ended", function () {
+    //   console.log("音频播放已结束！");
+    // });
+  },
   methods: {
+    // 获取音乐
+    async getList() {
+      let res = await getMusicList();
+      console.log(res, "------");
+      for (let i = 0; i < res.data.data.length; i++) {
+        if (res.data.data[i].status == 1) {
+          this.filename = res.data.data[i].filename.slice(17);
+          this.src = res.data.url + res.data.data[i].filename;
+          console.log(this.src);
+          break;
+        }
+      }
+    },
+
     handleCheckedCitiesChange(val) {
       console.log(val);
+    },
+    // 音频播放完毕
+    audioEnded() {
+      console.log("音频播放完毕");
+      this.isPlay = false;
+    },
+    onTimeUpdate(event) {
+      //  console.log(event.target.paused,'-------')
+      const audio = event.target;
+      if (!audio.paused && audio.ended) {
+        // 当音频播放结束时，确保触发ended事件
+        this.audioEnded();
+      }
+    },
+    // 播放音频
+    playAudio() {
+      this.$refs.audioPlayer.play();
+      this.isPlay = true;
+      console.log("开始播放");
+    },
+    // 暂停播放
+    pauseAudio() {
+      this.$refs.audioPlayer.pause();
+      this.isPlay = false;
+      console.log("暂停播放");
+    },
+    // 音乐设置
+    goTomusic() {
+      console.log(123);
+      this.$router.push("/musicSet");
+    },
+    // 复位事件
+    ResetEvent(){
+      this.$refs.resetAudio.play();
+    },
+    // 确认得分
+    confirmEvent(){
+      this.$refs.confirmAudio.play();
+    },
+    // 进入表格
+    goExcel(){
+      this.$router.push("/competition");
+    },
+    // 进入设置
+    goInstall(){
+      this.$router.push("/install");
     },
   },
 };
@@ -180,12 +312,12 @@ export default {
   <style scoped>
 /* 定义开启状态时的边框颜色 */
 ::v-deep .el-switch__core:not(.is-checked) {
-  border: 2px solid rgb(95,247,252) !important; /* 关闭状态边框颜色 */
+  border: 2px solid rgb(95, 247, 252) !important; /* 关闭状态边框颜色 */
 }
 
 /* 定义关闭状态时的边框颜色 */
 .el-switch__core.is-checked {
-  border: 2px solid rgb(95,247,252) !important; /* 开启状态边框颜色 */
+  border: 2px solid rgb(95, 247, 252) !important; /* 开启状态边框颜色 */
 }
 ::v-deep .el-checkbox-group {
   display: flex;
@@ -322,7 +454,7 @@ export default {
     position: absolute;
     left: 70px;
     bottom: 0;
-    color:white;
+    color: white;
     font-size: 22px;
     font-weight: bold;
   }
@@ -359,11 +491,9 @@ export default {
   margin-top: 10px;
   padding: 15px;
   box-sizing: border-box;
-  background: url('../assets/sixteenIcon.png');
+  background: url("../assets/sixteenIcon.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
- 
-  
 }
 
 .statusbox {
@@ -387,6 +517,34 @@ export default {
   background-color: rgb(42, 22, 112);
   color: rgb(212, 184, 242);
   font-weight: 800;
+}
+.ranking1{
+  width:100%;
+  height:100%;
+  background:url('../assets/PC-icon28.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.ranking2{
+  width:100%;
+  height:100%;
+  background:url('../assets/PC-icon29.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.ranking3{
+  width:100%;
+  height:100%;
+  background:url('../assets/PC-icon30.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.ranking4{
+  width:100%;
+  height:100%;
+  background:url('../assets/PC-icon31.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .tipsbox1 {
   width: 15px;
@@ -459,21 +617,128 @@ export default {
   width: 100%;
   position: absolute;
   left: 0;
-  bottom: 10px;
+  bottom: 15px;
   box-sizing: border-box;
   padding: 0 30px;
   display: flex;
   justify-content: space-between;
- // background-color: aqua;
+  // background-color: aqua;
 }
-.musicbox{
-  width:260px;
+.musicbox {
+  width: 300px;
   height: 55px;
-  background-color: aqua;
+  // background-color: aqua;
+  background: url("../assets/PC-icon17.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
-.box{
-  width:180px;
+.music {
+  width: 280px;
+  height: 45px;
+  margin: auto;
+  margin-top: 6px;
+  background: url("../assets/PC-icon18.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  display: flex;
+}
+.mp3box {
+  width: 180px;
+  height: 42px;
+  line-height: 45px;
+  color: white;
+  text-align: center;
+  padding-left: 8px;
+  font-size: 16px;
+  //background-color: aqua;
+}
+.applybox {
+  width: 30px;
+  height: 30px;
+  // background-color: aqua;
+  margin: auto 0;
+  margin-left: 10px;
+  .el-icon-video-pause {
+    font-size: 30px;
+    color: white;
+  }
+  .el-icon-video-play {
+    font-size: 30px;
+    color: white;
+  }
+  .el-icon-setting {
+    font-size: 30px;
+    color: white;
+  }
+}
+.box {
+  width: 200px;
   height: 55px;
-  background-color: aqua;
+  //background-color: aqua;
+  background: url("../assets/PC-icon12.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-sizing: border-box;
+  // display: flex;
+  // justify-items: center;
+  // align-content: center;
+}
+.smallbox {
+  width: 140px;
+  height: 45px;
+  line-height: 40px;
+  background: url("../assets/overallIcon2.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin: auto;
+  margin-top: 6px;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.connectbox {
+  width: 320px;
+  height: 55px;
+  // background-color: aqua;
+  display: flex;
+}
+.box1 {
+  width: 220px;
+  height: 55px;
+  background: url("../assets/PC-icon14.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.smallbox1 {
+  width: 140px;
+  height: 45px;
+  line-height: 40px;
+  background: url("../assets/overallIcon2.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin-top: 6px;
+  margin-left: 22px;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.specialbox {
+  flex: 1;
+  height: 80px;
+  background: url("../assets/PC-icon16.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin-top: -25px;
+  cursor: pointer;
+}
+.specialbox:hover {
+  flex: 1;
+  height: 80px;
+  background: url("../assets/PC-icon15.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin-top: -25px;
 }
 </style>

@@ -9,7 +9,7 @@ import axios from "axios";
 import router from '../router'
 const instance = axios.create({
     // baseURL: ' http://114.55.85.9:8090',
-    baseURL: '/api',
+    // baseURL: '/api',
     timeout: 20000,
     // 配置通用的请求头
     headers: {

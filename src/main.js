@@ -14,6 +14,10 @@ import * as echarts from 'echarts'
 import ElementUI from 'element-ui';
 import 'element-ui/lib/theme-chalk/index.css';
 
+import websocket from './utils/websocket';
+Vue.prototype.$websocket = websocket;
+
+
 Vue.use(ElementUI);
 Vue.directive("change",directive)
 
