@@ -118,19 +118,32 @@ export default {
     },
     // 选择
     async select1(row) {
-      let res = await selectMusic({
-        id: row.id,
+      // 先把所有行的 status 设为 0
+      this.List.forEach(item => {
+        this.$set(item, 'status', 0);
       });
+      // 当前行设为 1
+      this.$set(row, 'status', 1);
+
+      // 记录当前行，防止接口慢时用户又点了别的
+      const currentId = row.id;
+
+      let res = await selectMusic({ id: row.id });
+      console.log(res,'选择背景音乐');
+      
       if (res.result == 1) {
-        // this.$message.success(res.message)
         this.$message({
           message: res.message,
           type: "success",
           customClass: "warning-message",
         });
-        this.getList();
+        // 不刷新列表，保持当前视觉
       } else {
-        // this.$message.error(res.message);
+        // 只恢复当前行的按钮状态（如果此时还是当前行）
+        const currentRow = this.List.find(item => item.id === currentId);
+        if (currentRow) {
+          this.$set(currentRow, 'status', 0);
+        }
         this.$message({
           message: res.message,
           type: "error",
@@ -141,10 +154,10 @@ export default {
     select2(row) {},
     // 上传文件时触发
     async change(file, fileList) {
-      console.log(file,'------')
+    
       let res = await getUpload({
-        file: file.raw,
-      });
+        file: file.raw,});  
+        console.log(res,'上传mp3');
       if (res.result == 1) {
         // this.$message.success(res.message)
         this.$message({
@@ -241,6 +254,14 @@ export default {
 /* 修改悬停颜色 （子代选择器）*/
 .table-style >>> .el-table__body tr:hover > td {
   background-color: transparent !important;
+}
+.box1,
+.box2 {
+  cursor: pointer;
+}
+.box1 * ,
+.box2 * {
+  cursor: pointer;
 }
 </style>
 

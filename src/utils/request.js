@@ -8,15 +8,14 @@
 import axios from "axios";
 import router from '../router'
 const instance = axios.create({
-    // baseURL: ' http://114.55.85.9:8090',
-    // baseURL: '/api',
+    baseURL: process.env.VUE_APP_API_URL, // 新增这一行
     timeout: 20000,
     // 配置通用的请求头
     headers: {
         'X-Requested-With': 'XMLHttpRequest'
     },
     // 跨域请求，也携带鉴权信息
-    withCredentials: true
+    withCredentials: false
 });
 
 // 添加请求拦截器
@@ -42,6 +41,11 @@ instance.interceptors.response.use(function (response) {
     if (response.status === 200) {
         // 请求成功
         // console.log(response)
+      
+        const contentType = response.headers['content-type'];
+        if (contentType && contentType.includes('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
+            return response;
+        }
         if (response.data.message == "token字段未传") {
             console.log("该用户未进行登录就试试页面跳转")
             alert("请登录之后在进入页面！")
@@ -54,6 +58,10 @@ instance.interceptors.response.use(function (response) {
             router.push({
                 name: 'roadway'
             })
+        }
+    // 如果是文件流类型，直接返回整个response
+        if (contentType && contentType.includes('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
+            return response;
         }
         return response.data;
     } else if (response.status === 404) {

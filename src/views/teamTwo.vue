@@ -4,7 +4,7 @@
       <div class="logbox"></div>
       <div class="teambox1">组号</div>
       <div class="titlebox">
-        <div class="headbox"></div>
+        <div class="headbox">厨王争霸赛</div>
       </div>
       <div class="teambox2">小组名称</div>
       <div class="listbox">
@@ -398,6 +398,7 @@ export default {
 }
 </style>
 <style lang="scss" scoped>
+@import "../style/common.scss";
 
 .scrolling-container {
   width: 300px;
@@ -449,87 +450,100 @@ export default {
   margin-right: 20px;
 }
 
-.main {
-  width: 100%;
-  height: 100%;
-  overflow-y: hidden;
-  background: url("../assets/PC-beijing.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  font-size: 20px;
-}
+// .main {
+//   width: 100%;
+//   height: 100%;
+//   overflow-y: hidden;
+//   background: url("../assets/PC-beijing.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+//   font-size: 20px;
+// }
 
-.mainbox {
-  width: 100%;
-  height: 100%;
-  font-size: 20px;
-  color: white;
-  overflow-y: auto;
-  position: relative;
-}
+// .mainbox {
+//   width: 100%;
+//   height: 100%;
+//   font-size: 20px;
+//   color: white;
+//   overflow-y: auto;
+//   position: relative;
+// }
 
-.titlebox {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  // justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-  background: url("../assets/installTitle.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
+// .titlebox {
+//   width: 100%;
+//   height: 120px;
+//   display: flex;
+//   // justify-content: space-between;
+//   box-sizing: border-box;
+//   padding: 0 40px;
+//   background: url("../assets/installTitle.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+// }
 
-.logbox {
-  width: 220px;
-  height: 60px;
-  display: flex;
-  float: right;
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: url("../assets/PC-logo.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
+// .logbox {
+//   width: 220px;
+//   height: 60px;
+//   display: flex;
+//   float: right;
+//   position: absolute;
+//   top: 20px;
+//   left: 20px;
+//   background: url("../assets/PC-logo.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+// }
 
-.teambox1 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
+// .teambox1 {
+//   width: 220px;
+//   height: 60px;
+//   line-height: 70px;
 
-  position: absolute;
-  top: 20px;
-  left: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
+//   position: absolute;
+//   top: 20px;
+//   left: 280px;
+//   color: white;
+//   font-size: 24px;
+//   text-align: center;
+//   font-weight: bold;
+// }
 
-.teambox2 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-  position: absolute;
-  top: 20px;
-  right: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
+// .teambox2 {
+//   width: 220px;
+//   height: 60px;
+//   line-height: 70px;
+//   position: absolute;
+//   top: 20px;
+//   right: 280px;
+//   color: white;
+//   font-size: 24px;
+//   text-align: center;
+//   font-weight: bold;
+// }
 
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
-}
+// .headbox {
+//   width: 630px;
+//   height: 70px;
+//   // background: url("../assets/PC-headIcon.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+//   // background-color: aqua;
+//   margin: 0 auto;
+//   margin-top: 20px;
+//   -webkit-text-stroke: 1px rgb(222,222,222);
+//   text-stroke: 1px rgb(222,222,222);
+
+//   /* 其他样式 */
+//   background: linear-gradient(to bottom, rgb(235,234,234), rgb(169,164,173));
+//   color: transparent;
+//   -webkit-background-clip: text;
+//   font-size: 54px;
+//   font-weight: bold;
+//   text-align: center;
+//   font-style: italic;
+
+
+// }
 
 .listbox {
   width: 160px;

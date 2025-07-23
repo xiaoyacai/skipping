@@ -1,235 +1,113 @@
 <template>
   <div class="main">
     <div class="mainbox">
-      <div class="logbox"></div>
-      <div class="teambox1">组号</div>
-      <div class="titlebox">
-        <div class="headbox"></div>
-      </div>
-      <div class="teambox2">{{ groupname }}</div>
-      <div class="listbox">
-        <div class="list1" @click="goExcel"></div>
-        <div class="list2" @click="goInstall"></div>
-      </div>
-      <div class="setbox">
-        <div>
-          <span v-if="$store.state.language == 1">Voice Announcements</span>
-          <span v-if="$store.state.language != 1">语音播报</span>
-          <el-switch
-            v-model="voicevalue"
-            active-color="#13ce66"
-            inactive-color="#ff4949"
-          >
-          </el-switch>
-        </div>
-      </div>
+     
+      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :routers="routers" />
+
+      <VoiceSwitch />
+
+
       <div class="contentbox">
-        <el-checkbox-group
-          v-model="checkList"
-          @change="handleCheckedCitiesChange"
-        >
+        <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
-            <div class="timebox">{{ item.jump_time }}</div>
+
             <div class="substancebox">
+              <div class="timebox">{{ item.jump_time }}</div>
+              <div class="cla_box">
+                <div>{{ item.cal }}</div>
+              </div>
               <div class="statusbox">
+
                 <div class="signbox">{{ index + 1 }}</div>
                 <div class="tipsbox1" v-if="item.online == 1"></div>
-                <div class="tipsbox2" v-else></div>
+                <!-- <div class="tipsbox2" v-else></div> -->
               </div>
-              <div class="rankingbox">
+              <!-- <div class="rankingbox">
                 <div class="ranking1"></div>
-              </div>
-              <div class="viewbox">
-                <!-- <div class="depletebox"></div> -->
-                <div class="numbox">{{ item.jump_times }}</div>
-                <div class="namebox">{{ item.user_name }}</div>
-                <div class="imgbox">
-                  <!-- 小人图片 -->
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 0 && item.jump_status == 0) ||
-                      (index == 4 && item.jump_status == 0)
-                    "
-                    src="../assets/staticChild1.png"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 1 && item.jump_status == 0) ||
-                      (index == 5 && item.jump_status == 0)
-                    "
-                    src="../assets/staticChild2.png"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 2 && item.jump_status == 0) ||
-                      (index == 6 && item.jump_status == 0)
-                    "
-                    src="../assets/staticChild3.png"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 3 && item.jump_status == 0) ||
-                      (index == 7 && item.jump_status == 0)
-                    "
-                    src="../assets/staticChild4.png"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 0 && item.jump_status == 1) ||
-                      (index == 4 && item.jump_status == 1)
-                    "
-                    src="../assets/childIcon1.gif"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 1 && item.jump_status == 1) ||
-                      (index == 5 && item.jump_status == 1)
-                    "
-                    src="../assets/childIcon2.gif"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 2 && item.jump_status == 1) ||
-                      (index == 6 && item.jump_status == 1)
-                    "
-                    src="../assets/childIcon3.gif"
-                  />
-                  <img
-                    class="imgContainer"
-                    v-if="
-                      (index == 3 && item.jump_status == 1) ||
-                      (index == 7 && item.jump_status == 1)
-                    "
-                    src="../assets/childIcon4.gif"
-                  />
+              </div> -->
+              <div class="center_box">
+                <div class="viewbox">
+
+                  <div class="numbox">
+                    {{ item.jump_times }}
+
+                  </div>
+                  <div class="name_img">
+                    <!-- <div class="numbox">{{ item.jump_times }}123</div> -->
+                    <div class="namebox">{{ item.name }}</div>
+                    <div class="imgbox">
+
+
+                      <!-- 静态图片 -->
+                      <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
+                        v-if="item.status !== 'running'"
+                        :src="require(`../assets/staticChild${(index % 4) + 1}.png`)" />
+                      <!-- 动态图片 -->
+                      <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
+                        v-if="item.status === 'running'" :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)" />
+                      <!-- 小人图片 -->
+
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="checkView">
-                <div>{{ item.group_name }}</div>
-                <!-- <el-checkbox :label="item.id" :key="item.id">{{
-              item.name
-            }}</el-checkbox> -->
-                <el-checkbox :label="item.id" :key="item.id"></el-checkbox>
+                <div class="group_box">
+                  <div class="group-name" ref="groupNameSize">{{ item.group_name }}</div>
+                  <!-- <el-checkbox :label="item.user_id" :key="item.user_id">51212</el-checkbox> -->
+                  <el-checkbox :label="item.groups_id" :key="item.groups_id">{{ item.name }}</el-checkbox>
+                </div>
               </div>
             </div>
           </div>
         </el-checkbox-group>
       </div>
-      <div class="operatebox">
-        <div class="musicbox">
-          <div class="music">
-            <div class="mp3box">
-              <span v-if="src != ''"> {{ this.filename }} </span>
-              <audio
-                id="myAudio"
-                ref="audioPlayer"
-                :style="audioStyle"
-                @ended="audioEnded"
-                @timeupdate="onTimeUpdate"
-                v-if="src != ''"
-              >
-                <source :src="src" type="audio/mpeg" />
-              </audio>
-            </div>
-            <div class="applybox">
-              <i
-                v-if="isPlay"
-                class="el-icon-video-pause"
-                @click="pauseAudio"
-              ></i>
-              <i v-else class="el-icon-video-play" @click="playAudio"></i>
-            </div>
-            <div class="applybox">
-              <i class="el-icon-setting" @click="goTomusic"></i>
-            </div>
-          </div>
-        </div>
-        <div class="box">
-          <div class="smallbox">下一组</div>
-        </div>
-        <div class="box">
-          <div class="smallbox" @click="startComplete">开始</div>
-        </div>
-        <div class="box"><div class="smallbox" @click="ResetEvent">复位</div></div>
-        <div class="box"><div class="smallbox">加</div></div>
-        <div class="box"><div class="smallbox">减</div></div>
-        <div class="box">
-          <div class="smallbox" @click="confirmEvent">确认得分</div>
-        </div>
-        <div class="connectbox">
-          <div class="box1">
-            <div class="smallbox1" @click="resetJump">重跳</div>
-          </div>
-          <div class="specialbox"></div>
-        </div>
-      </div>
-       <!-- 确认得分音效 confirm -->
-       <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
-      
-      <!-- 复位音效 reset -->
-      <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
+      <OperateBox :athleteList="athleteList" />
     </div>
   </div>
 </template>
 
 <script>
-import {getMusicList, startMatch,resetMatch } from '../api/index'
+import { getMusicList, startMatch, resetMatch } from "../api/index";
+import VoiceSwitch from '../components/VoiceSwitch.vue'
+import TeamHeader from '../components/TeamHeader.vue'
+import OperateBox from '../components/OperateBox.vue'
+import websocket from '../utils/websocket'
 export default {
+  components: {
+    VoiceSwitch,
+    OperateBox, TeamHeader
+  },
+  directives: {
+    throttle: {
+      inserted: (el, binding, vnode) => {
+        let timer = null; // 定义一个定时器变量
+        el.addEventListener("click", () => {
+          // 监听点击事件
+          if (timer) return; // 如果定时器存在，则不执行下面的代码，防止重复触发
+          timer = setTimeout(() => {
+            // 设置定时器，延迟执行操作
+            binding.value(); // 执行绑定的方法
+            clearTimeout(timer); // 清除定时器，防止多次触发时重复计时
+            timer = null; // 重置定时器变量为null，以便下次点击可以重新设置定时器
+          }, 1000); // 防抖时间为1000毫秒，可根据需要调整时间或使用节流时间间隔设置方式。注意：这里实际上是节流，如果想实现防抖效果需要将setTimeout放在函数最开始的位置。
+        });
+      },
+    },
+  },
   data() {
     return {
-      voicevalue: true,
-      matchList: [
-        {
-          id: 1,
-          name: "选手1",
-          status: 1,
-        },
-        {
-          id: 2,
-          name: "选手2",
-          status: 1,
-        },
-        {
-          id: 3,
-          name: "选手3",
-          status: 0,
-        },
-        {
-          id: 4,
-          name: "选手4",
-          status: 0,
-        },
-        {
-          id: 5,
-          name: "选手1",
-          status: 1,
-        },
-        {
-          id: 6,
-          name: "选手2",
-          status: 1,
-        },
-        {
-          id: 7,
-          name: "选手3",
-          status: 0,
-        },
-        {
-          id: 8,
-          name: "选手4",
-          status: 0,
-        },
-      ],
+      score: 123,
+      voicevalue: false,
+      teamNo: '',
+      title: '',
+      groupName: '',
+      groupNames: '',
+      matchList: [],
       checkList: [],
+      athleteList: [], // 用于存储处理后的索引，并传递给子组件
       jumpState: false,
-      groupname:'',
+
       audioStyle: {
         width: "100%", // 宽度
         height: "45px", // 高度
@@ -245,127 +123,206 @@ export default {
       isPlay: false,
       startFlag: true,
       gametime: "",
-      groupname: "",
+
       button_name: "开始",
       type: 0,
       errorInfo: "",
       Competition_status: "",
-
+      rowData: null,
+      routers: "/competeTeameight"
     };
   },
-  mounted(){
-    // this.initWebSocket();
-    // this.linkWeb()
-    // window.addEventListener("onmessageWS", this.getSocketData);
-    this.getList();
 
+  mounted() {
+    this.getList();
+    // 只在未连接时初始化 WebSocket
+    const status = websocket.getStatus();
+    // status: 0=正在连接, 1=已连接, 2=正在关闭, 3=已关闭, undefined=未初始化
+    if (status !== 1 && status !== 0) {
+      websocket.initWebSocket();
+    }
+
+    // 监听自定义事件接收服务端消息
+    window.addEventListener("onmessageWS", this.handleWebsocketMessage);
+
+    this.$nextTick(() => {
+      this.adjustAllFontSizes();
+    });
+  },
+  beforeDestroy() {
+    // 离开页面前取消监听 & 关闭连接
+    window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
+    websocket.close();
+  },
+  updated() {
+    this.$nextTick(() => {
+      this.adjustAllFontSizes();
+    });
   },
   methods: {
-     // 连接$websocket
-     async linkWeb(){
-      this.$websocket.initWebSocket();
+    //调整字体大小
+
+    adjustAllFontSizes() {
+      if (!this.$refs.groupNameSize) return;
+      const refs = this.$refs.groupNameSize;
+      // refs 可能是数组或单个元素，做兼容处理
+      if (Array.isArray(refs)) {
+        refs.forEach(el => this.adjustFontSize(el));
+      } else {
+        this.adjustFontSize(refs);
+      }
     },
-    // 开始比赛
-    async startComplete(){
-      this.$websocket.sendWebsocket('start');
-      this.$refs.resetAudio.play();
+    adjustFontSize(el) {
+      if (!el) return;
+      let fontSize = 24; // 初始字体大小px
+      el.style.fontSize = fontSize + 'px';
+
+      // 文字宽度超出容器宽度则递减字体大小，最低8px停止
+      while (el.scrollWidth > el.clientWidth && fontSize > 8) {
+        fontSize -= 1;
+        el.style.fontSize = fontSize + 'px';
+      }
     },
-    getSocketData(res) {
-      this.matchList = res.detail.data.data
-      this.groupname = res.detail.data.groupname
-      // console.log(res,'接收信息')
-    },
-    handleCheckedCitiesChange(val) {
-      console.log(val);
-    },
-    // 复位事件
-    ResetEvent(){
-      this.$refs.resetAudio.play();
-    },
-     // 重跳
-     resetJump(){
-      this.$websocket.sendWebsocket('reset');
-      this.$refs.resetAudio.play();
-    },
-    // 确认得分
-    confirmEvent(){
-      this.$refs.confirmAudio.play();
-    },
-    // 进入表格
-    goExcel(){
-      this.$router.replace("/competeTeameight");
-    },
-    // 进入设置
-    goInstall(){
-      this.$router.replace("/install");
+    // 处理接收到的消息 - 已合并 getSocketData 的逻辑
+    handleWebsocketMessage(event) {
+      const data = event.detail.data;
+      //  console.log("接收到后端消息：", data);
+      if (data.competition_set?.name && data.competition_set.name !== this.title) {
+        this.title = data.competition_set.name;
+      }
+
+      if (data.competitions?.number && data.competitions.number !== this.teamNo) {
+        this.teamNo = data.competitions.number;
+      }
+
+      if (data.competitions?.project && data.competitions.project !== this.groupNames) {
+        this.groupNames = data.competitions.project;
+      }
+
+
+      if (data.data) {
+        let arr = data.data.slice(); // 复制一份
+
+        // 处理数据：格式化cal和jump_time字段
+        arr = arr.map(item => {
+          // 处理cal字段：保留两位小数
+          if (item.cal !== undefined && item.cal !== null) {
+            item.cal = parseFloat(item.cal).toFixed(2);
+          }
+
+          // 处理jump_time字段：毫秒转换为分:秒:毫秒格式
+          if (item.jump_time !== undefined && item.jump_time !== null) {
+            const totalMilliseconds = item.jump_time;
+            const minutes = Math.floor(totalMilliseconds / (1000 * 60));
+            const seconds = Math.floor((totalMilliseconds % (1000 * 60)) / 1000);
+            const milliseconds = Math.floor((totalMilliseconds % 1000) / 10); // 取毫秒的前两位
+
+            item.jump_time = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+          }
+
+          return item;
+        });
+
+        while (arr.length < 8) {
+          arr.push({
+            groups_id: arr.length + 1,
+            name: '无数据',
+            group_name: '',
+            jump_time: '00:00.00',
+            cal: '0.00',
+            device_online: 0,
+            status: 'finished',
+            jump_times: 0,
+
+
+          });
+        }
+        this.matchList = arr;
+      }
+
     },
 
-    closeSocket(){
-      this.$websocket.close()
+
+    goTomusic() {
+      this.$router.push("/musicSet");
     },
-     // 获取音乐
-     async getList() {
+
+
+    getSocketData(res) {
+      if (res.detail.data.type == 0) {
+        this.matchList = res.detail.data.data;
+        this.gametime = res.detail.data.gametime;
+        this.groupname = res.detail.data.groupname;
+      }
+      // 开始按钮
+      if (res.detail.data.type == 1) {
+        this.button_name = res.detail.data.button_name;
+        this.type = res.detail.data.type;
+        this.Competition_status = res.detail.data.Competition_status;
+      }
+      // 错误提示
+      if (res.detail.data.type == 404) {
+        this.$message.error(res.detail.data.info);
+      }
+      // 成功提示
+      if (res.detail.data.type == 200) {
+        this.$message.success(res.detail.data.info);
+      }
+    },
+    handleCheckedCitiesChange() {
+      this.$nextTick(() => {
+        this.athleteList = (this.checkList || []).map(item => Number(item));
+        // console.log('athleteList 更新后:', this.athleteList);
+      });
+    },
+
+    closeSocket() {
+      this.$websocket.close();
+    },
+    // 获取音乐
+    async getList() {
       let res = await getMusicList();
-      console.log(res, "------");
+      console.log("获取音乐------", res);
       for (let i = 0; i < res.data.data.length; i++) {
         if (res.data.data[i].status == 1) {
           this.filename = res.data.data[i].filename.slice(17);
-          this.src = res.data.url + res.data.data[i].filename;
-          console.log(this.src);
+          this.src = res.data.data[i].filename;
+
           break;
         }
       }
     },
-    // 音频播放完毕
-    audioEnded() {
-      console.log("音频播放完毕");
-      this.isPlay = false;
-    },
-    onTimeUpdate(event) {
-      //  console.log(event.target.paused,'-------')
-      const audio = event.target;
-      if (!audio.paused && audio.ended) {
-        // 当音频播放结束时，确保触发ended事件
-        this.audioEnded();
-      }
-    },
-    // 播放音频
-    playAudio() {
-      this.$refs.audioPlayer.play();
-      this.isPlay = true;
-      console.log("开始播放");
-    },
-    // 暂停播放
-    pauseAudio() {
-      this.$refs.audioPlayer.pause();
-      this.isPlay = false;
-      console.log("暂停播放");
-    },
-    // 音乐设置
-    goTomusic() {
-      console.log(123);
-      this.$router.push("/musicSet");
-    },
+
+
 
   },
 };
 </script>
-<style>
+<style scoped>
 .el-checkbox .el-checkbox__inner {
   width: 18px;
   height: 18px;
+  background-color: #553888;
+  border: none;
 }
 </style>
 <style scoped>
-/* 定义开启状态时的边框颜色 */
-::v-deep .el-switch__core:not(.is-checked) {
-  border: 1px solid white !important; /* 关闭状态边框颜色 */
+::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: rgb(132, 102, 212) !important;
+  /* 选中时的颜色（可自定义） */
+  border: none !important;
 }
 
-/* 定义关闭状态时的边框颜色 */
-.el-switch__core.is-checked {
-  border: 1px solid white !important; /* 开启状态边框颜色 */
+::v-deep .el-checkbox__inner::after {
+  border-color: #fff !important;
+  /* 对勾为白色 */
+  left: 7px !important;
+  /* 对勾位置适配大尺寸 */
+  top: 4px !important;
+  width: 6px !important;
+  height: 10px !important;
 }
+
 ::v-deep .el-checkbox-group {
   width: 100%;
   height: 100%;
@@ -375,30 +332,66 @@ export default {
   color: black !important;
   font-size: 16px;
 }
+
 ::v-deep .el-checkbox__label {
   padding: 0;
   width: 0;
   font-size: 0;
 }
+
+::v-deep .el-checkbox__inner {
+  width: 22px !important;
+  /* 调大宽度 */
+  height: 22px !important;
+  /* 调大高度 */
+  background-color: rgb(74, 53, 132) !important;
+  /* 未选中时的背景色 */
+
+  border: none !important;
+  /* 去掉边框 */
+  box-shadow: none !important;
+}
+
+/* ::v-deep .custom-switch .el-switch__core .el-switch__button {
+  width: 28px !important;
+  height: 28px !important;
+  top: 0px !important;
+  left: 0px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  border: none !important;
+  transition: left 0.3s;
+} */
+
+
+::v-deep .custom-switch.is-checked .el-switch__core .el-switch__button {
+  left: 28px !important;
+  /* 圆点移到右侧，等于开关宽度减去按钮宽度 */
+  background: #fff !important;
+}
 </style>
 <style lang="scss" scoped>
+@import "../style/common.scss";
+
 .main {
   width: 100%;
-  height: 100%;
-  overflow-y: hidden;
+  max-height:100vh;
+
   background: url("../assets/PC-beijing.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   font-size: 20px;
 }
+
 .mainbox {
   width: 100%;
-  height: 100%;
+  max-height:100vh;
   font-size: 20px;
   color: white;
-  overflow-y: auto;
+
   position: relative;
 }
+
 .titlebox {
   width: 100%;
   height: 120px;
@@ -423,6 +416,7 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .teambox1 {
   width: 220px;
   height: 60px;
@@ -436,6 +430,7 @@ export default {
   text-align: center;
   font-weight: bold;
 }
+
 .teambox2 {
   width: 220px;
   height: 60px;
@@ -447,16 +442,6 @@ export default {
   font-size: 24px;
   text-align: center;
   font-weight: bold;
-}
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
 }
 
 .listbox {
@@ -470,6 +455,7 @@ export default {
   top: 30px;
   right: 30px;
 }
+
 .list1 {
   width: 60px;
   height: 45px;
@@ -477,6 +463,7 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .list1:hover {
   width: 60px;
   height: 45px;
@@ -484,70 +471,102 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .list2 {
   width: 60px;
   height: 45px;
-  background: url("../assets/PC-icon6.png");
+  background: url("../assets/PC-shezhi01.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .list2:hover {
   width: 60px;
   height: 45px;
-  background: url("../assets/PC-icon5.png");
+  background: url("../assets/PC-shezhi02.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.setbox {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-}
+
+
+
 .contentbox {
   width: 83%;
   height: 76%;
   // height: 600px;
-  margin: 0 auto;
+  margin:50px auto 0;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
 }
+
 .matchbox {
   width: 370px;
   // height: 320px;
   height: 47%;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
+
+@font-face {
+  font-family: 'Digital-7';
+  src: url('../../public/fonts/digital-7.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 .timebox {
+
+  font-family: 'Digital-7', monospace;
+  /* 数字字体 */
+  letter-spacing: 5px;
+  /* 数字间距 */
+
+  display: inline-block;
+
+  z-index: 20;
   width: 100%;
-  height: 55px;
+  // height: 65px;
   line-height: 55px;
   text-align: center;
   color: white;
-  font-size: 38px;
+  font-size: 44px;
   font-weight: bold;
-  background: url("../assets/timeIcon1.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  //  background: url("../assets/timeIcon1.png");
+  // background-repeat: no-repeat;
+  // background-size: 100% 100%;
 }
+
 .substancebox {
   flex: 1;
-  background: url("../assets/PC-icon19.png");
+  background: url("../assets/PC-8rendi.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  padding-top: 20px;
+  position: relative;
   box-sizing: border-box;
   position: relative;
+
 }
+
+.cla_box {
+  position: absolute;
+  top: 18%;
+  font-size: 24px;
+  font-weight: bold;
+  color: #cbb4e7;
+  width: 100%;
+  text-align: center;
+}
+
 .statusbox {
   width: 50px;
   // height: 50px;
   // background-color: rgb(0, 255, 85);
   margin-left: 30px;
+  margin-top: 10px;
 }
+
 .rankingbox {
   position: absolute;
   right: 10px;
@@ -559,34 +578,39 @@ export default {
   // background-color: aqua;
   border-radius: 50%;
 }
-.ranking1{
-  width:100%;
-  height:100%;
-  background:url('../assets/PC-icon28.png');
+
+.ranking1 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon28.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.ranking2{
-  width:100%;
-  height:100%;
-  background:url('../assets/PC-icon29.png');
+
+.ranking2 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon29.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.ranking3{
-  width:100%;
-  height:100%;
-  background:url('../assets/PC-icon30.png');
+
+.ranking3 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon30.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-.ranking4{
-  width:100%;
-  height:100%;
-  background:url('../assets/PC-icon31.png');
+
+.ranking4 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon31.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .signbox {
   width: 40px;
   height: 40px;
@@ -600,6 +624,7 @@ export default {
   color: rgb(212, 184, 242);
   font-weight: 800;
 }
+
 .tipsbox1 {
   width: 15px;
   height: 15px;
@@ -608,6 +633,7 @@ export default {
   margin: 0 auto;
   margin-top: 6px;
 }
+
 .tipsbox2 {
   width: 15px;
   height: 15px;
@@ -616,76 +642,115 @@ export default {
   margin: 0 auto;
   margin-top: 6px;
 }
-.viewbox {
+
+.name_img {
+  display: flex;
+  flex: 1;
   width: 100%;
-  height: 60%;
+  margin: 35px 0;
+  position: relative;
+}
+
+.center_box {
+  position: absolute;
+  width: 100%;
+  top: 34%;
+}
+
+.viewbox {
+
+  width: 80%;
+  //height: 55%;
   // background-color: burlywood;
   display: flex;
   flex-direction: column;
+
   // justify-content: center;
   align-items: center;
   position: relative;
+  // border-bottom: 4px solid rgb(209, 204, 226);
+  margin: 0px auto 0;
 }
+
 .imgbox {
   position: absolute;
+  right: 0;
+  bottom: 0;
   width: 65px;
   height: 100px;
-  right: 40px;
-  bottom: 35px;
+
 }
+
 .imgContainer {
   width: 65px;
   height: 100px;
+  margin-right: 0;
+
 }
-.depletebox {
+
+.gray-img {
+  filter: grayscale(1);
+  /* 可选：让图片更亮一点 */
+  /* filter: grayscale(1) brightness(1.1); */
 }
+
+
 .numbox {
   // flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
   -webkit-text-stroke: 1px rgb(247, 93, 3);
-  text-stroke: 1px rgb(247, 93, 3);
+
 
   /* 其他样式 */
   background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
   color: transparent;
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
-  font-size: 90px;
+  font-size: 60px;
   font-weight: bold;
+
 }
+
 .namebox {
-  width: 80%;
+  width: 100%;
   // line-height: 40px;
-  text-align: center;
-  font-size: 24px;
+  display: flex;
+  align-items: flex-end;
+  font-size: 32px;
   font-weight: bold;
   color: rgb(221, 221, 231);
-  padding-bottom: 15px;
+  padding-bottom: 0px;
   box-sizing: border-box;
-  border-bottom: 4px solid rgb(209, 204, 226);
+  text-align: center;
+  justify-content: center;
+  padding-left: 0;
+
 }
+
 .checkView {
+
+  line-height: 40px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  bottom: 6%;
+
+}
+
+.group_box {
   width: 70%;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
-  line-height: 40px;
-  margin: 0 auto;
 }
-.operatebox {
-  width: 100%;
-  // position: absolute;
-  // left: 0;
-  // bottom: 15px;
-  box-sizing: border-box;
-  padding: 0 30px;
-  display: flex;
-  justify-content: space-between;
-  // background-color: aqua;
-  // margin-top: 40px;
-}
+
+
 .musicbox {
   width: 300px;
   height: 65px;
@@ -694,6 +759,7 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .music {
   width: 280px;
   height: 55px;
@@ -704,32 +770,39 @@ export default {
   background-size: 100% 100%;
   display: flex;
 }
+
 .mp3box {
-  width: 180px;
+  width: 220px;
   height: 52px;
   line-height: 55px;
   color: white;
   text-align: center;
+  cursor: pointer;
 }
+
 .applybox {
   width: 30px;
-  height: 40px;
+
   // background-color: aqua;
   margin: auto 0;
   margin-left: 10px;
+
   .el-icon-video-pause {
     font-size: 30px;
     color: white;
   }
+
   .el-icon-video-play {
     font-size: 30px;
     color: white;
   }
+
   .el-icon-setting {
     font-size: 30px;
     color: white;
   }
 }
+
 .box {
   width: 200px;
   height: 65px;
@@ -742,6 +815,7 @@ export default {
   // justify-items: center;
   // align-content: center;
 }
+
 .smallbox {
   width: 140px;
   height: 55px;
@@ -756,12 +830,14 @@ export default {
   font-weight: bold;
   cursor: pointer;
 }
+
 .connectbox {
   width: 320px;
   height: 65px;
   // background-color: aqua;
   display: flex;
 }
+
 .box1 {
   width: 220px;
   height: 65px;
@@ -769,6 +845,7 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .smallbox1 {
   width: 140px;
   height: 55px;
@@ -783,6 +860,7 @@ export default {
   font-weight: bold;
   cursor: pointer;
 }
+
 .specialbox {
   flex: 1;
   height: 90px;
@@ -791,6 +869,7 @@ export default {
   background-size: 100% 100%;
   margin-top: -25px;
 }
+
 .specialbox:hover {
   flex: 1;
   height: 90px;
@@ -798,5 +877,17 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   margin-top: -25px;
+}
+
+.group-name {
+  color: #19e6ff;
+  /* 亮蓝色 */
+  font-weight: 500;
+  /* 加粗 */
+  letter-spacing: 2px;
+  /* 字间距适当 */
+  font-family: "Microsoft YaHei", "Arial", sans-serif;
+  max-width: 90%;
+  white-space: nowrap;
 }
 </style>

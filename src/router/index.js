@@ -19,11 +19,11 @@ const routes = [
     component: () =>
       import(/* webpackChunkName: "about" */ "../views/About.vue"),
   },
-  // {
-  //   path: '/text',
-  //   name: 'Text',
-  //   component: () => import('../views/text.vue')
-  // },
+  {
+    path: '/text',
+    name: 'Text',
+    component: () => import('../views/text.vue')
+  },
   // {
   //   path: '/textTwo',
   //   name: 'textTwo',
@@ -38,7 +38,10 @@ const routes = [
   {
     path: '/install',
     name: 'install',
-    component: () => import('../views/install.vue')
+    component: () => import('../views/install.vue'),
+    meta: {
+      noCache: true // 不缓存该组件
+    }
   },
   // 音乐设置
   {
@@ -153,7 +156,18 @@ const routes = [
 ];
 
 const router = new VueRouter({
+  mode: 'hash',
   routes,
+});
+
+// 全局路由守卫
+router.beforeEach((to, from, next) => {
+  // 如果目标路由是install页面，确保组件重新初始化
+  if (to.name === 'install') {
+    // 可以在这里添加一些全局的处理逻辑
+    console.log('进入install页面');
+  }
+  next();
 });
 
 export default router;

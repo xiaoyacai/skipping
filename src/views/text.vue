@@ -1,7 +1,14 @@
 <template>
   <div class="main">
     <!-- <div v-html="lines"></div> -->
-    <canvas id="mycanvas" width="1000" height="700"></canvas>
+    <!-- <canvas id="mycanvas" width="1000" height="700"></canvas> -->
+    <div class="vertical-progress">
+    <img 
+      :style="{ clipPath: `inset(${100 - progress}% 0 0 0)` }"
+      src="../assets/logo.png"  
+      alt="垂直进度条"
+    />
+  </div> 
   </div>
 </template>
 
@@ -43,6 +50,7 @@ export default {
           color: 'green'
         },
       ],
+      progress:80
     }
   },
   created() {
@@ -132,5 +140,21 @@ export default {
   height: 30px;
   background-color: goldenrod;
   border-radius: 50%;
+}
+.vertical-progress {
+  position: relative;
+  width: 60px;      /* 进度条宽度 */
+  height: 300px;     /* 进度条总高度 */
+  background: transparent;  /* 背景色用于未填充部分 */
+  border-radius: 8px;
+  overflow: hidden;  /* 隐藏溢出部分 */
+}
+ 
+img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: clip-path 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 </style>

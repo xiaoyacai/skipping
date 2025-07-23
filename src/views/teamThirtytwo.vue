@@ -3,7 +3,7 @@
     <div class="logbox"></div>
     <div class="teambox1">组号</div>
     <div class="titlebox">
-      <div class="headbox"></div>
+      <div class="headbox">32</div>
     </div>
     <div class="teambox2">小组名称</div>
     <div class="listbox">
@@ -94,20 +94,20 @@
         </div>
       </div>
       <div class="box">
-        <div class="smallbox">下一组</div>
+        <div class="smallbox">{{$store.state.language == 1?'Next':'下一组'}}</div>
       </div>
       <div class="box">
-        <div class="smallbox">开始</div>
+        <div class="smallbox">{{$store.state.language == 1?'Start':'开始'}}</div>
       </div>
-      <div class="box"><div class="smallbox" @click="ResetEvent">复位</div></div>
-      <div class="box"><div class="smallbox">加</div></div>
-      <div class="box"><div class="smallbox">减</div></div>
+      <div class="box"><div class="smallbox" @click="ResetEvent">{{$store.state.language == 1?'Reset':'复位'}}</div></div>
+      <div class="box"><div class="smallbox">{{$store.state.language == 1?'Add':'加'}}</div></div>
+      <div class="box"><div class="smallbox">{{$store.state.language == 1?'Subtract':'减'}}</div></div>
       <div class="box">
-        <div class="smallbox"  @click="confirmEvent">确认得分</div>
+        <div class="smallbox"  @click="confirmEvent">{{$store.state.language == 1?'Confirm':'确认得分'}}</div>
       </div>
       <div class="connectbox">
         <div class="box1">
-          <div class="smallbox1">重跳</div>
+          <div class="smallbox1">{{$store.state.language == 1?'Again':'重跳'}}</div>
         </div>
         <div class="specialbox"></div>
       </div>
@@ -421,6 +421,7 @@ export default {
 }
 </style>
   <style lang="scss" scoped>
+@import '../style/common.scss';
 .main {
   width: 100%;
   height: 100%;
@@ -479,17 +480,6 @@ export default {
   text-align: center;
   font-weight: bold;
 }
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
-}
-
 .listbox {
   width: 160px;
   height: 55px;

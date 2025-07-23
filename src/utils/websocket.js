@@ -27,7 +27,7 @@ var timeoutnum = null; // 重连定时器，用于延迟重连
  */
 const initWebSocket = async () => {
   if ("WebSocket" in window) {
-    const wsUrl = 'ws://192.168.3.199:8090';
+    const wsUrl = process.env.VUE_APP_WS_URL;
     socket = new WebSocket(wsUrl);
     socket.onerror = webSocketOnError; // 错误处理
     socket.onmessage = webSocketOnMessage; // 消息接收
@@ -179,6 +179,16 @@ const close =() => {
   socket.close();
   console.log(socket,'close')
 }
+
+/**
+ * 获取当前 WebSocket 连接状态
+ * @returns {number|undefined} - readyState 状态码，或 undefined（未初始化）
+ */
+const getStatus = () => {
+  if (!socket) return undefined;
+  return socket.readyState;
+}
+
 /**
  * 导出 WebSocket 工具方法
  * @returns {object} - 包含以下方法：
@@ -187,4 +197,4 @@ const close =() => {
  *  webSocketOnMessage: 处理接收到的消息
  *  close: 主动关闭 WebSocket 连接
  */
-export default { initWebSocket, sendWebsocket, webSocketOnMessage, close };
+export default { initWebSocket, sendWebsocket, webSocketOnMessage, close, getStatus };

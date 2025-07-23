@@ -4,7 +4,7 @@
       <div class="logbox"></div>
       <div class="teambox1">组号</div>
       <div class="titlebox">
-        <div class="headbox"></div>
+        <div class="headbox">厨王争霸赛</div>
       </div>
       <div class="teambox2">小组名称</div>
       <div class="listbox">
@@ -141,8 +141,8 @@
                 @timeupdate="onTimeUpdate"
                 v-if="src != ''"
               >
-                <!-- <source :src="src" type="audio/mpeg" /> -->
-                <source src="../assets/video/Call.mp3" type="audio/mpeg" />
+                <source :src="src" type="audio/mpeg" />
+                <!-- <source src="../assets/video/Call.mp3" type="audio/mpeg" /> -->
               </audio>
               <!-- <audio controls :style="audioStyle">
               <source src="../assets/video/Call your ..._lan.mp3" type="audio/mpeg" />
@@ -163,20 +163,20 @@
         </div>
       </div>
       <div class="opbox">
-        <div class="smallbox">下一组</div>
+        <div class="smallbox">{{$store.state.language == 1?'Next':'下一组'}}</div>
       </div>
       <div class="opbox">
-        <div class="smallbox">开始</div>
+        <div class="smallbox">{{$store.state.language == 1?'Start':'开始'}}</div>
       </div>
-      <div class="opbox"><div class="smallbox" @click="ResetEvent">复位</div></div>
-      <div class="opbox"><div class="smallbox">加</div></div>
-      <div class="opbox"><div class="smallbox">减</div></div>
+      <div class="opbox"><div class="smallbox" @click="ResetEvent">{{$store.state.language == 1?'Reset':'复位'}}</div></div>
+      <div class="opbox"><div class="smallbox">{{$store.state.language == 1?'Add':'加'}}</div></div>
+      <div class="opbox"><div class="smallbox">{{$store.state.language == 1?'Subtract':'减'}}</div></div>
       <div class="opbox">
-        <div class="smallbox" @click="confirmEvent">确认得分</div>
+        <div class="smallbox" @click="confirmEvent">{{$store.state.language == 1?'Confirm':'确认得分'}}</div>
       </div>
       <div class="connectbox">
         <div class="box1">
-          <div class="smallbox1">重跳</div>
+          <div class="smallbox1">{{$store.state.language == 1?'Again':'重跳'}}</div>
         </div>
         <div class="specialbox"></div>
       </div>
@@ -422,84 +422,74 @@ export default {
 }
 </style>
   <style lang="scss" scoped>
-.main {
-  width: 100%;
-  height: 100%;
-  overflow-y: hidden;
-  background: url("../assets/PC-beijing.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  font-size: 20px;
-  // position: relative;
-}
-.mainbox {
-  width: 100%;
-  height: 100%;
-  font-size: 20px;
-  color: white;
-  overflow-y: auto;
-  position: relative;
-}
-.titlebox {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  // justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-  background: url("../assets/installTitle.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
+@import '../style/common.scss';
+// .main {
+//   width: 100%;
+//   height: 100%;
+//   overflow-y: hidden;
+//   background: url("../assets/PC-beijing.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+//   font-size: 20px;
+//   // position: relative;
+// }
+// .mainbox {
+//   width: 100%;
+//   height: 100%;
+//   font-size: 20px;
+//   color: white;
+//   overflow-y: auto;
+//   position: relative;
+// }
+// .titlebox {
+//   width: 100%;
+//   height: 120px;
+//   display: flex;
+//   // justify-content: space-between;
+//   box-sizing: border-box;
+//   padding: 0 40px;
+//   background: url("../assets/installTitle.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+// }
 
-.logbox {
-  width: 220px;
-  height: 60px;
-  display: flex;
-  float: right;
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: url("../assets/PC-logo.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.teambox1 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
+// .logbox {
+//   width: 220px;
+//   height: 60px;
+//   display: flex;
+//   float: right;
+//   position: absolute;
+//   top: 20px;
+//   left: 20px;
+//   background: url("../assets/PC-logo.png");
+//   background-repeat: no-repeat;
+//   background-size: 100% 100%;
+// }
+// .teambox1 {
+//   width: 220px;
+//   height: 60px;
+//   line-height: 70px;
 
-  position: absolute;
-  top: 20px;
-  left: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-.teambox2 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-  position: absolute;
-  top: 20px;
-  right: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
-}
-
+//   position: absolute;
+//   top: 20px;
+//   left: 280px;
+//   color: white;
+//   font-size: 24px;
+//   text-align: center;
+//   font-weight: bold;
+// }
+// .teambox2 {
+//   width: 220px;
+//   height: 60px;
+//   line-height: 70px;
+//   position: absolute;
+//   top: 20px;
+//   right: 280px;
+//   color: white;
+//   font-size: 24px;
+//   text-align: center;
+//   font-weight: bold;
+// }
 .listbox {
   width: 160px;
   height: 55px;
@@ -884,10 +874,12 @@ export default {
   .el-icon-video-play{
     font-size: 30px;
     color: white;
+    margin-top: 3px;
   }
   .el-icon-setting{
     font-size: 30px;
     color: white;
+    margin-top: 3px;
   }
 }
 .opbox {

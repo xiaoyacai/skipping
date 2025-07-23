@@ -1,8 +1,8 @@
 <template>
   <div class="home">
     <div class="home-login">
-      <div class="login-png"></div>
-      <div class="login-go" @click="goTo">进入比赛</div>
+      <div class="login-png">  <div class="login-go" @click="goTo">进入比赛</div></div>
+    
     </div>
     <!-- <div class="box" :style="{backgroundColor:this.$store.state.color}"></div>
     <el-button type="primary" @click="change">进入比赛</el-button>
@@ -55,6 +55,8 @@ export default {
   },
   methods:{
     goTo(){
+      this.initWebSocket();
+      // window.addEventListener("onmessageWS", this.getSocketData);
       this.$router.push("/teamEight");
     },
     // 创建连接
@@ -118,29 +120,34 @@ export default {
   font-size:30px
 }
 .home-login{
-  width:70%;
-  height: 500px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  // background-color: aqua;
-  transform: translate(-50%, -50%);
+  width:100vw;
+  height: 100vh;
+
+  // top: 50%;
+  // left: 50%;
+  // // background-color: aqua;
+  // transform: translate(-50%, -50%);
 }
 .login-png{
+  position: relative;
   width:100%;
-  height:300px;
-  background: url('../assets/PC-logo-CMStipuM.png');
+  height:100%;
+  background: url('../assets/home.jpg');
   background-size: 100% 100%;
-  margin-bottom: 40px;
+ 
 }
 .login-go{
+  left: 50%;
+  transform: translateX(-50%);
+  position: absolute;
+  bottom: 25%;
   width:180px;
   height: 60px;
   line-height: 60px;
-  border: 1px solid rgb(247, 93, 3);
+  border: 1px solid #FFD700;
   text-align: center;
   margin: 0 auto;
-  color: rgb(247, 93, 3);
+  color:#FFD700;
   cursor: pointer;
 }
 .box {

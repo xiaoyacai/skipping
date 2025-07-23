@@ -9,6 +9,15 @@ export function setCompetition(data) {
     })
 }
 
+//地址比赛保存
+export function setCompetition2(data) {
+    return request({
+        url: `/api/competition_setDevice`,
+        method: 'POST',
+        data
+    })
+}
+
 // 获取比赛设置
 export function getCompetition(data) {
     return request({
@@ -114,5 +123,36 @@ export function getCompetitionStatus(data) {
     })
 }
 
+//获取某组实时比赛数据
+export function getRealtimeData(data){
+    return request({
+        url:`/api/get_realtime_data`,
+        method:'POST',
+        data
+    })
+}
+
+//指定某设备重跳
+export function getRest(data){
+    return request({
+        url:`/api/reset`,
+        method:'POST',
+        data
+    })
+}
 
 
+export async function getImportMark() {
+    const response = await request.get('/api/import_mark', {
+      responseType: 'blob'
+    });
+    // 这里拿到的是完整 response 对象
+    return response.data; // 这里才是 Blob
+  }
+export async function getExportResults() {
+    const response = await request.get('/api/export_results', {
+      responseType: 'blob'
+    });
+    // 这里拿到的是完整 response 对象
+    return response.data; // 这里才是 Blob
+  }

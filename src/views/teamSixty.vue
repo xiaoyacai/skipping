@@ -4,7 +4,7 @@
       <div class="logbox"></div>
       <div class="teambox1">组号</div>
       <div class="titlebox">
-        <div class="headbox"></div>
+        <div class="headbox">60</div>
       </div>
       <div class="teambox2">{{ groupname }}</div>
       <div class="listbox">
@@ -100,24 +100,24 @@
           </div>
         </div>
         <div class="box">
-          <div class="smallbox" v-throttle ="next">下一组</div>
+          <div class="smallbox" v-throttle ="next">{{$store.state.language == 1?'Next':'下一组'}}</div>
         </div>
         <div class="box">
           <div class="smallbox" v-throttle ="startComplete">{{ button_name }}</div>
         </div>
         <div class="box">
-          <div class="smallbox" v-throttle ="ResetEvent">复位</div>
+          <div class="smallbox" v-throttle ="ResetEvent">{{$store.state.language == 1?'Reset':'复位'}}</div>
         </div>
-        <div class="box"><div class="smallbox" v-throttle ="add">加</div></div>
-        <div class="box"><div class="smallbox" v-throttle ="minus">减</div></div>
+        <div class="box"><div class="smallbox" v-throttle ="add">{{$store.state.language == 1?'Add':'加'}}</div></div>
+        <div class="box"><div class="smallbox" v-throttle ="minus">{{$store.state.language == 1?'Subtract':'减'}}</div></div>
         <div class="box">
           <div class="smallbox" v-throttle ="confirmEvent">
-            确认得分
+            {{$store.state.language == 1?'Confirm':'确认得分'}}
           </div>
         </div>
         <div class="connectbox">
           <div class="box1">
-            <div class="smallbox1" @click="resetJump">重跳</div>
+            <div class="smallbox1" @click="resetJump">{{$store.state.language == 1?'Again':'重跳'}}</div>
           </div>
           <div class="specialbox"></div>
         </div>
@@ -615,7 +615,7 @@ export default {
           type: "warning",
         })
           .then(() => {
-            let obj = {
+            let obj = {                                        
               type: "nextgroup",
             };
             let objStr = JSON.stringify(obj);
@@ -720,6 +720,7 @@ export default {
 }
 </style>
     <style lang="scss" scoped>
+    @import '../style/common.scss';
 .main {
   width: 100%;
   height: 100%;
@@ -785,16 +786,6 @@ export default {
   font-size: 24px;
   text-align: center;
   font-weight: bold;
-}
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
 }
 
 .listbox {

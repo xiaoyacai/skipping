@@ -2,37 +2,15 @@
   <div class="main">
     <div class="mainbox">
       <div class="logbox"></div>
-      <div class="teambox1">组号</div>
-      <div class="titlebox">
-        <div class="headbox"></div>
-      </div>
-      <div class="teambox2">小组名称</div>
-      <div class="listbox">
-        <div class="list1" @click="goExcel"></div>
-        <div class="list2" @click="goInstall"></div>
-      </div>
-      <div class="setbox">
-        <div>
-          <span v-if="$store.state.language == 1">Voice Announcements</span>
-          <span v-if="$store.state.language != 1">语音播报</span>
-          <el-switch
-            v-model="voicevalue"
-            active-color="#13ce66"
-            inactive-color="#ff4949"
-          >
-          </el-switch>
-        </div>
-        <div></div>
-      </div>
+      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :list1Click="goExcel"
+        :list2Click="goInstall" />
+      <VoiceSwitch v-model="voicevalue" :language="$store.state.language" />
       <div class="contentbox">
-        <el-checkbox-group
-          v-model="checkList"
-          @change="handleCheckedCitiesChange"
-        >
+        <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
             <div class="timebox">00:00:00</div>
             <div class="substancebox">
-              <div class="markbox"></div>
+              <!-- <div class="markbox"></div> -->
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
                 <div class="tipsbox1" v-if="item.status == 1"></div>
@@ -41,17 +19,9 @@
               <div class="viewbox">
                 <div class="numbox">2</div>
                 <div class="namebox">
-                  <div
-                    class="playerbox"
-                    v-for="(item, index) in item.palyer"
-                    :key="index"
-                    :class="index % 2 == 0 ? 'singleplayer' : ''"
-                  >
-                    <div
-                      class="player"
-                      @click="select1(item)"
-                      :class="item.selected ? 'activePlayer' : ''"
-                    >
+                  <div class="playerbox" v-for="(item, index) in item.palyer" :key="index"
+                    :class="index % 2 == 0 ? 'singleplayer' : ''">
+                    <div class="player" @click="select1(item)" :class="item.selected ? 'activePlayer' : ''">
                       <div>{{ item.name }}</div>
                       <div>{{ item.name }}</div>
                     </div>
@@ -59,7 +29,7 @@
                 </div>
               </div>
               <div class="checkView">
-                <div>队伍名称</div>
+                <div class="group-name">队伍名称</div>
                 <el-checkbox :label="item.id" :key="item.id">{{
                   item.name
                 }}</el-checkbox>
@@ -68,69 +38,24 @@
           </div>
         </el-checkbox-group>
       </div>
-      <div class="operatebox">
-        <div class="musicbox">
-          <div class="music">
-            <div class="mp3box">
-              <span v-if="src != ''"> {{ this.filename }} </span>
-              <audio
-                id="myAudio"
-                ref="audioPlayer"
-                :style="audioStyle"
-                @ended="audioEnded"
-                v-if="src != ''"
-              >
-                <source :src="src" type="audio/mpeg" />
-                <!-- <source src="../assets/video/Call your ..._lan.mp3" type="audio/mpeg" /> -->
-              </audio>
-              <!-- <audio controls :style="audioStyle">
-              <source src="../assets/video/Call your ..._lan.mp3" type="audio/mpeg" />
-            </audio> -->
-            </div>
-            <div class="applybox">
-              <i
-                v-if="isPlay"
-                class="el-icon-video-pause"
-                @click="pauseAudio"
-              ></i>
-              <i v-else class="el-icon-video-play" @click="playAudio"></i>
-            </div>
-            <div class="applybox">
-              <i class="el-icon-setting" @click="goTomusic"></i>
-            </div>
-          </div>
-        </div>
-        <div class="box">
-          <div class="smallbox">下一组</div>
-        </div>
-        <div class="box">
-          <div class="smallbox">开始</div>
-        </div>
-        <div class="box"><div class="smallbox" @click="ResetEvent">复位</div></div>
-        <div class="box"><div class="smallbox">加</div></div>
-        <div class="box"><div class="smallbox">减</div></div>
-        <div class="box">
-          <div class="smallbox" @click="confirmEvent">确认得分</div>
-        </div>
-        <div class="connectbox">
-          <div class="box1">
-            <div class="smallbox1">重跳</div>
-          </div>
-          <div class="specialbox"></div>
-        </div>
-      </div>
-       <!-- 确认得分音效 confirm -->
-       <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
-      
+      <OperateBox :src="src" :filename="filename" :audioStyle="audioStyle" :goTomusic="goTomusic"
+        @reset-event="ResetEvent" @confirm-event="confirmEvent" @audio-ended="audioEnded" @time-update="onTimeUpdate" />
+      <!-- 确认得分音效 confirm -->
+      <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
+
       <!-- 复位音效 reset -->
       <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
     </div>
   </div>
 </template>
-  
-  <script>
-import { getMusicList,setassignId,startMatch } from "../api/index";
+
+<script>
+import { getMusicList, setassignId, startMatch } from "../api/index";
+import OperateBox from '../components/OperateBox.vue'
+import VoiceSwitch from '../components/VoiceSwitch.vue'
+import TeamHeader from '../components/TeamHeader.vue'
 export default {
+  components: { OperateBox, VoiceSwitch, TeamHeader },
   data() {
     return {
       voicevalue: true,
@@ -305,10 +230,10 @@ export default {
       src: "",
       isPlay: false,
       filename: "",
-      index:0
+      index: 0
     };
   },
-  created(){
+  created() {
     console.log(this.$store.state.idList)
   },
   mounted() {
@@ -337,29 +262,18 @@ export default {
       console.log("音频播放完毕");
       this.isPlay = false;
     },
-    // 播放音频
-    playAudio() {
-      this.$refs.audioPlayer.play();
-      this.isPlay = true;
-      console.log("开始播放");
-    },
-    // 暂停播放
-    pauseAudio() {
-      this.$refs.audioPlayer.pause();
-      this.isPlay = false;
-      console.log("暂停播放");
-    },
+
     // 音乐设置
     goTomusic() {
       console.log(123);
       this.$router.push("/musicSet");
     },
     // 获取设备列表情况
-    async getAssign(){
-     let res = await setassignId({
-      id:this.$store.state.idList[0]
-     })
-     console.log(res,'resresres')
+    async getAssign() {
+      let res = await setassignId({
+        id: this.$store.state.idList[0]
+      })
+      console.log(res, 'resresres')
 
     },
     // 选择
@@ -389,44 +303,35 @@ export default {
       console.log(this.selectList, "选择单个成员----");
     },
     // 去表格
-    goTo1(){
+    goTo1() {
       this.$router.push('/competeGroupfour')
     },
     // 去设置
-    goTo2(){
+    goTo2() {
       this.$router.push('/install')
     },
     // 复位事件
-    ResetEvent(){
+    ResetEvent() {
       this.$refs.resetAudio.play();
     },
     // 确认得分
-    confirmEvent(){
+    confirmEvent() {
       this.$refs.confirmAudio.play();
     },
     // 进入表格
- goExcel(){
+    goExcel() {
       this.$router.push("/competeGroupfour");
     },
     // 进入设置
-    goInstall(){
+    goInstall() {
       this.$router.push("/install");
     },
   },
 };
 </script>
-  
-  
-  <style scoped>
-/* 定义开启状态时的边框颜色 */
-::v-deep .el-switch__core:not(.is-checked) {
-  border: 1px solid white !important; /* 关闭状态边框颜色 */
-}
 
-/* 定义关闭状态时的边框颜色 */
-.el-switch__core.is-checked {
-  border: 1px solid white !important; /* 开启状态边框颜色 */
-}
+
+<style scoped>
 ::v-deep .el-checkbox-group {
   width: 100%;
   height: 100%;
@@ -435,137 +340,53 @@ export default {
   color: black !important;
   font-size: 16px;
 }
+
 ::v-deep .el-checkbox__label {
   padding: 0;
   width: 0;
   font-size: 0;
 }
+
+::v-deep .el-checkbox__input {
+  width: 26px;
+  /* 调大宽度 */
+  height: 26px;
+  /* 调大高度 */
+}
+
+::v-deep .el-checkbox__inner {
+  width: 26px !important;
+  /* 调大宽度 */
+  height: 26px !important;
+  /* 调大高度 */
+  background-color: rgb(74, 53, 132) !important;
+  /* 未选中时的背景色 */
+
+  border: none !important;
+  /* 去掉边框 */
+  box-shadow: none !important;
+}
+
+::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: rgb(132, 102, 212) !important;
+  /* 选中时的颜色（可自定义） */
+  border: none !important;
+}
+
+::v-deep .el-checkbox__inner::after {
+  border-color: #fff !important;
+  /* 对勾为白色 */
+  left: 10px !important;
+  /* 对勾位置适配大尺寸 */
+  top: 4px !important;
+  width: 6px !important;
+  height: 12px !important;
+}
 </style>
-  <style lang="scss" scoped>
-.main {
-  width: 100%;
-  height: 100%;
-  overflow-y: hidden;
-  background: url("../assets/PC-beijing.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  font-size: 20px;
-}
-.mainbox {
-  width: 100%;
-  height: 100%;
-  font-size: 20px;
-  color: white;
-  overflow-y: auto;
-  position: relative;
-}
+<style lang="scss" scoped>
+@import '../style/common.scss';
 
-.titlebox {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  // justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-  background: url("../assets/installTitle.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
 
-.logbox {
-  width: 220px;
-  height: 60px;
-  display: flex;
-  float: right;
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: url("../assets/PC-logo.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.teambox1 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-
-  position: absolute;
-  top: 20px;
-  left: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-.teambox2 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-  position: absolute;
-  top: 20px;
-  right: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-.headbox {
-  width: 630px;
-  height: 70px;
-  background: url("../assets/PC-headIcon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 0 auto;
-  margin-top: 20px;
-}
-
-.listbox {
-  width: 160px;
-  height: 55px;
-  // background-color: aqua;
-  display: flex;
-  justify-content: space-between;
-  float: right;
-  position: absolute;
-  top: 30px;
-  right: 30px;
-}
-.list1 {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon3.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.list1:hover {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon4.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.list2 {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon6.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.list2:hover {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon5.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.setbox {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-}
 .contentbox {
   width: 86%;
   // height: 76%;
@@ -574,8 +395,9 @@ export default {
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
-  margin-top: 40px;
+  margin: 40px auto;
 }
+
 .matchbox {
   width: 350px;
   height: 100%;
@@ -584,39 +406,52 @@ export default {
   flex-direction: column;
   // background-color: brown;
 }
+
+@font-face {
+  font-family: 'Digital-7';
+  src: url('../../public/fonts/digital-7.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 .timebox {
   width: 100%;
-  height: 90px;
-  line-height: 90px;
+  height: 80px;
+  line-height: 80px;
   text-align: center;
-  color: black;
-  font-size: 20px;
+  font-family: 'Digital-7', monospace;
+  /* 数字字体 */
+  letter-spacing: 5px;
+  /* 数字间距 */
+  font-size: 44px;
+  font-weight: bold;
+  color: #fff;
   background: url("../assets/timeIcon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  color: white;
-  font-weight: bold;
-  font-size: 50px;
 }
+
 .substancebox {
   flex: 1;
-  background: url("../assets/PC-icon7.png");
+  background: url("../assets/PC-4rendi02.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   padding-top: 50px;
   box-sizing: border-box;
   position: relative;
 }
-.markbox{
+
+.markbox {
   position: absolute;
-  top:20px;
-  right:-20px;
-  width:90px;
+  top: 20px;
+  right: -20px;
+  width: 90px;
   height: 90px;
   background: url("../assets/PC-icon28.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .statusbox {
   width: 50px;
   margin-left: 30px;
@@ -624,6 +459,7 @@ export default {
   // height: 50px;
   // background-color: rgb(0, 255, 85);
 }
+
 .signbox {
   width: 40px;
   height: 40px;
@@ -636,6 +472,7 @@ export default {
   font-size: 24px;
   margin: 0 auto;
 }
+
 .tipsbox1 {
   width: 20px;
   height: 20px;
@@ -644,6 +481,7 @@ export default {
   margin: 0 auto;
   margin-top: 6px;
 }
+
 .tipsbox2 {
   width: 20px;
   height: 20px;
@@ -652,6 +490,7 @@ export default {
   margin: 0 auto;
   margin-top: 6px;
 }
+
 .viewbox {
   width: 100%;
   height: 74%;
@@ -661,8 +500,7 @@ export default {
   // justify-content: center;
   align-items: center;
 }
-.depletebox {
-}
+
 .numbox {
   flex: 1;
   // display: flex;
@@ -682,12 +520,14 @@ export default {
   font-size: 94px;
   font-weight: bold;
 }
+
 .namebox {
   width: 86%;
   margin: 0 auto;
   padding-bottom: 10px;
-  border-bottom: 3px solid #999;
+  border-bottom: 4px solid rgb(209, 204, 226);
 }
+
 .playerbox {
   width: 100%;
   // height: 35px;
@@ -697,9 +537,11 @@ export default {
   // justify-content: space-between;
   margin-top: 6px;
 }
+
 .singleplayer {
   background-color: rgb(68, 44, 130);
 }
+
 .player {
   width: 100%;
   height: 45px;
@@ -710,141 +552,32 @@ export default {
   padding: 0 8px;
   box-sizing: border-box;
 }
+
 .activePlayer {
   border: 1px solid #fff;
 }
+
 .checkView {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 70%;
+  width: 64%;
+  height: 40px;
+  line-height: 50px;
   margin: 0 auto;
-  margin-top: 10px;
+  // margin-top: 15px;
+  // border-top: 3px solid #999
 }
-.operatebox {
-  width: 100%;
-  position: absolute;
-  // left: 0;
-  // bottom: 15px;
-  box-sizing: border-box;
-  padding: 0 30px;
-  display: flex;
-  justify-content: space-between;
-  // background-color: aqua;
-  margin-top: 40px;
-}
-.musicbox {
-  width: 300px;
-  height: 55px;
-  // background-color: aqua;
-  background: url("../assets/PC-icon17.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.music {
-  width: 280px;
-  height: 45px;
-  margin: auto;
-  margin-top: 6px;
-  background: url("../assets/PC-icon18.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  display: flex;
-}
-.mp3box {
-  width: 180px;
-  height: 42px;
-  line-height: 45px;
-  color: white;
-  text-align: center;
-  padding-left: 8px;
-  font-size: 16px;
-  //background-color: aqua;
-}
-.applybox {
-  width: 30px;
-  height: 30px;
-  // background-color: aqua;
-  margin: auto 0;
-  margin-left: 10px;
-  .el-icon-video-pause {
-    font-size: 30px;
-    color: white;
-  }
-  .el-icon-video-play {
-    font-size: 30px;
-    color: white;
-  }
-  .el-icon-setting {
-    font-size: 30px;
-    color: white;
-  }
-}
-.box {
-  width: 200px;
-  height: 55px;
-  //background-color: aqua;
-  background: url("../assets/PC-icon12.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  box-sizing: border-box;
-  // display: flex;
-  // justify-items: center;
-  // align-content: center;
-}
-.smallbox {
-  width: 140px;
-  height: 45px;
-  line-height: 40px;
-  background: url("../assets/overallIcon2.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin: auto;
-  margin-top: 6px;
-  text-align: center;
-  color: white;
-  font-weight: bold;
-}
-.connectbox {
-  width: 320px;
-  height: 55px;
-  // background-color: aqua;
-  display: flex;
-}
-.box1 {
-  width: 220px;
-  height: 55px;
-  background: url("../assets/PC-icon14.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-.smallbox1 {
-  width: 140px;
-  height: 45px;
-  line-height: 40px;
-  background: url("../assets/overallIcon2.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: 6px;
-  margin-left: 22px;
-  text-align: center;
-  color: white;
-  font-weight: bold;
-}
-.specialbox {
-  flex: 1;
-  height: 80px;
-  background: url("../assets/PC-icon16.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: -25px;
-}
-.specialbox:hover {
-  flex: 1;
-  height: 80px;
-  background: url("../assets/PC-icon15.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: -25px;
+
+.group-name {
+  color: #19e6ff;
+  /* 亮蓝色 */
+  font-size: 24px;
+  /* 字号大一些，可根据实际调整 */
+  font-weight: 500;
+  /* 加粗 */
+  letter-spacing: 2px;
+  /* 字间距适当 */
+  font-family: "Microsoft YaHei", "Arial", sans-serif;
 }
 </style>

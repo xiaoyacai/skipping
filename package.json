@@ -2,19 +2,28 @@
   "name": "project_ropeskipping",
   "version": "0.1.0",
   "private": true,
+  "description": "跳绳比赛项目应用",
+  "author": "跳绳项目团队",
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "electron:dev": "concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron .\"",
+    "electron:build": "npm run build && electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
   },
+  "main": "background.js",
   "dependencies": {
     "axios": "^1.7.2",
     "core-js": "^3.6.5",
     "echarts": "^5.4.2",
     "el-table-infinite-scroll": "^2.0.2",
     "element-ui": "^2.15.13",
+    "kind-of": "^6.0.3",
     "less-loader": "^3.0.0",
     "lib-flexible": "^0.3.2",
+    "lodash": "^4.17.21",
     "postcss-px2rem": "^0.3.0",
     "v-infinite-scroll": "^1.0.4",
     "vue": "^2.6.11",
@@ -31,13 +40,18 @@
     "@vue/cli-service": "~4.5.15",
     "@vue/eslint-config-prettier": "^6.0.0",
     "babel-eslint": "^10.1.0",
+    "concurrently": "^8.2.2",
+    "electron": "^37.2.3",
+    "electron-builder": "^26.0.12",
     "eslint": "^6.7.2",
     "eslint-plugin-prettier": "^3.3.1",
     "eslint-plugin-vue": "^6.2.2",
-    "node-sass": "^4.12.0",
+    "file-loader": "^6.2.0",
     "prettier": "^2.2.1",
+    "sass": "^1.89.2",
     "sass-loader": "^8.0.2",
-    "vue-template-compiler": "^2.6.11"
+    "vue-template-compiler": "^2.6.11",
+    "wait-on": "^7.2.0"
   },
   "eslintConfig": {
     "root": true,
@@ -58,5 +72,15 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ]
+  ],
+  "build": {
+    "appId": "com.skipping.id",
+    "productName": "skipping",
+    "files": [
+      "dist/**/*",
+      "background.js",
+      "preload.js",
+      "package.json"
+    ]
+  }
 }

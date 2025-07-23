@@ -1,0 +1,728 @@
+<template>
+  <div>
+    <Loading v-if="loading" />
+    <template v-else>
+      <div class="contentbox">
+        <div class="operatebox">
+          <div>
+            <el-select popper-class="competeEight-page-dropdown" v-model="groupValue" placeholder="请选择"
+              style="margin-right: 18px" @change="changeGroup" filterable>
+              <el-option v-for="item in groupList" :key="item.value" :label="item.value" :value="item.value">
+              </el-option>
+            </el-select>
+            <el-select popper-class="competeEight-page-dropdown" v-model="numberValue" placeholder="请选择"
+              @change="changeNumber" filterable>
+              <el-option v-for="item in newNumberList" :key="item.value" :label="item.value" :value="item.value">
+              </el-option>
+            </el-select>
+          </div>
+          <div style="display: flex">
+            <div class="buttonbox" @click="getExportResults">导出名次表</div>
+            <div class="buttonbox" @click="getImportMark">导出信息</div>
+            <div class="uploadbox">
+              <el-upload class="custom-upload" action="#" :on-change="change" :auto-upload="false">
+                <div class="buttonbox">导入信息</div>
+              </el-upload>
+            </div>
+            <div class="buttonbox" @click="goTo">进入比赛</div>
+          </div>
+        </div>
+        <!-- 表格 -->
+        <div class="tablebox" @scroll="handleScroll">
+          <el-table class="table-style" ref="multipleTable" :data="tableData" row-key="id" tooltip-effect="dark"
+            default-expand-all style="width: 100%" height="100%" @selection-change="handleSelectionChange"
+            :header-cell-style="headerCellStyle" :span-method="spanMethod" :cell-style="cellStyle"
+            :row-class-name="tableRowClassName" @row-click="handleRowClick">
+            <el-table-column type="selection" width="55">
+            </el-table-column>
+            <el-table-column label="场次" prop="number" align="center"></el-table-column>
+            <el-table-column label="项目/级别" prop="project" align="center"></el-table-column>
+            <template v-for="i in 4">
+              <el-table-column :label="'姓名'" :prop="'player' + i" align="center"></el-table-column>
+              <el-table-column :label="'单位'" :prop="'unit' + i" align="center"></el-table-column>
+              <el-table-column :label="'成绩'" :prop="'score' + i" align="center"></el-table-column>
+            </template>
+          </el-table>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script>
+import { leadingIn, setassignId, getImportMark,getExportResults } from "../api/index";
+import Loading from './Loading.vue';
+import websocket from '../utils/websocket'
+import { mapState, mapMutations } from "vuex";
+export default {
+  name: "CompeteTeamEight",
+  components: {
+    Loading
+  },
+  props: {
+    getGrouplist: {
+      type: Function,
+      required: true
+    },
+    goRouter: {
+      type: String,
+      default: ''
+    }
+  },
+  computed: {
+    ...mapState(['competeTeamSelectedNumber'])
+  },
+  data() {
+    return {
+      groupList: [{ value: "A" }, { value: "B" }, { value: "C" }, { value: "D" }, { value: "E" }],
+      groupValue: "",
+      tableData: [],
+      numberList: [],
+      newNumberList: [],
+      numberValue: "",
+      multipleSelection: [],
+      selectOptional: "",
+      loadingMore: false,
+      pageIndex: 1,
+      pageSize: 10,
+      total: 100,
+      AllList: [],
+      ids: [],
+      selectList: [],
+      loading: true,
+    };
+  },
+  async mounted() {
+    this.$refs.multipleTable?.bodyWrapper?.addEventListener("scroll", this.handleScroll);
+    await this.AllgetList();
+    this.loading = false;
+    // 读取本地保存的选中number
+    const selectedNumber = this.competeTeamSelectedNumber;
+    if (selectedNumber) {
+      const row = this.tableData.find(row => row.number === selectedNumber);
+      if (row) {
+        this.$nextTick(() => {
+          this.$refs.multipleTable.toggleRowSelection(row, true);
+        });
+      }
+    }
+  },
+  methods: {
+    ...mapMutations(['SET_COMPETE_TEAM_SELECTED_NUMBER']),
+    spanMethod({ row, column, rowIndex, columnIndex }) {
+      if (columnIndex === 0 || columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
+        const currentNumber = row.number;
+        const currentProject = row.project;
+        const currentGroup = row.group;
+        const prevRow = this.tableData[rowIndex - 1];
+        if (rowIndex > 0 && prevRow && prevRow.number === currentNumber && prevRow.project === currentProject && prevRow.group === currentGroup) {
+          return { rowspan: 0, colspan: 0 };
+        } else {
+          const groupRows = this.tableData.filter(item => item.number === currentNumber && item.project === currentProject && item.group === currentGroup);
+          const rowCount = groupRows.length;
+          return {
+            rowspan: rowCount,
+            colspan: 1,
+          };
+        }
+      }
+      return { rowspan: 1, colspan: 1 };
+    },
+    async AllgetList() {
+      let res = await this.getGrouplist({
+        group: "",
+        number: "",
+      });
+      const arr = this.objectToArray(res);
+      let finalTableData = [];
+      this.numberList = arr.map(groupItem => {
+        return { value: groupItem.number };
+      });
+      arr.forEach(groupItem => {
+
+
+        const players = groupItem.competitors.slice(0, 8);
+
+        for (let i = 0; i < players.length; i += 4) {
+          const rowPlayers = players.slice(i, i + 4);
+          const row = {
+            id: `${groupItem.competition_id}-${i}`,
+            number: groupItem.number,
+            project: groupItem.project?.trim(),
+            player1: rowPlayers[0]?.name || "",
+            unit1: rowPlayers[0]?.group || "",
+            score1: rowPlayers[0]?.score ?? "",
+            player2: rowPlayers[1]?.name || "",
+            unit2: rowPlayers[1]?.group || "",
+            score2: rowPlayers[1]?.score ?? "",
+            player3: rowPlayers[2]?.name || "",
+            unit3: rowPlayers[2]?.group || "",
+            score3: rowPlayers[2]?.score ?? "",
+            player4: rowPlayers[3]?.name || "",
+            unit4: rowPlayers[3]?.group || "",
+            score4: rowPlayers[3]?.score ?? "",
+          };
+
+          finalTableData.push(row);
+        }
+      });
+      this.tableData = finalTableData;
+    },
+    //导出名次表
+    async getExportResults(){
+      try {
+        const res = await getExportResults();
+
+        console.log('res:', res);
+        console.log('res type:', Object.prototype.toString.call(res));
+
+        if (!(res instanceof Blob)) {
+          throw new Error('返回的不是 Blob 类型');
+        }
+
+        const url = window.URL.createObjectURL(res);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '名次表.xlsx';
+        link.click();
+
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error('导出失败', error);
+      }
+    },
+    //导出信息
+    async getImportMark() {
+      try {
+        const res = await getImportMark();
+
+        console.log('res:', res);
+        console.log('res type:', Object.prototype.toString.call(res));
+
+        if (!(res instanceof Blob)) {
+          throw new Error('返回的不是 Blob 类型');
+        }
+
+        const url = window.URL.createObjectURL(res);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '导出信息.xlsx';
+        link.click();
+
+        window.URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error('导出失败', error);
+      }
+    }
+    ,
+
+    //导入信息
+    async change(file) {
+      let res = await leadingIn({
+        file: file.raw,
+      });
+      if (res.result == 1) {
+        this.$message({
+          message: res.message,
+          type: "success",
+          customClass: "warning-message",
+        });
+        this.AllgetList();
+      } else {
+        this.$message({
+          message: res.message,
+          type: "error",
+          customClass: "warning-message",
+        });
+      }
+    },
+    headerCellStyle({ row, column, rowIndex, columnIndex }) {
+      return {
+        color: "white",
+        fontWeight: "bold",
+        textAlign: "center",
+      };
+    },
+    cellStyle({ row, column, rowIndex, columnIndex }) { },
+    tableRowClassName({ row, rowIndex }) {
+      if (rowIndex % 2 == 0) {
+        return "warning-row1";
+      } else {
+        return "warning-row2";
+      }
+    },
+    handleSelectionChange(selection) {
+      this.selectList = [];
+      if (selection.length > 1) {
+        selection.shift();
+        this.$refs.multipleTable.clearSelection();
+        this.$refs.multipleTable.toggleRowSelection(selection[0]);
+      }
+      const selectedNumbers = selection.map(row => row.number);
+      if (selectedNumbers.length === 1) {
+        this.numberValue = selectedNumbers[0];
+        this.groupValue = selectedNumbers[0].charAt(0);
+        this.newNumberList = this.numberList.filter(item => item.value.charAt(0) === this.groupValue);
+        // 保存选中number到本地
+        this.SET_COMPETE_TEAM_SELECTED_NUMBER(selectedNumbers[0]);
+      } else {
+        this.numberValue = "";
+        // 清除本地保存
+        this.SET_COMPETE_TEAM_SELECTED_NUMBER('');
+      }
+      this.selectList = selection;
+    },
+    handleScroll(event) {
+      const target = event.target;
+      if (target.scrollHeight - target.scrollTop <= target.clientHeight && this.tableData.length < this.total) {
+        if (!this.loadingMore) {
+          this.loadingMore = true;
+          setTimeout(() => {
+            this.pageIndex += 1;
+            this.loadingMore = false;
+          }, 500);
+        }
+      }
+    },
+    clickpoint(row) {
+      console.log(row);
+    },
+    objectToArray(obj) {
+      var arr = [];
+      for (var key in obj) {
+        arr.push(obj[key]);
+      }
+      return arr;
+    },
+    changeGroup(val) {
+      this.newNumberList = this.numberList.filter(item => item.value.slice(0, 1) === val);
+      if (this.newNumberList.length > 0) {
+        this.numberValue = this.newNumberList[0].value;
+      }
+      if (this.newNumberList.length === 0) {
+        this.numberValue = "";
+        this.$refs.multipleTable.clearSelection();
+      }
+      this.updateTableSelection();
+    },
+    changeNumber(num) {
+      this.numberValue = num;
+      this.selectList = [];
+      this.$refs.multipleTable.clearSelection();
+      const row = this.tableData.find(row => row.number === num);
+      if (row) {
+        this.$refs.multipleTable.toggleRowSelection(row, true);
+      }
+      const selectedGroup = num.slice(0, 1);
+      this.groupValue = selectedGroup;
+      this.updateTableSelection();
+    },
+    updateTableSelection() {
+      if (this.numberValue) {
+        const selectedRow = this.tableData.find(row => row.number === this.numberValue);
+        if (selectedRow) {
+          this.$nextTick(() => {
+            this.$refs.multipleTable.toggleRowSelection(selectedRow, true);
+          });
+        }
+      }
+    },
+    goReturn() {
+      this.$router.push("/install");
+    },
+    async goTo() {
+      if (this.selectList.length === 0) {
+        this.$message.error('请选择一个小组进入比赛');
+        return;
+      }
+      console.log('selectList', this.selectList);
+      this.loading = true;
+
+      try {
+        // 先调用 setassignId
+        await setassignId({
+          number: this.selectList[0].number
+        });
+
+        // 然后再初始化 WebSocket
+        await websocket.initWebSocket();
+
+        const waitForOpen = () => {
+          return new Promise((resolve, reject) => {
+            const maxTries = 50; // 最多等待5秒
+            let tries = 0;
+            const check = () => {
+              if (websocket.getStatus() === 1) {
+                resolve();
+              } else {
+                tries++;
+                if (tries > maxTries) {
+                  reject(new Error("WebSocket连接超时"));
+                } else {
+                  setTimeout(check, 100);
+                }
+              }
+            };
+            check();
+          });
+        };
+
+        await waitForOpen();
+        const msg = JSON.stringify({ type: "init" });
+        websocket.sendWebsocket(msg);
+        // console.log('发送start', msg);
+
+        this.$router.push({
+          path: this.goRouter,
+          // query: {
+          //   id: this.selectList[0].id
+          // }
+        });
+        // 导航开始后，此组件将销毁，无需将 loading 设置为 false,
+        // 直接移除 this.loading = false 可以避免页面跳转前的闪烁问题。
+      } catch (e) {
+        console.error("进入比赛失败:", e);
+        this.loading = false;
+        this.$message.error("进入比赛失败: " + e.message);
+      }
+    },
+    handleRowClick(row) {
+      const isSelected = this.selectList.includes(row);
+      if (isSelected) {
+        // 已选中则取消勾选
+        this.$refs.multipleTable.toggleRowSelection(row, false);
+      } else {
+        // 单选：清除所有再选中该行
+        this.$refs.multipleTable.clearSelection();
+        this.$refs.multipleTable.toggleRowSelection(row, true);
+      }
+    }
+  },
+  beforeDestroy() {
+    if (this.$refs.multipleTable?.bodyWrapper) {
+      this.$refs.multipleTable.bodyWrapper.removeEventListener("scroll", this.handleScroll);
+    }
+  },
+};
+</script>
+
+<style lang="scss">
+.competeEight-page-dropdown {
+  background-color: #394d80 !important;
+  border: none !important
+}
+
+
+
+.custom-message .el-message__icon {
+  width: 10px;
+  /* 调整图标的宽度 */
+  height: 10px;
+  /* 调整图标的高度 */
+}
+
+.warning-message {
+  font-size: 16px;
+
+  .el-message__content {
+    color: #555;
+  }
+
+  .el-message__icon {
+    font-size: 24px;
+  }
+}
+</style>
+<style>
+.el-table .el-table__row {
+  border-bottom: none !important;
+}
+
+.el-popper[x-placement^=bottom] .popper__arrow::after {
+  border-bottom-color: #394d7f !important
+}
+
+.el-popper[x-placement^=bottom] .popper__arrow {
+  border-bottom-color: #394d7f !important
+}
+
+.el-table .el-table__body tr.el-table__row {
+  border-bottom: none;
+}
+
+.el-table .el-table__body td {
+  border-bottom: none;
+}
+
+.el-table__row>td {
+  border: none;
+}
+
+.el-table::before {
+  height: 0px;
+}
+
+.table-style .el-table__header-wrapper tr {
+  font-family: "Arial";
+  /* 修改字体 */
+  color: white;
+  /* 修改字体颜色 */
+  font-size: 16px;
+  /* 修改字体大小 */
+  font-weight: bold;
+  /* 修改字体粗细 */
+}
+</style>
+<style scoped>
+.el-select-dropdown__item.selected {
+  background-color: #233561 !important;
+}
+
+.el-select-dropdown__item {
+  color: #fff !important;
+}
+
+.el-select-dropdown__item.hover,
+.el-select-dropdown__item:hover {
+  background-color: #233561 !important;
+}
+
+::v-deep .el-table .el-table__header .el-checkbox {
+  display: none;
+}
+
+::v-deep .myCell .el-checkbox__input {
+  display: none;
+}
+
+::v-deep .checkCell .el-checkbox__input {
+  display: inline-block;
+}
+
+::v-deep .el-table__header-wrapper {
+  color: #ffffff;
+}
+
+::v-deep .el-table__header thead tr th {
+  border: #002c69 0px solid;
+  background-color: rgb(33, 45, 71);
+  color: #ffffff;
+}
+
+::v-deep .el-table th {
+  height: 60px;
+}
+
+.el-table td,
+.el-table th.is-leaf {
+  text-align: center;
+  font-size: 20px;
+}
+
+.el-table .cell {
+  height: 70px;
+  line-height: 70px;
+}
+
+.el-table th>.cell {
+  text-align: center;
+  font-size: 20px;
+  height: 48px;
+  line-height: 48px;
+}
+
+::v-deep .el-table,
+.el-table__expanded-cell {
+  background-color: transparent !important;
+  color: white;
+  font-size: 14px;
+}
+
+::v-deep .el-table tr {
+  background-color: transparent !important;
+}
+
+.table-style>>>.el-table__body tr:hover>td {
+  background-color: transparent !important;
+}
+
+.table-style .el-table .el-table__row {
+  border-color: transparent !important;
+}
+
+::v-deep .el-select .el-select__caret.el-icon-arrow-up:before {
+  content: "\e790";
+  font-size: 24px;
+}
+
+::v-deep .el-input {
+  width: 200px;
+  margin-top: 5px;
+}
+
+::v-deep .el-input__inner {
+  width: 200px;
+  background-color: transparent;
+  color: white;
+  margin-top: 5px;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: rgba(68, 98, 158, 0.7) !important;
+}
+</style>
+<style lang="scss" scoped>
+.titlebox {
+  width: 100%;
+  height: 120px;
+  display: flex;
+  box-sizing: border-box;
+  padding: 0 40px;
+  background: url("../assets/installTitle.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.teambox1 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+  position: absolute;
+  top: 20px;
+  left: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.teambox2 {
+  width: 220px;
+  height: 60px;
+  line-height: 70px;
+  position: absolute;
+  top: 20px;
+  right: 280px;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.headbox {
+  width: 550px;
+  height: 70px;
+  background: url("../assets/PC-icon25.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin: 0 auto;
+  margin-top: 20px;
+}
+
+.listbox {
+  width: 160px;
+  height: 55px;
+  display: flex;
+  justify-content: space-between;
+  float: right;
+  position: absolute;
+  top: 30px;
+  right: 30px;
+}
+
+.list1 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon3.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.list1:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon4.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.list2 {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon6.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.list2:hover {
+  width: 60px;
+  height: 45px;
+  background: url("../assets/PC-icon5.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.operatebox {
+  width: 97%;
+  height: 70px;
+  display: flex;
+  margin: 0 auto;
+  justify-content: space-between;
+  background: url("../assets/PC-icon24.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 10px 30px 0px 30px;
+  box-sizing: border-box;
+}
+
+.tablebox {
+  width: 94%;
+  height: calc(100vh - 200px);
+  margin: 0 auto;
+  overflow-y: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #4e6398 #212d47;
+}
+
+.tablebox::-webkit-scrollbar-thumb {
+  background: #4e6398;
+  border-radius: 8px;
+  /* 这里设置圆角，数值越大越圆 */
+}
+
+::v-deep .el-table__row.warning-row1 {
+  background-color: rgb(78, 99, 152) !important;
+  border: rgb(78, 99, 152) 0px solid;
+}
+
+::v-deep .el-table__row.warning-row2 {
+  background: rgb(56, 65, 122) !important;
+  border: rgb(56, 65, 122) 0px solid;
+}
+
+.buttonbox {
+  width: 130px;
+  height: 50px;
+  line-height: 46px;
+  color: white;
+  font-size: 18px;
+  text-align: center;
+  font-weight: bold;
+  background: url("../assets/installicon1.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  margin-top: 7px;
+  cursor: pointer;
+}
+
+.uploadbox {
+  width: 130px;
+  height: 50px;
+  line-height: 46px;
+  color: white;
+  font-size: 18px;
+  text-align: center;
+  font-weight: bold;
+}
+</style>
