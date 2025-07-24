@@ -8,7 +8,7 @@
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint",
-    "electron:dev": "concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron .\"",
+    "electron:dev": "concurrently \"npm run serve\" \"wait-on http://192.168.3.122:8080 && electron .\"",
     "electron:build": "npm run build && electron .",
     "pack": "electron-builder --dir",
     "dist": "electron-builder"

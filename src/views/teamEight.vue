@@ -22,9 +22,12 @@
                 <div class="tipsbox1" v-if="item.online == 1"></div>
                 <!-- <div class="tipsbox2" v-else></div> -->
               </div>
-              <!-- <div class="rankingbox">
-                <div class="ranking1"></div>
-              </div> -->
+              <div class="rankingbox">
+                <div :class="item.rankingClass">
+                <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
+                </div>
+                    <!-- <div class="ranking1"></div> -->
+              </div>
               <div class="center_box">
                 <div class="viewbox">
 
@@ -184,7 +187,7 @@ export default {
       }
     },
     // 处理接收到的消息 - 已合并 getSocketData 的逻辑
-    handleWebsocketMessage(event) {
+   handleWebsocketMessage(event) {
       const data = event.detail.data;
       //  console.log("接收到后端消息：", data);
       if (data.competition_set?.name && data.competition_set.name !== this.title) {
@@ -209,17 +212,29 @@ export default {
           if (item.cal !== undefined && item.cal !== null) {
             item.cal = parseFloat(item.cal).toFixed(2);
           }
-
           // 处理jump_time字段：毫秒转换为分:秒:毫秒格式
           if (item.jump_time !== undefined && item.jump_time !== null) {
             const totalMilliseconds = item.jump_time;
             const minutes = Math.floor(totalMilliseconds / (1000 * 60));
             const seconds = Math.floor((totalMilliseconds % (1000 * 60)) / 1000);
             const milliseconds = Math.floor((totalMilliseconds % 1000) / 10); // 取毫秒的前两位
-
             item.jump_time = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
           }
-
+          // 新增：根据 ranking 设置 class
+          let ranking = Number(item.ranking);
+     
+       
+          if (ranking === 1) {
+        
+            item.rankingClass = 'ranking1';
+          } else if (ranking === 2) {
+            item.rankingClass = 'ranking2';
+          } else if (ranking === 3) {
+            item.rankingClass = 'ranking3';
+          } else if (ranking >= 4) {
+            item.rankingClass = 'ranking4';
+          } 
+        
           return item;
         });
 
@@ -567,17 +582,7 @@ export default {
   margin-top: 10px;
 }
 
-.rankingbox {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 80px;
-  height: 80px;
-  line-height: 80px;
-  text-align: center;
-  // background-color: aqua;
-  border-radius: 50%;
-}
+
 
 .ranking1 {
   width: 100%;
@@ -656,7 +661,24 @@ export default {
   width: 100%;
   top: 34%;
 }
+.rankingbox {
+  position: absolute;
+  /* right: 10px; */
+  top: 58%;
+  left:10%;
+  width: 80px;
+  height:80px;
+  line-height: 80px;
+  text-align: center;
+  // background-color: aqua;
+  border-radius: 50%;
+}
+.rankingtext{
 
+  font-weight: 600;
+  font-size: 34px;
+  color: #5c6a80;
+}
 .viewbox {
 
   width: 80%;

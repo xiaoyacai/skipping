@@ -25,8 +25,8 @@
                 <!-- <div class="tipsbox1" v-if="item.status == 1"></div>
                 <div class="tipsbox2" v-else></div> -->
               </div>
-              <div class="rankingbox">
-                <!-- <div class="ranking1"></div> -->
+                <div class="rankingbox">
+                <div :class="item.rankingClass">  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div></div>
               </div>
               <div class="viewbox">
                 <div class="numbox">{{ item.jump_times }}</div>
@@ -219,7 +219,18 @@ export default {
           } else {
             item.jump_time = '00:00.00';
           }
+     // 新增：根据 ranking 设置 class
+          let ranking = Number(item.ranking);
 
+          if (ranking === 1) {
+            item.rankingClass = 'ranking1';
+          } else if (ranking === 2) {
+            item.rankingClass = 'ranking2';
+          } else if (ranking === 3) {
+            item.rankingClass = 'ranking3';
+          } else if (ranking >= 4) {
+            item.rankingClass = 'ranking4';
+          } 
           return item;
         });
         // 如果数据少于4条，补充空数据
@@ -433,18 +444,24 @@ export default {
   width: 100%;
   text-align: center;
 }
-
 .rankingbox {
   position: absolute;
-  right: 20px;
-  top: 20px;
+  /* right: 10px; */
+  top: 15%;
+  right:10%;
   width: 80px;
   height: 80px;
   line-height: 80px;
   text-align: center;
-  border-radius: 50%;
+  // background-color: aqua;
+  border-radius: 50%;  z-index: 99;
 }
+.rankingtext{
 
+  font-weight: 600;
+  font-size: 34px;
+  color: #5c6a80;
+}
 .ranking1 {
   width: 100%;
   height: 100%;

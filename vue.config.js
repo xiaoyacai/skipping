@@ -32,13 +32,13 @@ module.exports = {
         },
         hot: true, //热更新替换，更新页面
         port: 8080, // 确保与 Electron 加载端口一致
-        host: 'localhost', //指定要使用的主机IP。默认情况下这是localhost。
+        host: 'localhost', //指定要使用的主机IP。默认情况下这是192.168.3.122。
         open: true, //自动启动浏览器
         compress: true, //为所服务的一切启用gzip压缩
         disableHostCheck: true, // 允许任意主机访问
         proxy: {
             '/api': {
-                target: 'http://localhost:29081', // 目标接口的域名
+                target: 'http://192.168.3.122:29081', // 目标接口的域名
                 // target: 'http://118.121.201.4:8103/',
                 // secure: true,  // https 的时候 使用该参数
                 changeOrigin: true, // 是否跨域
