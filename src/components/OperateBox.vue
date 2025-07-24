@@ -66,6 +66,7 @@ export default {
       audioElement: null,
       fileName: 'startend.mp3',
       activeButton: [0, 1, 0, 0, 0, 0],
+      confirmDialogVisible: true, // 新增：控制弹框显示状态
     }
   },
 
@@ -101,22 +102,27 @@ export default {
           }
           break;
         case 'result':
-          if (data.result === 'success' || data.result === 'error') {
-            const message = data.name ? `${data.name}: ${data.info}` : data.info;
+          if (data.result === 'error') {
+            const message = data.name ? data.info : data.info;
             const messageConfig = {
               message: message,
               type: data.result,
               duration: data.result === 'success' ? 2000 : 3000
             };
-            this.$message(messageConfig); // 假设你用的是 element-ui 或类似的 UI 库
+            this.$message(messageConfig); 
           }
           // 根据不同的result执行不同的逻辑
           if (data.result) {
             switch (data.result) {
               case 'button':
                 this.activeButton = data.info;
+                if (data.name === 'end') {
+                  // this.confirmDialogVisible = true; // 重置弹框状态
+                  this.playAudio(); // 播放音频
+                }
                 break;
               case 'confirm':
+                this.confirmDialogVisible = false;
                 this.$confirm(data.info, '提示', {
                   confirmButtonText: '确定',
                   cancelButtonText: '取消',
@@ -130,21 +136,21 @@ export default {
                   };
                   const msg = JSON.stringify(confirmMessage);
                   websocket.sendWebsocket(msg);
-                  this.playAudio()
+               
+                  // this.confirmDialogVisible = true;
                   return
                   //   console.log('发送确认消息:', msg);
                   // 这里可以添加确认后的回调逻辑
                 }).catch(() => {
-                  // 用户点击取消
-                  // 暂停音频
-                  this.pauseAudio()
-                  // this.$message({
-                  //   message: '已取消操作',
-                  //   type: 'info'
-                  // });
+                  this.confirmDialogVisible = false;
                 });
                 break
-
+              case 'success':
+                console.log('start', data);
+                if (data.name === 'start') {
+                      console.log('start2', data);
+                  this.playAudio(); // 播放音频}
+                }
             }
           }
 
@@ -170,13 +176,24 @@ export default {
       const message = { type };
 
       if (type === 'add' || type === 'minus') {
-
+        // 判断athleteList是否为空
+        if (!this.athleteList || this.athleteList.length === 0) {
+          this.$message({
+            message: this.$store.state.language == 1 ? 'No athlete selected' : '未选择运动员',
+            type: 'error',
+            duration: 2000
+          });
+          return;
+        }
         // 按钮发送websocket
         message.idlist = this.athleteList;
       }
       else if (type === 'start') {
         message.Compulsory = 0; // 当类型为'start'时添加Compulsory字段
-        this.playAudio()
+        // 判断弹框是否显示，显示则不播放音频
+        // if (this.confirmDialogVisible === false) {
+        //   this.playAudio()
+        // } 
       }
       const msg = JSON.stringify(message);
       websocket.sendWebsocket(msg);
@@ -197,6 +214,7 @@ export default {
     },
     onEnded() {
       this.isPlay = false;
+        this.confirmDialogVisible = false;  // 音频播放结束时重置状态
     },
     onTimeUpdate() {
       // 可选
@@ -208,20 +226,22 @@ export default {
 <style>
 .el-message--success {
   background-color: white !important;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 16px;
+
+  border: none !important;
+
 }
 
-.el-message--success.el-message__content {
-  color: #000 !important;
-  font-size: 22px !important;
-  font-weight: 600 !important;
+.el-message--success .el-message__content {
+  color: #000000 !important;
+  font-size: 16px !important;
+  font-weight:500 !important;
 }
 
 .el-message--error {
   background-color: white !important;
-  font-size: 22px;
-  font-weight: 600
+  font-size: 16px;
+
 }
 
 .el-message--error .el-message__content {

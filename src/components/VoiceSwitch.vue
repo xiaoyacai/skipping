@@ -1,6 +1,6 @@
 <template>
   <div class="setbox">
-    <audio ref="audioElement" :src="src" @ended="onEnded" @timeupdate="onTimeUpdate" preload="auto"></audio>
+<audio ref="audioRef" :src="audioSrc" @ended="onEnded" preload="auto"></audio>
     <div>
       <span v-if="language == 1">Voice Announcements</span>
       <span v-else class="voiceText">语音播报</span>
@@ -28,9 +28,9 @@
 </template>
 
 <script>
-import startendAudio from '../assets/video/ready.MP3'
+
 export default {
-  name: 'VoiceSwitch',
+
   props: {
     language: {
       type: Number,
@@ -39,14 +39,18 @@ export default {
   },
   data() {
     return {
-      src: startendAudio,
+audioSrc: process.env.BASE_URL + 'audio/ready.mp3',
       isPlaying: false,
     }
   },
   methods: {
     playAudio() {
-      const audio = this.$refs.audioElement;
+      if (this.isPlaying) return; // 正在播放时不执行
+      const audio = this.$refs.audioRef;
       if (audio) {
+        // 防止加载中重复播放
+        audio.pause();
+        audio.currentTime = 0;
         audio.play()
           .then(() => {
             this.isPlaying = true;
@@ -76,7 +80,7 @@ export default {
   position: absolute;
   font-weight: 500;
   font-size: 24px;
-  top: 9%;
+  top: 10%;
 }
 
 .voiceText {

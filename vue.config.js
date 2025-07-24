@@ -38,7 +38,7 @@ module.exports = {
         disableHostCheck: true, // 允许任意主机访问
         proxy: {
             '/api': {
-                target: 'http://127.0.0.1:29081', // 目标接口的域名
+                target: 'http://localhost:29081', // 目标接口的域名
                 // target: 'http://118.121.201.4:8103/',
                 // secure: true,  // https 的时候 使用该参数
                 changeOrigin: true, // 是否跨域
