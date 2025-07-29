@@ -2,8 +2,12 @@
   <div class="main">
     <Loading v-if="loading" />
     <div class="mainbox" v-else>
-
-      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :routers="routers" />
+      <TeamHeader
+        :teamNoText="teamNo"
+        :titleText="title"
+        :groupNameText="groupNames"
+        :routers="routers"
+      />
 
       <VoiceSwitch />
 
@@ -20,36 +24,44 @@
               </div>
 
               <div class="statusbox">
-
                 <div class="signbox">{{ index + 1 }}</div>
                 <!-- <div class="tipsbox1" v-if="item.status == 1"></div>
-                <div class="tipsbox2" v-else></div> -->
+                <div class="tipsbox2" v-else></div>-->
               </div>
-                <div class="rankingbox">
-                <div :class="item.rankingClass">  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div></div>
+         <div class="rankingbox">
+                <div :class="item.rankingClass">
+                  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
+                </div>
+               
+                
               </div>
               <div class="viewbox">
-                <div class="numbox">{{ item.jump_times }}</div>
+                <div class="numbox" ref="numBox" :data-index="index">{{ item.jump_times }}</div>
                 <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
                   <div class="imgbox">
                     <div class="nameinfo">{{ item.name }}</div>
                     <!-- 静态图片 -->
-                    <img class="imgContainer" v-if="item.status !== 'running'"
-                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)" />
+                    <img
+                      class="imgContainer"
+                      v-if="item.status !== 'running'"
+                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)"
+                    />
                     <!-- 动态图片 -->
-                    <img class="imgContainer" v-if="item.status === 'running'"
-                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)" />
-
-
+                    <img
+                      class="imgContainer"
+                      v-if="item.status === 'running'"
+                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)"
+                    />
                   </div>
-                  <div class="testbox"></div>
                 </div>
               </div>
               <div class="checkView">
                 <div class="group-name" ref="groupName">{{ item.group_name }}</div>
-                <el-checkbox :label="item.groups_id" :key="item.groups_id">{{
+                <el-checkbox :label="item.groups_id" :key="item.groups_id">
+                  {{
                   item.name
-                }}</el-checkbox>
+                  }}
+                </el-checkbox>
               </div>
             </div>
           </div>
@@ -63,29 +75,32 @@
 
       <!-- 复位音效 reset -->
       <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
-
     </div>
   </div>
 </template>
 
 <script>
 import { getMusicList, getGrouplist } from "../api/index";
-import Loading from '../components/Loading.vue';
-import VoiceSwitch from '../components/VoiceSwitch.vue'
-import TeamHeader from '../components/TeamHeader.vue'
-import OperateBox from '../components/OperateBox.vue'
-import websocket from '../utils/websocket'
+import Loading from "../components/Loading.vue";
+import VoiceSwitch from "../components/VoiceSwitch.vue";
+import TeamHeader from "../components/TeamHeader.vue";
+import OperateBox from "../components/OperateBox.vue";
+import websocket from "../utils/websocket";
+import { adjustAllFontSizes } from "../utils/fontSizeAdjust";
 
 export default {
   components: {
-    Loading, VoiceSwitch, TeamHeader, OperateBox
+    Loading,
+    VoiceSwitch,
+    TeamHeader,
+    OperateBox,
   },
   data() {
     return {
       voicevalue: false,
-      teamNo: '',
-      title: '',
-      groupNames: '',
+      teamNo: "",
+      title: "",
+      groupNames: "",
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
       // 选择的组
       checkList: [],
@@ -112,11 +127,10 @@ export default {
       groupValue: "",
       numberValue: "",
       newTableDta: [],
-      groupNumber: '',
+      groupNumber: "",
       loading: true,
-      wsMessage: '', // websocket消息内容
-      routers: "/competeTeamfour"
-
+      wsMessage: "", // websocket消息内容
+      routers: "/competeTeamfour",
     };
   },
   mounted() {
@@ -155,27 +169,19 @@ export default {
   methods: {
     //调整字体大小
     adjustAllFontSizes() {
-      if (!this.$refs.groupName) return;
-      const refs = this.$refs.groupName;
-      // refs 可能是数组或单个元素，做兼容处理
-      if (Array.isArray(refs)) {
-        refs.forEach(el => this.adjustFontSize(el));
-      } else {
-        this.adjustFontSize(refs);
-      }
+      adjustAllFontSizes(this.$refs, {
+        groupNameOptions: {
+          initialSize: 24,
+          minSize: 8,
+          step: 1,
+        },
+        numBoxOptions: {
+          initialSize:300,
+          minSize: 20,
+          step: 2,
+        },
+      });
     },
-    adjustFontSize(el) {
-      if (!el) return;
-      let fontSize = 24; // 初始字体大小px
-      el.style.fontSize = fontSize + 'px';
-
-      // 文字宽度超出容器宽度则递减字体大小，最低8px停止
-      while (el.scrollWidth > el.clientWidth && fontSize > 8) {
-        fontSize -= 1;
-        el.style.fontSize = fontSize + 'px';
-      }
-    },
-
 
     // 处理接收到的消息
     handleWebsocketMessage(event) {
@@ -215,22 +221,22 @@ export default {
             const seconds = Math.floor((totalMilliseconds % (1000 * 60)) / 1000);
             const milliseconds = Math.floor((totalMilliseconds % 1000) / 10); // 取毫秒的前两位
 
-            item.jump_time = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+            item.jump_time = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${milliseconds.toString().padStart(2, "0")}`;
           } else {
-            item.jump_time = '00:00.00';
+            item.jump_time = "00:00.00";
           }
-     // 新增：根据 ranking 设置 class
+          // 新增：根据 ranking 设置 class
           let ranking = Number(item.ranking);
 
           if (ranking === 1) {
-            item.rankingClass = 'ranking1';
+            item.rankingClass = "ranking1";
           } else if (ranking === 2) {
-            item.rankingClass = 'ranking2';
+            item.rankingClass = "ranking2";
           } else if (ranking === 3) {
-            item.rankingClass = 'ranking3';
+            item.rankingClass = "ranking3";
           } else if (ranking >= 4) {
-            item.rankingClass = 'ranking4';
-          } 
+            item.rankingClass = "ranking4";
+          }
           return item;
         });
         // 如果数据少于4条，补充空数据
@@ -238,24 +244,27 @@ export default {
           const idx = arr.length;
           arr.push({
             groups_id: idx + 1,
-            name: '无数据',
-            group_name: '',
-            jump_time: '00:00.00',
+            name: "无数据",
+            group_name: "",
+            jump_time: "00:00.00",
             cal: 0,
-            status: '',
+            status: "",
             device_online: 0,
             jump_times: 0,
-            project: '',
+            project: "",
             number: 0,
             list: [],
-            isEmpty: true
+            isEmpty: true,
           });
         }
         this.newTableDta = arr;
+
+        // 数据更新后调整字体大小
+        this.$nextTick(() => {
+          this.adjustAllFontSizes();
+        });
       }
-
     },
-
 
     // 对象转数组
     objectToArray(obj) {
@@ -266,7 +275,6 @@ export default {
       return arr;
     },
 
-
     // 获取音乐
     async getMusic() {
       let res = await getMusicList();
@@ -275,14 +283,12 @@ export default {
         if (res.data.data[i].status == 1) {
           this.filename = res.data.data[i].filename.slice(17);
           this.src = res.data.url + res.data.data[i].filename;
-          console.log(this.src, '');
+          console.log(this.src, "");
           break;
         }
       }
       this.loading = false; // 音乐加载完再关闭 loading
     },
-
-
 
     // 音乐设置
     goTomusic() {
@@ -291,7 +297,7 @@ export default {
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
-        console.log('athleteList 更新后:', this.athleteList);
+        console.log("athleteList 更新后:", this.athleteList);
       });
     },
   },
@@ -352,8 +358,7 @@ export default {
 }
 </style>
 <style lang="scss" scoped>
-@import '../style/common.scss';
-
+@import "../style/common.scss";
 
 .listbox {
   width: 160px;
@@ -366,7 +371,6 @@ export default {
   top: 30px;
   right: 30px;
 }
-
 
 .voiceText {
   margin-right: 10px;
@@ -382,7 +386,6 @@ export default {
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
-
 }
 
 .matchbox {
@@ -396,8 +399,8 @@ export default {
 }
 
 @font-face {
-  font-family: 'Digital-7';
-  src: url('../../public/fonts/digital-7.ttf') format('truetype');
+  font-family: "Digital-7";
+  src: url("../../public/fonts/digital-7.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
@@ -407,7 +410,7 @@ export default {
   height: 80px;
   line-height: 80px;
   text-align: center;
-  font-family: 'Digital-7', monospace;
+  font-family: "Digital-7", monospace;
   /* 数字字体 */
   letter-spacing: 5px;
   /* 数字间距 */
@@ -433,6 +436,7 @@ export default {
   padding-top: 50px;
   box-sizing: border-box;
   position: relative;
+  height: calc(100% - 20%); /* 减去标题栏高度 */
 }
 
 .cla_box {
@@ -447,25 +451,45 @@ export default {
 .rankingbox {
   position: absolute;
   /* right: 10px; */
-  top: 15%;
-  right:10%;
-  width: 80px;
-  height: 80px;
+  top: -2%;
+  right: 2%;
+  width: 160px;
+  height: 150px;
   line-height: 80px;
   text-align: center;
   // background-color: aqua;
-  border-radius: 50%;  z-index: 99;
+  border-radius: 50%;
+  z-index: 99;
 }
-.rankingtext{
+.rankingtext {
+  font-size: 72px;
+  font-family: "Arial Black", "Impact", "Arial", sans-serif;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #e6f7ff;
+  background: linear-gradient(to bottom, #96c5d4 0%, #184859 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-fill-color: transparent;
+  border-radius: 10px;
 
-  font-weight: 600;
-  font-size: 34px;
-  color: #5c6a80;
+  filter: drop-shadow(0 0 8px #b8e0f9);
+
+  /* 1px黑色描边 */
+  -webkit-text-stroke: 1px #326f85;
+  text-stroke: 1px #326f85; /* 非标准，部分浏览器支持 */
+
+  /* 兼容性补充：text-shadow 也保留 */
+  text-shadow: 0 0 8px #6fa3c7, 0 0px 2px #fff, 0 4px 12px #3a5a6c;
+
+  /* 向上移动文字 */
+  transform: translateY(20px);
 }
 .ranking1 {
   width: 100%;
   height: 100%;
-  background: url('../assets/PC-icon28.png');
+  background: url("../assets/PC-icon28.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
@@ -473,7 +497,7 @@ export default {
 .ranking2 {
   width: 100%;
   height: 100%;
-  background: url('../assets/PC-icon29.png');
+  background: url("../assets/PC-icon29.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
@@ -481,7 +505,7 @@ export default {
 .ranking3 {
   width: 100%;
   height: 100%;
-  background: url('../assets/PC-icon30.png');
+  background: url("../assets/PC-icon30.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
@@ -489,7 +513,7 @@ export default {
 .ranking4 {
   width: 100%;
   height: 100%;
-  background: url('../assets/PC-icon31.png');
+  background: url("../assets/PC-icon31.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
@@ -534,7 +558,7 @@ export default {
 
 .viewbox {
   width: 100%;
-  height: 74%;
+  height: 80%;
   display: flex;
   flex-direction: column;
   // justify-content: center;
@@ -542,10 +566,10 @@ export default {
   // border-bottom: 3px solid #999;
 }
 
-.depletebox {}
-
 .numbox {
   flex: 1;
+  width: 100%;
+  max-width: 350px; /* 添加最大宽度限制 */
   // display: flex;
   // justify-content: center;
   // align-items: center;
@@ -554,20 +578,22 @@ export default {
   align-items: center;
   -webkit-text-stroke: 2px rgb(247, 93, 3);
   text-stroke: 2px rgb(247, 93, 3);
-
+  height: calc(100% - 50%);
   /* 其他样式 */
   background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
   color: transparent;
   -webkit-background-clip: text;
-  // color: rgb(236, 17, 17);
-  font-size: 110px;
+
+  font-size: 200px;
   font-weight: bold;
+  overflow: hidden; /* 防止文字溢出 */
+  white-space: nowrap; /* 防止换行 */
 }
 
 .namebox {
   // width: 86%;
   width: 230px;
-  height: 62%;
+    height: 45%;
   margin: 0 auto;
   // padding-bottom: 50px;
   border-bottom: 4px solid rgb(209, 204, 226);
@@ -579,7 +605,7 @@ export default {
 
 .imgbox {
   width: 200px;
-  height: 240px;
+  height: 100%;
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -640,7 +666,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   width: 64%;
-  height: 40px;
+  /* height:20%; */
   line-height: 50px;
   margin: 0 auto;
   margin-top: 5px;
@@ -661,8 +687,6 @@ export default {
 
   max-width: 90%;
 }
-
-
 
 .musicbox {
   width: 300px;
@@ -787,7 +811,6 @@ export default {
 }
 
 .offline {
-
   filter: grayscale(1);
   opacity: 0.6;
 }

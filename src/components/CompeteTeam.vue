@@ -1,19 +1,39 @@
 <template>
   <div>
+    <TeamHeader :goTeam="goTeam" />
     <Loading v-if="loading" />
     <template v-else>
       <div class="contentbox">
         <div class="operatebox">
           <div>
-            <el-select popper-class="competeEight-page-dropdown" v-model="groupValue" placeholder="请选择"
-              style="margin-right: 18px" @change="changeGroup" filterable>
-              <el-option v-for="item in groupList" :key="item.value" :label="item.value" :value="item.value">
-              </el-option>
+            <el-select
+              popper-class="competeEight-page-dropdown"
+              v-model="groupValue"
+              placeholder="请选择"
+              style="margin-right: 18px"
+              @change="changeGroup"
+              filterable
+            >
+              <el-option
+                v-for="item in groupList"
+                :key="item.value"
+                :label="item.value"
+                :value="item.value"
+              ></el-option>
             </el-select>
-            <el-select popper-class="competeEight-page-dropdown" v-model="numberValue" placeholder="请选择"
-              @change="changeNumber" filterable>
-              <el-option v-for="item in newNumberList" :key="item.value" :label="item.value" :value="item.value">
-              </el-option>
+            <el-select
+              popper-class="competeEight-page-dropdown"
+              v-model="numberValue"
+              placeholder="请选择"
+              @change="changeNumber"
+              filterable
+            >
+              <el-option
+                v-for="item in newNumberList"
+                :key="item.value"
+                :label="item.value"
+                :value="item.value"
+              ></el-option>
             </el-select>
           </div>
           <div style="display: flex">
@@ -29,18 +49,34 @@
         </div>
         <!-- 表格 -->
         <div class="tablebox" @scroll="handleScroll">
-          <el-table class="table-style" ref="multipleTable" :data="tableData" row-key="id" tooltip-effect="dark"
-            default-expand-all style="width: 100%" height="100%" @selection-change="handleSelectionChange"
-            :header-cell-style="headerCellStyle" :span-method="spanMethod" :cell-style="cellStyle"
-            :row-class-name="tableRowClassName" @row-click="handleRowClick">
-            <el-table-column type="selection" width="55">
-            </el-table-column>
+          <el-table
+            class="table-style"
+            ref="multipleTable"
+            :data="tableData"
+            row-key="id"
+            tooltip-effect="dark"
+            default-expand-all
+            style="width: 100%"
+            height="100%"
+            @selection-change="handleSelectionChange"
+            :header-cell-style="headerCellStyle"
+            :span-method="spanMethod"
+            :cell-style="cellStyle"
+            :row-class-name="tableRowClassName"
+            @row-click="handleRowClick"
+          >
+            <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column label="场次" prop="number" align="center"></el-table-column>
             <el-table-column label="项目/级别" prop="project" align="center"></el-table-column>
             <template v-for="i in 4">
-              <el-table-column :label="'姓名'" :prop="'player' + i" align="center"></el-table-column>
-              <el-table-column :label="'单位'" :prop="'unit' + i" align="center"></el-table-column>
-              <el-table-column :label="'成绩'" :prop="'score' + i" align="center"></el-table-column>
+              <el-table-column
+                :key="'player' + i"
+                :label="'姓名'"
+                :prop="'player' + i"
+                align="center"
+              ></el-table-column>
+              <el-table-column :key="'unit' + i" :label="'单位'" :prop="'unit' + i" align="center"></el-table-column>
+              <el-table-column :key="'score' + i" :label="'成绩'" :prop="'score' + i" align="center"></el-table-column>
             </template>
           </el-table>
         </div>
@@ -50,30 +86,33 @@
 </template>
 
 <script>
-import { leadingIn, setassignId, getImportMark,getExportResults } from "../api/index";
-import Loading from './Loading.vue';
-import websocket from '../utils/websocket'
+import { leadingIn, setassignId, getImportMark, getExportResults } from "../api/index";
+import Loading from "./Loading.vue";
+import websocket from "../utils/websocket";
+import TeamHeader from "./TeamHeader.vue";
 import { mapState, mapMutations } from "vuex";
 export default {
   name: "CompeteTeamEight",
   components: {
-    Loading
+    Loading,
+    TeamHeader,
   },
   props: {
     getGrouplist: {
       type: Function,
-      required: true
+      required: true,
     },
     goRouter: {
       type: String,
-      default: ''
-    }
+      default: "",
+    },
   },
   computed: {
-    ...mapState(['competeTeamSelectedNumber'])
+    ...mapState(["competeTeamSelectedNumber"]),
   },
   data() {
     return {
+      goTeam: false,
       groupList: [{ value: "A" }, { value: "B" }, { value: "C" }, { value: "D" }, { value: "E" }],
       groupValue: "",
       tableData: [],
@@ -108,24 +147,34 @@ export default {
     }
   },
   methods: {
-    ...mapMutations(['SET_COMPETE_TEAM_SELECTED_NUMBER']),
-    spanMethod({ row, column, rowIndex, columnIndex }) {
-      if (columnIndex === 0 || columnIndex === 1 || columnIndex === 2 || columnIndex === 3) {
-        const currentNumber = row.number;
-        const currentProject = row.project;
-        const currentGroup = row.group;
+    ...mapMutations(["SET_COMPETE_TEAM_SELECTED_NUMBER"]),
+    spanMethod({ row, column, rowIndex }) {
+      const currentNumber = row.number;
+      const currentProject = row.project;
+
+      // 只对 number 和 project 两列做合并
+      if (["number", "project"].includes(column.property)) {
+        // 如果不是第一行并且当前行的 number/project 和上一行一样，则合并到上一行
         const prevRow = this.tableData[rowIndex - 1];
-        if (rowIndex > 0 && prevRow && prevRow.number === currentNumber && prevRow.project === currentProject && prevRow.group === currentGroup) {
+        if (rowIndex > 0 && prevRow && prevRow.number === currentNumber && prevRow.project === currentProject) {
           return { rowspan: 0, colspan: 0 };
-        } else {
-          const groupRows = this.tableData.filter(item => item.number === currentNumber && item.project === currentProject && item.group === currentGroup);
-          const rowCount = groupRows.length;
-          return {
-            rowspan: rowCount,
-            colspan: 1,
-          };
         }
+
+        // 计算后续有多少行相同的 number/project
+        let rowspan = 1;
+        for (let i = rowIndex + 1; i < this.tableData.length; i++) {
+          const nextRow = this.tableData[i];
+          if (nextRow.number === currentNumber && nextRow.project === currentProject) {
+            rowspan++;
+          } else {
+            break;
+          }
+        }
+
+        return { rowspan, colspan: 1 };
       }
+
+      // 其他列不合并
       return { rowspan: 1, colspan: 1 };
     },
     async AllgetList() {
@@ -139,8 +188,6 @@ export default {
         return { value: groupItem.number };
       });
       arr.forEach(groupItem => {
-
-
         const players = groupItem.competitors.slice(0, 8);
 
         for (let i = 0; i < players.length; i += 4) {
@@ -169,26 +216,26 @@ export default {
       this.tableData = finalTableData;
     },
     //导出名次表
-    async getExportResults(){
+    async getExportResults() {
       try {
         const res = await getExportResults();
 
-        console.log('res:', res);
-        console.log('res type:', Object.prototype.toString.call(res));
+        console.log("res:", res);
+        console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
-          throw new Error('返回的不是 Blob 类型');
+          throw new Error("返回的不是 Blob 类型");
         }
 
         const url = window.URL.createObjectURL(res);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.download = '名次表.xlsx';
+        link.download = "名次表.xlsx";
         link.click();
 
         window.URL.revokeObjectURL(url);
       } catch (error) {
-        console.error('导出失败', error);
+        console.error("导出失败", error);
       }
     },
     //导出信息
@@ -196,26 +243,24 @@ export default {
       try {
         const res = await getImportMark();
 
-        console.log('res:', res);
-        console.log('res type:', Object.prototype.toString.call(res));
+        console.log("res:", res);
+        console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
-          throw new Error('返回的不是 Blob 类型');
+          throw new Error("返回的不是 Blob 类型");
         }
 
         const url = window.URL.createObjectURL(res);
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.download = '导出信息.xlsx';
+        link.download = "导出信息.xlsx";
         link.click();
 
         window.URL.revokeObjectURL(url);
       } catch (error) {
-        console.error('导出失败', error);
+        console.error("导出失败", error);
       }
-    }
-    ,
-
+    },
     //导入信息
     async change(file) {
       let res = await leadingIn({
@@ -243,7 +288,7 @@ export default {
         textAlign: "center",
       };
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) { },
+    cellStyle({ row, column, rowIndex, columnIndex }) {},
     tableRowClassName({ row, rowIndex }) {
       if (rowIndex % 2 == 0) {
         return "warning-row1";
@@ -268,7 +313,7 @@ export default {
       } else {
         this.numberValue = "";
         // 清除本地保存
-        this.SET_COMPETE_TEAM_SELECTED_NUMBER('');
+        this.SET_COMPETE_TEAM_SELECTED_NUMBER("");
       }
       this.selectList = selection;
     },
@@ -332,16 +377,16 @@ export default {
     },
     async goTo() {
       if (this.selectList.length === 0) {
-        this.$message.error('请选择一个小组进入比赛');
+        this.$message.error("请选择一个小组进入比赛");
         return;
       }
-      console.log('selectList', this.selectList);
+      console.log("selectList", this.selectList);
       this.loading = true;
 
       try {
         // 先调用 setassignId
         await setassignId({
-          number: this.selectList[0].number
+          number: this.selectList[0].number,
         });
 
         // 然后再初始化 WebSocket
@@ -396,7 +441,7 @@ export default {
         this.$refs.multipleTable.clearSelection();
         this.$refs.multipleTable.toggleRowSelection(row, true);
       }
-    }
+    },
   },
   beforeDestroy() {
     if (this.$refs.multipleTable?.bodyWrapper) {
@@ -409,10 +454,8 @@ export default {
 <style lang="scss">
 .competeEight-page-dropdown {
   background-color: #394d80 !important;
-  border: none !important
+  border: none !important;
 }
-
-
 
 .custom-message .el-message__icon {
   width: 10px;
@@ -438,12 +481,12 @@ export default {
   border-bottom: none !important;
 }
 
-.el-popper[x-placement^=bottom] .popper__arrow::after {
-  border-bottom-color: #394d7f !important
+.el-popper[x-placement^="bottom"] .popper__arrow::after {
+  border-bottom-color: #394d7f !important;
 }
 
-.el-popper[x-placement^=bottom] .popper__arrow {
-  border-bottom-color: #394d7f !important
+.el-popper[x-placement^="bottom"] .popper__arrow {
+  border-bottom-color: #394d7f !important;
 }
 
 .el-table .el-table__body tr.el-table__row {
@@ -454,7 +497,7 @@ export default {
   border-bottom: none;
 }
 
-.el-table__row>td {
+.el-table__row > td {
   border: none;
 }
 
@@ -524,7 +567,7 @@ export default {
   line-height: 70px;
 }
 
-.el-table th>.cell {
+.el-table th > .cell {
   text-align: center;
   font-size: 20px;
   height: 48px;
@@ -542,7 +585,7 @@ export default {
   background-color: transparent !important;
 }
 
-.table-style>>>.el-table__body tr:hover>td {
+.table-style >>> .el-table__body tr:hover > td {
   background-color: transparent !important;
 }
 

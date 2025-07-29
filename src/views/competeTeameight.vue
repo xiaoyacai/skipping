@@ -1,12 +1,8 @@
 <template>
   <div class="main">
-    <!-- <div class="logbox"></div>
-    <div class="teambox1"></div>
-    <div class="titlebox">
-      <div class="headbox"></div>
-    </div>
-    <div class="teambox2"></div> -->
-     <TeamHeader :goTeam="goTeam"   />
+
+   
+   
     <CompeteTeam :getGrouplist="getGrouplist" :goRouter="goRouter" />
   </div>
 </template>

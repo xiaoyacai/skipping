@@ -2,13 +2,8 @@
   <div class="main">
     <Loading v-if="loading" :language="$store?.state?.language || 0" />
     <div v-else>
-      <TeamHeader  />
-<!--    
-    <div class="logbox"></div>
+   
 
-    <div class="titlebox">
-      <div class="headbox"></div>
-    </div> -->
 
     <CompeteTeam :getGrouplist="getGrouplist" :goRouter="goRouter"/>
     </div>
