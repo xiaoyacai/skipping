@@ -194,26 +194,8 @@
                   <div class="tipsbar">
                     <div class="tipsbox">
                       位置{{ item.position }}
-                      <!-- <span v-if="isCharging" class="charging-icon">⚡</span> -->
-                    </div>
-                    <!-- 
-                    <el-tooltip v-if="showTooltip" :content="batteryPercent + '%'" placement="top">
-                      <svg class="battery-svg" viewBox="0 0 50 24" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="1" y="5" width="42" height="14" rx="2" ry="2" stroke="#333" fill="none"
-                          stroke-width="2" />
-                        <rect x="44" y="9" width="4" height="6" rx="1" fill="#333" />
-                        <rect v-for="i in 4" :key="i" :x="3 + (i - 1) * 10" y="7" width="8" height="10"
-                          :fill="getBarColor(i)" class="bar" />
-                      </svg>
-                    </el-tooltip>
 
-                    <svg v-else class="battery-svg" viewBox="0 0 50 24" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="1" y="5" width="42" height="14" rx="2" ry="2" stroke="#333" fill="none"
-                        stroke-width="2" />
-                      <rect x="44" y="9" width="4" height="6" rx="1" fill="#333" />
-                      <rect v-for="i in 4" :key="i" :x="3 + (i - 1) * 10" y="7" width="8" height="10"
-                        :fill="getBarColor(i)" class="bar" />
-                    </svg> -->
+                    </div>
                   </div>
                   <el-select v-model="item.mac" filterable clearable placeholder=""
                     @change="handleMultipleChangeAndEnsure2($event, index)" popper-class="install-page-dropdown">
@@ -707,9 +689,13 @@ export default {
     this.loading = true;
     this.initData();
     // 页面加载后每秒执行一次 getDevices
-
     this.deviceTimer = setInterval(() => {
       this.getDevices();
+    }, 1000);
+
+    // 每秒检查 mac 是否有效，无效则清空
+    this.macCheckTimer = setInterval(() => {
+      this.clearInvalidMacs();
     }, 1000);
   },
   activated() {
@@ -724,6 +710,9 @@ export default {
     // 清除定时器，避免内存泄漏
     if (this.deviceTimer) {
       clearInterval(this.deviceTimer);
+    }
+    if (this.macCheckTimer) {
+      clearInterval(this.macCheckTimer);
     }
   },
   methods: {
@@ -749,6 +738,8 @@ export default {
         // 即使失败也要隐藏loading，避免页面卡死
         this.$message.error('数据加载失败，请刷新页面重试');
       } finally {
+        // loading 结束前，立即清理一次
+        this.clearInvalidMacs();
         this.loading = false;
       }
     },
@@ -1482,6 +1473,16 @@ export default {
         clearTimeout(this.loadingTimer);
       }
     },
+    clearInvalidMacs() {
+      if (Array.isArray(this.multipleList)) {
+        this.multipleList.forEach(item => {
+          if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
+            item.mac = '';
+          }
+        });
+      }
+      // 其他列表同理
+    }
   },
 };
 </script>

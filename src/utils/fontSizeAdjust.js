@@ -10,20 +10,26 @@
  * @param {number} options.minSize - 最小字体大小，默认8px
  * @param {number} options.step - 每次减少的字体大小，默认1px
  */
+/**
+ * 调整单个元素的字体大小（根据宽度和高度）
+ */
 export function adjustFontSize(el, options = {}) {
   if (!el) return;
-  
+
   const {
     initialSize = 24,
     minSize = 8,
     step = 1
   } = options;
-  
+
   let fontSize = initialSize;
   el.style.fontSize = fontSize + "px";
 
-  // 文字宽度超出容器宽度则递减字体大小
-  while (el.scrollWidth > el.clientWidth && fontSize > minSize) {
+  // 如果文字超出容器的宽度或高度，则减小字体
+  while (
+    (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) &&
+    fontSize > minSize
+  ) {
     fontSize -= step;
     el.style.fontSize = fontSize + "px";
   }
@@ -37,20 +43,25 @@ export function adjustFontSize(el, options = {}) {
  * @param {number} options.minSize - 最小字体大小，默认20px
  * @param {number} options.step - 每次减少的字体大小，默认2px
  */
+/**
+ * 调整数字字体大小（适用于大字体数字显示，带宽高判断）
+ */
 export function adjustNumBoxFontSize(el, options = {}) {
   if (!el) return;
-  
+
   const {
     initialSize = 200,
     minSize = 20,
     step = 2
   } = options;
-  
+
   let fontSize = initialSize;
   el.style.fontSize = fontSize + "px";
 
-  // 文字宽度超出容器宽度则递减字体大小
-  while (el.scrollWidth > el.clientWidth && fontSize > minSize) {
+  while (
+    (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) &&
+    fontSize > minSize
+  ) {
     fontSize -= step;
     el.style.fontSize = fontSize + "px";
   }
