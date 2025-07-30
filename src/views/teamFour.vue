@@ -28,15 +28,18 @@
                 <!-- <div class="tipsbox1" v-if="item.status == 1"></div>
                 <div class="tipsbox2" v-else></div>-->
               </div>
-         <div class="rankingbox">
+              <div class="rankingbox">
                 <div :class="item.rankingClass">
-                  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
+                  <div class="rankingtext" v-if="item.ranking >= 4">{{ item.ranking }}</div>
                 </div>
-               
-                
               </div>
               <div class="viewbox">
-                <div class="numbox" ref="numBox" :data-index="index">{{ item.jump_times }}</div>
+                <div
+                  class="numbox"
+                  :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+                >
+                  {{ item.jump_times }}
+                </div>
                 <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
                   <div class="imgbox">
                     <div class="nameinfo">{{ item.name }}</div>
@@ -56,7 +59,7 @@
                 </div>
               </div>
               <div class="checkView">
-                <div class="group-name" ref="groupName">{{ item.group_name }}</div>
+                <div class="group-name" :ref="`groupName${index}`">{{ item.group_name }}</div>
                 <el-checkbox :label="item.groups_id" :key="item.groups_id">
                   {{
                   item.name
@@ -86,7 +89,7 @@ import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
-import { adjustAllFontSizes } from "../utils/fontSizeAdjust";
+import { getDynamicFontSize, watchTextSize, createVueTextWatcher } from "../utils/fontSizeUtils";
 
 export default {
   components: {
@@ -111,16 +114,7 @@ export default {
       selectList4: [],
       // diyi
       jumpState: false,
-      audioStyle: {
-        width: "100%", // 宽度
-        height: "45px", // 高度
-        backgroundColor: "transparent", // 背景颜色
-        border: "none", // 边框
-        borderRadius: "5px", // 边框圆角
-        padding: "5px", // 内边距
-        boxSizing: "border-box", // 盒模型
-        cursor: "pointer", // 鼠标样式
-      },
+
       src: "",
       filename: "",
       isPlay: false,
@@ -131,6 +125,10 @@ export default {
       loading: true,
       wsMessage: "", // websocket消息内容
       routers: "/competeTeamfour",
+      // 添加防抖定时器
+      fontAdjustTimer: null,
+      // 记录已调整过的组名
+      adjustedGroupNames: new Set(),
     };
   },
   mounted() {
@@ -146,41 +144,113 @@ export default {
 
     // 监听自定义事件接收服务端消息
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
-    // setTimeout(() => {
-    //   const status = websocket.getStatus();
-    //   if (status === 1) {
-    //     console.log("✅ WebSocket 已连接");
-    //   }
-    // }, 2000);
-    this.$nextTick(() => {
-      this.adjustAllFontSizes();
-    });
+
+    // 监听窗口大小变化
+    window.addEventListener('resize', this.handleResize);
   },
-  updated() {
-    this.$nextTick(() => {
-      this.adjustAllFontSizes();
-    });
-  },
-  beforeDestroy() {
+
+    beforeDestroy() {
+    // 清理定时器
+    if (this.fontAdjustTimer) {
+      clearTimeout(this.fontAdjustTimer);
+    }
+    
+    // 移除窗口大小变化监听
+    window.removeEventListener('resize', this.handleResize);
+    
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
   },
   methods: {
-    //调整字体大小
-    adjustAllFontSizes() {
-      adjustAllFontSizes(this.$refs, {
-        groupNameOptions: {
-          initialSize: 24,
-          minSize: 8,
-          step: 1,
-        },
-        numBoxOptions: {
-          initialSize:300,
-          minSize: 20,
-          step: 2,
-        },
-      });
+        // 添加动态字体大小方法
+    getDynamicFontSize,
+    
+    // 监听文字大小的方法
+    watchTextSize,
+    createVueTextWatcher,
+
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+      
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize =240; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 160; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 120; // 小屏幕
+      } else {
+        baseFontSize = 60; // 超小屏幕
+      }
+      
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, '');
+      let adjustedFontSize = baseFontSize;
+      
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.6; // 4位以上数字缩小10%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 0.9; // 3位数字放大10%
+      }
+      
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 20);
+      
+      return {
+        fontSize: `${adjustedFontSize}px`
+      };
+    },
+
+    // 处理窗口大小变化
+    handleResize() {
+      // 窗口大小变化时，强制重新渲染以更新字体大小
+      this.$forceUpdate();
+    },
+
+    // 调整group-name字体大小（带防抖）
+    adjustGroupNameFontSize() {
+      // 清除之前的定时器
+      if (this.fontAdjustTimer) {
+        clearTimeout(this.fontAdjustTimer);
+      }
+
+      // 设置新的定时器，防抖处理
+      this.fontAdjustTimer = setTimeout(() => {
+        this.$nextTick(() => {
+          this.newTableDta.forEach((item, index) => {
+            const refName = `groupName${index}`;
+            const element = this.$refs[refName];
+
+            // 处理元素可能是数组的情况
+            let targetElement = element;
+            if (Array.isArray(element)) {
+              targetElement = element[0]; // 取第一个元素
+            }
+
+            // 检查是否已经调整过这个组名，避免重复调整
+            const groupKey = `${index}-${item.group_name}`;
+            if (targetElement && item.group_name && item.group_name.trim() !== "" && !this.adjustedGroupNames.has(groupKey)) {
+              try {
+                watchTextSize(targetElement, {
+                  initialSize: 28,
+                  minSize: 8,
+                  step: 1,
+                  widthThreshold: 100, // 当文字宽度超过100%时开始缩小字体
+                  text: item.group_name,
+                });
+                // 记录已调整过的组名
+                this.adjustedGroupNames.add(groupKey);
+              } catch (error) {
+                console.warn(`Failed to adjust font size for ${refName}:`, error);
+              }
+            }
+          });
+        });
+      }, 100); // 100ms 防抖延迟
     },
 
     // 处理接收到的消息
@@ -261,7 +331,7 @@ export default {
 
         // 数据更新后调整字体大小
         this.$nextTick(() => {
-          this.adjustAllFontSizes();
+          this.adjustGroupNameFontSize();
         });
       }
     },
@@ -436,7 +506,8 @@ export default {
   padding-top: 50px;
   box-sizing: border-box;
   position: relative;
-  height: calc(100% - 20%); /* 减去标题栏高度 */
+  height: calc(100% - 20%);
+  /* 减去标题栏高度 */
 }
 
 .cla_box {
@@ -448,6 +519,7 @@ export default {
   width: 100%;
   text-align: center;
 }
+
 .rankingbox {
   position: absolute;
   /* right: 10px; */
@@ -461,6 +533,7 @@ export default {
   border-radius: 50%;
   z-index: 99;
 }
+
 .rankingtext {
   font-size: 72px;
   font-family: "Arial Black", "Impact", "Arial", sans-serif;
@@ -478,7 +551,8 @@ export default {
 
   /* 1px黑色描边 */
   -webkit-text-stroke: 1px #326f85;
-  text-stroke: 1px #326f85; /* 非标准，部分浏览器支持 */
+  text-stroke: 1px #326f85;
+  /* 非标准，部分浏览器支持 */
 
   /* 兼容性补充：text-shadow 也保留 */
   text-shadow: 0 0 8px #6fa3c7, 0 0px 2px #fff, 0 4px 12px #3a5a6c;
@@ -486,6 +560,7 @@ export default {
   /* 向上移动文字 */
   transform: translateY(20px);
 }
+
 .ranking1 {
   width: 100%;
   height: 100%;
@@ -569,31 +644,38 @@ export default {
 .numbox {
   flex: 1;
   width: 100%;
-  max-width: 350px; /* 添加最大宽度限制 */
-  // display: flex;
-  // justify-content: center;
-  // align-items: center;
+  max-width: 350px;
   display: flex;
   justify-content: center;
   align-items: center;
   -webkit-text-stroke: 2px rgb(247, 93, 3);
   text-stroke: 2px rgb(247, 93, 3);
   height: calc(100% - 50%);
-  /* 其他样式 */
   background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
   color: transparent;
   -webkit-background-clip: text;
-
-  font-size: 200px;
   font-weight: bold;
-  overflow: hidden; /* 防止文字溢出 */
-  white-space: nowrap; /* 防止换行 */
+  overflow: hidden;
+  white-space: nowrap;
+  
+  /* 响应式最大宽度 */
+  @media (max-width: 1366px) {
+    max-width: 300px;
+  }
+  
+  @media (max-width: 1024px) {
+    max-width: 250px;
+  }
+  
+  @media (max-width: 768px) {
+    max-width: 200px;
+  }
 }
 
 .namebox {
   // width: 86%;
   width: 230px;
-    height: 45%;
+  height: 45%;
   margin: 0 auto;
   // padding-bottom: 50px;
   border-bottom: 4px solid rgb(209, 204, 226);
@@ -763,7 +845,6 @@ export default {
 .connectbox {
   width: 320px;
   height: 65px;
-  // background-color: aqua;
   display: flex;
 }
 

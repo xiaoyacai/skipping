@@ -21,25 +21,17 @@
                 <div class="tipsbox1" v-if="item.online == 1"></div>
                 <!-- <div class="tipsbox2" v-else></div> -->
               </div>
-          <div class="rankingbox">
+              <div class="rankingbox">
                 <div :class="item.rankingClass">
                   <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
                 </div>
-               
-                
               </div>
-              <!-- <div class="rankingbox">
-                <div :class="item.rankingClass">
-                  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
-                </div>
-                <div class="ranking4">
-                  <div class="rankingtext">4</div>
-                </div>
-                
-              </div>-->
               <div class="center_box">
                 <div class="viewbox">
-                  <div class="numbox" ref="numBox" :data-index="index">{{ item.jump_times }}</div>
+                  <div
+                    class="numbox"
+                    :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+                  >{{ item.jump_times }}</div>
                   <div class="name_img">
                     <div class="namebox">{{ item.name }}</div>
                     <div class="imgbox">
@@ -64,7 +56,7 @@
               </div>
               <div class="checkView">
                 <div class="group_box">
-                  <div class="group-name" ref="groupName">{{ item.group_name }}</div>
+                  <div class="group-name" :ref="`groupName${index}`">{{ item.group_name }}</div>
                   <!-- <el-checkbox :label="item.user_id" :key="item.user_id">51212</el-checkbox> -->
                   <el-checkbox :label="item.groups_id" :key="item.groups_id">{{ item.name }}</el-checkbox>
                 </div>
@@ -84,7 +76,8 @@ import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
-import { adjustAllFontSizes } from "../utils/fontSizeAdjust";
+
+import { getDynamicFontSize, watchTextSize } from "../utils/fontSizeUtils";
 export default {
   components: {
     VoiceSwitch,
@@ -121,16 +114,6 @@ export default {
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
       jumpState: false,
 
-      audioStyle: {
-        width: "100%", // 宽度
-        height: "45px", // 高度
-        backgroundColor: "transparent", // 背景颜色
-        border: "none", // 边框
-        borderRadius: "5px", // 边框圆角
-        padding: "5px", // 内边距
-        boxSizing: "border-box", // 盒模型
-        cursor: "pointer", // 鼠标样式
-      },
       src: "",
       filename: "",
       isPlay: false,
@@ -143,6 +126,10 @@ export default {
       Competition_status: "",
       rowData: null,
       routers: "/competeTeameight",
+      // 添加防抖定时器
+      fontAdjustTimer: null,
+      // 记录已调整过的组名
+      adjustedGroupNames: new Set(),
     };
   },
 
@@ -158,36 +145,116 @@ export default {
     // 监听自定义事件接收服务端消息
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
 
-    this.$nextTick(() => {
-      this.adjustAllFontSizes();
-    });
+    // 监听窗口大小变化
+    window.addEventListener('resize', this.handleResize);
   },
-  beforeDestroy() {
+    beforeDestroy() {
+    // 清理定时器
+    if (this.fontAdjustTimer) {
+      clearTimeout(this.fontAdjustTimer);
+    }
+    
+    // 移除窗口大小变化监听
+    window.removeEventListener('resize', this.handleResize);
+    
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
   },
-  updated() {
-    this.$nextTick(() => {
-      this.adjustAllFontSizes();
-    });
-  },
+
   methods: {
-    //调整字体大小
-    adjustAllFontSizes() {
-      adjustAllFontSizes(this.$refs, {
-        groupNameOptions: {
-          initialSize: 24,
-          minSize: 8,
-          step: 1,
-        },
-        numBoxOptions: {
-          initialSize: 200,
-          minSize: 20,
-          step: 2,
-        },
+    // 获取数字框的动态样式
+    getNumberBoxStyle(jumpTimes) {
+      return getDynamicFontSize(jumpTimes, {
+        defaultSize: "160px",
+        smallSize: "120px",
+        threshold: 4,
       });
     },
+
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+      
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 140; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 100; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 70; // 小屏幕
+      } else {
+        baseFontSize = 60; // 超小屏幕
+      }
+      
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, '');
+      let adjustedFontSize = baseFontSize;
+      
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 1.1; // 3位数字缩小40%
+      }
+      
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 20);
+      
+      return {
+        fontSize: `${adjustedFontSize}px`
+      };
+    },
+
+    // 处理窗口大小变化
+    handleResize() {
+      // 窗口大小变化时，强制重新渲染以更新字体大小
+      this.$forceUpdate();
+    },
+
+    // 调整group-name字体大小（带防抖）
+    adjustGroupNameFontSize() {
+      // 清除之前的定时器
+      if (this.fontAdjustTimer) {
+        clearTimeout(this.fontAdjustTimer);
+      }
+
+      // 设置新的定时器，防抖处理
+      this.fontAdjustTimer = setTimeout(() => {
+        this.$nextTick(() => {
+          this.matchList.forEach((item, index) => {
+            const refName = `groupName${index}`;
+            const element = this.$refs[refName];
+
+            // 处理元素可能是数组的情况
+            let targetElement = element;
+            if (Array.isArray(element)) {
+              targetElement = element[0]; // 取第一个元素
+            }
+
+            // 检查是否已经调整过这个组名，避免重复调整
+            const groupKey = `${index}-${item.group_name}`;
+            if (targetElement && item.group_name && item.group_name.trim() !== "" && !this.adjustedGroupNames.has(groupKey)) {
+              try {
+                watchTextSize(targetElement, {
+                  initialSize: 24,
+                  minSize: 8,
+                  step: 1,
+                  widthThreshold: 100, // 当文字宽度超过100%时开始缩小字体
+                  text: item.group_name,
+                });
+                // 记录已调整过的组名
+                this.adjustedGroupNames.add(groupKey);
+              } catch (error) {
+                console.warn(`Failed to adjust font size for ${refName}:`, error);
+              }
+            }
+          });
+        });
+      }, 100); // 100ms 防抖延迟
+    },
+
     // 处理接收到的消息 - 已合并 getSocketData 的逻辑
     handleWebsocketMessage(event) {
       const data = event.detail.data;
@@ -253,7 +320,7 @@ export default {
 
         // 数据更新后调整字体大小
         this.$nextTick(() => {
-          this.adjustAllFontSizes();
+          this.adjustGroupNameFontSize();
         });
       }
     },
@@ -737,10 +804,22 @@ export default {
   color: transparent;
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
-  font-size: 160px;
   font-weight: bold;
   overflow: hidden; /* 防止文字溢出 */
   white-space: nowrap; /* 防止换行 */
+  
+  /* 响应式最大宽度 */
+  @media (max-width: 1366px) {
+    max-width: 250px;
+  }
+  
+  @media (max-width: 1024px) {
+    max-width: 200px;
+  }
+  
+  @media (max-width: 768px) {
+    max-width: 150px;
+  }
 }
 
 .namebox {
