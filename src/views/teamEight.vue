@@ -146,17 +146,17 @@ export default {
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
 
     // 监听窗口大小变化
-    window.addEventListener('resize', this.handleResize);
+    window.addEventListener("resize", this.handleResize);
   },
-    beforeDestroy() {
+  beforeDestroy() {
     // 清理定时器
     if (this.fontAdjustTimer) {
       clearTimeout(this.fontAdjustTimer);
     }
-    
+
     // 移除窗口大小变化监听
-    window.removeEventListener('resize', this.handleResize);
-    
+    window.removeEventListener("resize", this.handleResize);
+
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
@@ -176,7 +176,7 @@ export default {
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
       const screenWidth = window.innerWidth;
-      
+
       // 根据屏幕宽度计算基础字体大小
       let baseFontSize;
       if (screenWidth >= 1920) {
@@ -188,22 +188,22 @@ export default {
       } else {
         baseFontSize = 60; // 超小屏幕
       }
-      
+
       // 根据数字长度调整字体大小
-      const numberStr = String(jumpTimes).replace(/\D/g, '');
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
       let adjustedFontSize = baseFontSize;
-      
+
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
       } else if (numberStr.length >= 3) {
         adjustedFontSize = baseFontSize * 1.1; // 3位数字缩小40%
       }
-      
+
       // 确保字体大小不会太小
       adjustedFontSize = Math.max(adjustedFontSize, 20);
-      
+
       return {
-        fontSize: `${adjustedFontSize}px`
+        fontSize: `${adjustedFontSize}px`,
       };
     },
 
@@ -807,16 +807,16 @@ export default {
   font-weight: bold;
   overflow: hidden; /* 防止文字溢出 */
   white-space: nowrap; /* 防止换行 */
-  
+
   /* 响应式最大宽度 */
   @media (max-width: 1366px) {
     max-width: 250px;
   }
-  
+
   @media (max-width: 1024px) {
     max-width: 200px;
   }
-  
+
   @media (max-width: 768px) {
     max-width: 150px;
   }

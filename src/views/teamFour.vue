@@ -37,9 +37,7 @@
                 <div
                   class="numbox"
                   :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-                >
-                  {{ item.jump_times }}
-                </div>
+                >{{ item.jump_times }}</div>
                 <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
                   <div class="imgbox">
                     <div class="nameinfo">{{ item.name }}</div>
@@ -146,26 +144,26 @@ export default {
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
 
     // 监听窗口大小变化
-    window.addEventListener('resize', this.handleResize);
+    window.addEventListener("resize", this.handleResize);
   },
 
-    beforeDestroy() {
+  beforeDestroy() {
     // 清理定时器
     if (this.fontAdjustTimer) {
       clearTimeout(this.fontAdjustTimer);
     }
-    
+
     // 移除窗口大小变化监听
-    window.removeEventListener('resize', this.handleResize);
-    
+    window.removeEventListener("resize", this.handleResize);
+
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
   },
   methods: {
-        // 添加动态字体大小方法
+    // 添加动态字体大小方法
     getDynamicFontSize,
-    
+
     // 监听文字大小的方法
     watchTextSize,
     createVueTextWatcher,
@@ -174,11 +172,11 @@ export default {
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
       const screenWidth = window.innerWidth;
-      
+
       // 根据屏幕宽度计算基础字体大小
       let baseFontSize;
       if (screenWidth >= 1920) {
-        baseFontSize =240; // 大屏幕
+        baseFontSize = 240; // 大屏幕
       } else if (screenWidth >= 1366) {
         baseFontSize = 160; // 中等屏幕
       } else if (screenWidth >= 1024) {
@@ -186,22 +184,22 @@ export default {
       } else {
         baseFontSize = 60; // 超小屏幕
       }
-      
+
       // 根据数字长度调整字体大小
-      const numberStr = String(jumpTimes).replace(/\D/g, '');
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
       let adjustedFontSize = baseFontSize;
-      
+
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.6; // 4位以上数字缩小10%
       } else if (numberStr.length >= 3) {
-        adjustedFontSize = baseFontSize * 0.9; // 3位数字放大10%
+        adjustedFontSize = baseFontSize * 0.7; // 3位数字放大10%
       }
-      
+
       // 确保字体大小不会太小
       adjustedFontSize = Math.max(adjustedFontSize, 20);
-      
+
       return {
-        fontSize: `${adjustedFontSize}px`
+        fontSize: `${adjustedFontSize}px`,
       };
     },
 
@@ -236,7 +234,7 @@ export default {
             if (targetElement && item.group_name && item.group_name.trim() !== "" && !this.adjustedGroupNames.has(groupKey)) {
               try {
                 watchTextSize(targetElement, {
-                  initialSize: 28,
+                  initialSize: 26,
                   minSize: 8,
                   step: 1,
                   widthThreshold: 100, // 当文字宽度超过100%时开始缩小字体
@@ -657,16 +655,16 @@ export default {
   font-weight: bold;
   overflow: hidden;
   white-space: nowrap;
-  
+
   /* 响应式最大宽度 */
   @media (max-width: 1366px) {
     max-width: 300px;
   }
-  
+
   @media (max-width: 1024px) {
     max-width: 250px;
   }
-  
+
   @media (max-width: 768px) {
     max-width: 200px;
   }
