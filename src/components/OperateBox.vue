@@ -1,6 +1,5 @@
 <template>
   <div class="operatebox">
-
     <div class="musicbox">
       <div class="music">
         <div class="mp3box" @click="togglePlay">
@@ -16,32 +15,46 @@
       </div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[0] === 0 }]" @click="clickEvent('nextgroup', 0)">{{
-        $store.state.language == 1 ? 'Next' : '下一组' }}</div>
-    </div>
-    <div class="box">
-      <div :class="['smallbox', { gray: activeButton[1] === 0 }]" @click="clickEvent('start', 1)">
-        {{ $store.state.language == 1 ? 'Start' : '开始' }}
+      <div
+        :class="['smallbox', { gray: activeButton[0] === 0 }]"
+        @click="clickEvent('nextgroup', 0)"
+      >
+        {{
+        $store.state.language == 1 ? 'Next' : '下一组' }}
       </div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[2] === 0 }]" @click="clickEvent('reset', 2)">{{
-        $store.state.language
-          == 1 ? 'Reset' : '复位' }}</div>
+      <div
+        :class="['smallbox', { gray: activeButton[1] === 0 }]"
+        @click="clickEvent('start', 1)"
+      >{{ $store.state.language == 1 ? 'Start' : '开始' }}</div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[3] === 0 }]" @click="clickEvent('add', 3)">{{ $store.state.language
+      <div :class="['smallbox', { gray: activeButton[2] === 0 }]" @click="clickEvent('reset', 2)">
+        {{
+        $store.state.language
+        == 1 ? 'Reset' : '复位' }}
+      </div>
+    </div>
+    <div class="box">
+      <div :class="['smallbox', { gray: activeButton[3] === 0 }]" @click="clickEvent('add', 3)">
+        {{ $store.state.language
         ==
-        1 ? 'Add' : '加' }}</div>
+        1 ? 'Add' : '加' }}
+      </div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[4] === 0 }]" @click="clickEvent('minus', 4)">{{
+      <div :class="['smallbox', { gray: activeButton[4] === 0 }]" @click="clickEvent('minus', 4)">
+        {{
         $store.state.language
-          == 1 ? 'Subtract' : '减' }}</div>
+        == 1 ? 'Subtract' : '减' }}
+      </div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[5] === 0 }]" @click="clickEvent('confirm', 5)">{{
-        $store.state.language == 1 ? 'Confirm' : '确认得分' }}</div>
+      <div :class="['smallbox', { gray: activeButton[5] === 0 }]" @click="clickEvent('confirm', 5)">
+        {{
+        $store.state.language == 1 ? 'Confirm' : '确认得分' }}
+      </div>
     </div>
     <!-- <div class="connectbox">
       <div class="box1">
@@ -49,29 +62,28 @@
       </div>
       <div class="specialbox"></div>
 
-    </div> -->
+    </div>-->
   </div>
 </template>
 
 <script>
-import websocket from '../utils/websocket'
-import startendAudio from '../assets/video/startend.MP3'
+import websocket from "../utils/websocket";
+import startendAudio from "../assets/video/startend.MP3";
 export default {
-  name: 'OperateBox',
+  name: "OperateBox",
   data() {
     return {
-      audioStatus: '',
+      audioStatus: "",
       src: startendAudio,
       isPlay: false,
       audioElement: null,
-      fileName: 'startend.mp3',
+      fileName: "startend.mp3",
       activeButton: [0, 1, 0, 0, 0, 0],
       confirmDialogVisible: true, // 新增：控制弹框显示状态
-    }
+    };
   },
 
   props: {
-
     athleteList: { type: Array, default: () => [] }, // 从父组件接收运动员列表（索引）
   },
   mounted() {
@@ -82,7 +94,7 @@ export default {
   beforeDestroy() {
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
-    websocket.close();// 主动断开连接
+    websocket.close(); // 主动断开连接
   },
   methods: {
     //接受websocket信息
@@ -95,74 +107,76 @@ export default {
 
       // 处理websocket返回数据根据不同的type进行处理
       switch (messageType) {
-        case 'gameInfo':
+        case "gameInfo":
           // ✅ 提取并存储 competitions.number 到 Vuex
           if (data.competitions && data.competitions.number) {
-            this.$store.commit('SET_COMPETE_TEAM_SELECTED_NUMBER', data.competitions.number);
+            this.$store.commit("SET_COMPETE_TEAM_SELECTED_NUMBER", data.competitions.number);
           }
           break;
-        case 'result':
-          if (data.result === 'error') {
+        case "result":
+          if (data.result === "error") {
             const message = data.name ? data.info : data.info;
             const messageConfig = {
               message: message,
               type: data.result,
-              duration: data.result === 'success' ? 2000 : 3000
+              duration: data.result === "success" ? 2000 : 3000,
             };
-            this.$message(messageConfig); 
+            this.$message(messageConfig);
           }
           // 根据不同的result执行不同的逻辑
           if (data.result) {
             switch (data.result) {
-              case 'button':
+              case "button":
                 this.activeButton = data.info;
-                if (data.name === 'end') {
+                if (data.name === "end") {
                   // this.confirmDialogVisible = true; // 重置弹框状态
                   this.playAudio(); // 播放音频
                 }
                 break;
-              case 'confirm':
+              case "confirm":
                 this.confirmDialogVisible = false;
-                this.$confirm(data.info, '提示', {
-                  confirmButtonText: '确定',
-                  cancelButtonText: '取消',
-                  type: 'warning'
-                }).then(() => {
-                  // 用户点击确定
-                  // 播放音频
-                  const confirmMessage = {
-                    type: 'start',
-                    Compulsory: 1
-                  };
-                  const msg = JSON.stringify(confirmMessage);
-                  websocket.sendWebsocket(msg);
-               
-                  // this.confirmDialogVisible = true;
-                  return
-                  //   console.log('发送确认消息:', msg);
-                  // 这里可以添加确认后的回调逻辑
-                }).catch(() => {
-                  this.confirmDialogVisible = false;
-                });
-                break
-              case 'success':
-                console.log('start', data);
-                if (data.name === 'start') {
-                      console.log('start2', data);
+                this.$confirm(data.info, "提示", {
+                  confirmButtonText: "确定",
+                  cancelButtonText: "取消",
+                  type: "warning",
+                })
+                  .then(() => {
+                    // 用户点击确定
+                    // 播放音频
+                    const confirmMessage = {
+                      type: "start",
+                      Compulsory: 1,
+                    };
+                    const msg = JSON.stringify(confirmMessage);
+                    websocket.sendWebsocket(msg);
+
+                    // this.confirmDialogVisible = true;
+                    return;
+                    //   console.log('发送确认消息:', msg);
+                    // 这里可以添加确认后的回调逻辑
+                  })
+                  .catch(() => {
+                    this.confirmDialogVisible = false;
+                  });
+                break;
+              case "success":
+                console.log("start", data);
+                if (data.name === "start") {
+                  console.log("start2", data);
                   this.playAudio(); // 播放音频}
                 }
             }
           }
 
           break;
-        case 'add':
+        case "add":
           messageConfig.message = data.info;
           break;
-        case 'minus':
+        case "minus":
           messageConfig.message = data.info;
           break;
-        default:
-          console.log('未处理的WebSocket消息类型:', messageType, data);
+          // default:
+          //   console.log('未处理的WebSocket消息类型:', messageType, data);
           break;
       }
     },
@@ -175,29 +189,28 @@ export default {
       }
       const message = { type };
 
-      if (type === 'add' || type === 'minus') {
+      if (type === "add" || type === "minus") {
         // 判断athleteList是否为空
         if (!this.athleteList || this.athleteList.length === 0) {
           this.$message({
-            message: this.$store.state.language == 1 ? 'No athlete selected' : '未选择运动员',
-            type: 'error',
-            duration: 2000
+            message: this.$store.state.language == 1 ? "No athlete selected" : "未选择运动员",
+            type: "error",
+            duration: 2000,
           });
           return;
         }
         // 按钮发送websocket
         message.idlist = this.athleteList;
-      }
-      else if (type === 'start') {
+      } else if (type === "start") {
         message.Compulsory = 0; // 当类型为'start'时添加Compulsory字段
         // 判断弹框是否显示，显示则不播放音频
         // if (this.confirmDialogVisible === false) {
         //   this.playAudio()
-        // } 
+        // }
       }
       const msg = JSON.stringify(message);
       websocket.sendWebsocket(msg);
-      console.log('this.athleteList', msg);
+      console.log("this.athleteList", msg);
     },
     playAudio() {
       this.$refs.audioElement.play();
@@ -209,19 +222,16 @@ export default {
       this.isPlay = false;
       console.log("暂停播放", this.isPlay);
     },
-    togglePlay() {
-
-    },
+    togglePlay() {},
     onEnded() {
       this.isPlay = false;
-        this.confirmDialogVisible = false;  // 音频播放结束时重置状态
+      this.confirmDialogVisible = false; // 音频播放结束时重置状态
     },
     onTimeUpdate() {
       // 可选
     },
   },
-
-}
+};
 </script>
 <style>
 .el-message--success {
@@ -229,28 +239,25 @@ export default {
   font-size: 16px;
 
   border: none !important;
-
 }
 
 .el-message--success .el-message__content {
   color: #000000 !important;
   font-size: 16px !important;
-  font-weight:500 !important;
+  font-weight: 500 !important;
 }
 
 .el-message--error {
   background-color: white !important;
   font-size: 16px;
-
 }
 
 .el-message--error .el-message__content {
   color: red !important;
-
 }
 </style>
 <style scoped>
-@import '../style/common.scss';
+@import "../style/common.scss";
 
 .operatebox {
   width: 90%;

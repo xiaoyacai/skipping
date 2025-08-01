@@ -2,12 +2,14 @@
   <div class="main">
     <div class="mainbox">
       <TeamHeader
+        @online-status-changed="handleOnlineStatusChange"
         :teamNoText="teamNo"
         :titleText="title"
         :groupNameText="groupNames"
         :routers="routers"
       />
       <VoiceSwitch />
+      <CommonDialog :visible.sync="dialogVisible" />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
@@ -76,13 +78,14 @@ import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
-
+import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize } from "../utils/fontSizeUtils";
 export default {
   components: {
     VoiceSwitch,
     OperateBox,
     TeamHeader,
+    CommonDialog,
   },
   directives: {
     throttle: {
@@ -103,6 +106,7 @@ export default {
   },
   data() {
     return {
+      dialogVisible: false, // 初始状态设为 false，等待设备状态确认
       score: 123,
       voicevalue: false,
       teamNo: "",
@@ -163,6 +167,10 @@ export default {
   },
 
   methods: {
+    // 获取路由器是否在线
+    handleOnlineStatusChange(isOnline) {
+      this.dialogVisible = !isOnline; // 设备离线时显示弹框，在线时隐藏弹框
+    },
     // 获取数字框的动态样式
     getNumberBoxStyle(jumpTimes) {
       return getDynamicFontSize(jumpTimes, {

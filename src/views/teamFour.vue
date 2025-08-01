@@ -3,6 +3,7 @@
     <Loading v-if="loading" />
     <div class="mainbox" v-else>
       <TeamHeader
+        @online-status-changed="handleOnlineStatusChange"
         :teamNoText="teamNo"
         :titleText="title"
         :groupNameText="groupNames"
@@ -11,6 +12,7 @@
 
       <VoiceSwitch />
 
+      <CommonDialog :visible.sync="dialogVisible" />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in newTableDta" :key="index">
@@ -87,6 +89,7 @@ import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
+import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize, createVueTextWatcher } from "../utils/fontSizeUtils";
 
 export default {
@@ -95,10 +98,12 @@ export default {
     VoiceSwitch,
     TeamHeader,
     OperateBox,
+    CommonDialog,
   },
   data() {
     return {
       voicevalue: false,
+      dialogVisible: false, // 初始状态设为 false，等待设备状态确认
       teamNo: "",
       title: "",
       groupNames: "",
@@ -167,7 +172,10 @@ export default {
     // 监听文字大小的方法
     watchTextSize,
     createVueTextWatcher,
-
+    // 获取路由器是否在线
+    handleOnlineStatusChange(isOnline) {
+      this.dialogVisible = !isOnline; // 设备离线时显示弹框，在线时隐藏弹框
+    },
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度

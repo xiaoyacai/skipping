@@ -9,15 +9,10 @@
         <div class="headbox"></div>
       </div>
       <div class="listbox">
-
         <div class="icon-button" @click="jumpByList">
           <img src="../assets/PC-fang01.png" alt="保存" class="icon-img" />
           <img src="../assets/PC-fang02.png" alt="保存" class="icon-img-hover" />
         </div>
-        <!-- <div class="icon-button" @click="jumpByType">
-          <img src="../assets/PC-fanhui01.png" alt="返回" class="icon-img" />
-          <img src="../assets/PC-fanhui02.png" alt="保存" class="icon-img-hover" />
-        </div> -->
       </div>
 
       <div class="isInstall">
@@ -32,7 +27,12 @@
         </span>
       </div>
       <div class="contentbox">
+        <!-- 比赛 -->
         <div class="installbox">
+          <div class="managetitle">
+            <div v-if="$store.state.language != 1">比赛设置</div>
+            <div v-if="$store.state.language == 1">Game Settings</div>
+          </div>
           <div class="install">
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language == 1">Competition Name</div>
@@ -42,18 +42,36 @@
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language != 1">比赛模式</div>
               <div class="tipsbox" v-if="$store.state.language == 1">game mode</div>
-              <el-select class="custom-select" v-model="modeVal" @change="modeFunAndEnsure"
-                v-if="$store.state.language != 1" popper-class="install-page-dropdown">
-                <el-option v-for="item in modeOprions" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                class="custom-select"
+                v-model="modeVal"
+                @change="modeFunAndEnsure"
+                v-if="$store.state.language != 1"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in modeOprions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
                 <template slot="suffix">
                   <i class="el-icon custom-icon"></i>
                 </template>
               </el-select>
-              <el-select class="custom-select" v-model="modeVal" @change="modeFunAndEnsure"
-                v-if="$store.state.language == 1" popper-class="install-page-dropdown">
-                <el-option v-for="item in modeOprions1" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                class="custom-select"
+                v-model="modeVal"
+                @change="modeFunAndEnsure"
+                v-if="$store.state.language == 1"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in modeOprions1"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
                 <template slot="suffix">
                   <i class="el-icon custom-icon"></i>
                 </template>
@@ -67,12 +85,17 @@
             <div class="timebox setbox" v-if="modeVal == 1 || modeVal == 2 || modeVal == ''">
               <div class="tipsbox" v-if="$store.state.language != 1">时间设置</div>
               <div class="tipsbox" v-if="$store.state.language == 1">time test</div>
-              <el-input v-model="minutes" class="halfTimeInput" @input="debounceEnsure"></el-input> <span>{{
+              <el-input v-model="minutes" class="halfTimeInput" @input="debounceEnsure"></el-input>
+              <span>
+                {{
                 $store.state.language == 1 ?
-                  "minute" : "分" }}</span> <el-input v-model="seconds" class="halfTimeInput"
-                @input="debounceEnsure"></el-input>
-              <span>{{
-                $store.state.language == 1 ? "second" : "秒" }}</span>
+                "minute" : "分" }}
+              </span>
+              <el-input v-model="seconds" class="halfTimeInput" @input="debounceEnsure"></el-input>
+              <span>
+                {{
+                $store.state.language == 1 ? "second" : "秒" }}
+              </span>
             </div>
             <div class="timebox setbox" v-if="modeVal == 1"></div>
           </div>
@@ -80,59 +103,138 @@
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language != 1">自动排名</div>
               <div class="tipsbox" v-if="$store.state.language == 1">Automatic ranking</div>
-              <el-select v-model="rankingVal" @change="ensure" v-if="$store.state.language != 1"
-                popper-class="install-page-dropdown">
-                <el-option v-for="item in rankingOptions" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                v-model="rankingVal"
+                @change="ensure"
+                v-if="$store.state.language != 1"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in rankingOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
-              <el-select v-model="rankingVal" @change="ensure" v-if="$store.state.language == 1"
-                popper-class="install-page-dropdown">
-                <el-option v-for="item in rankingOptions1" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                v-model="rankingVal"
+                @change="ensure"
+                v-if="$store.state.language == 1"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in rankingOptions1"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
             </div>
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language != 1">语言</div>
               <div class="tipsbox" v-if="$store.state.language == 1">language</div>
-              <el-select v-model="languageVal" @change="changeLanguageAndEnsure" popper-class="install-page-dropdown">
-                <el-option v-for="item in languageOptions" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                v-model="languageVal"
+                @change="changeLanguageAndEnsure"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in languageOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
             </div>
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language != 1">比赛类型</div>
               <div class="tipsbox" v-if="$store.state.language == 1">types of competition</div>
-              <el-select v-model="typeVal" v-if="$store.state.language != 1" @change="typeFunAndEnsure"
-                popper-class="install-page-dropdown">
-                <el-option v-for="item in typeOptions1" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                v-model="typeVal"
+                v-if="$store.state.language != 1"
+                @change="typeFunAndEnsure"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in typeOptions1"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
-              <el-select v-model="typeVal" v-if="$store.state.language == 1" @change="typeFunAndEnsure"
-                popper-class="install-page-dropdown">
-                <el-option v-for="item in typeOptions2" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                v-model="typeVal"
+                v-if="$store.state.language == 1"
+                @change="typeFunAndEnsure"
+                popper-class="install-page-dropdown"
+              >
+                <el-option
+                  v-for="item in typeOptions2"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
             </div>
             <div class="setbox">
               <div class="tipsbox" v-if="$store.state.language != 1">对战人数</div>
               <div class="tipsbox" v-if="$store.state.language == 1">Number of fighters</div>
-              <el-select popper-class="install-page-dropdown" v-model="numberVal" @change="battleFunAndEnsure"
-                placeholder="请选择">
-                <el-option v-for="item in numberOptions" :key="item.value" :label="item.label" :value="item.value">
-                </el-option>
+              <el-select
+                popper-class="install-page-dropdown"
+                v-model="numberVal"
+                @change="battleFunAndEnsure"
+                placeholder="请选择"
+              >
+                <el-option
+                  v-for="item in numberOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                ></el-option>
               </el-select>
             </div>
           </div>
         </div>
+        <!-- 选择信道 -->
+        <div class="communication-content">
+          <div class="managetitle">
+            <div v-if="$store.state.language != 1">信道管理</div>
+            <div v-if="$store.state.language == 1">channel management</div>
+          </div>
+          <div class="multiplebox">
+            <div class="smallMultiple">
+              <div class="tiplebox">
+                <div class="tipsbar">
+                  <span class="tipsbox" v-if="$store.state.language != 1">选择信道</span>
+                  <span class="tipsbox" v-if="$store.state.language == 1">Select channel</span>
+                </div>
+                <el-select
+                  v-model="selectedChannel"
+                  placeholder
+                  popper-class="install-page-dropdown"
+                  @change="ensure"
+                >
+                  <el-option
+                    v-for="channel in channelOptions"
+                    :key="channel"
+                    :label="channel"
+                    :value="channel"
+                  ></el-option>
+                </el-select>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- 选手设备管理 -->
         <div class="managebox">
           <div class="managetitle">
-            <span v-if="$store.state.language != 1"> 选手设备管理 </span>
-            <span v-if="$store.state.language == 1"> Player equipment management </span>
+            <div v-if="$store.state.language != 1">选手设备管理</div>
+            <div v-if="$store.state.language == 1">Player equipment management</div>
             <!-- <el-button type="primary">全部断开</el-button> -->
             <div class="operatebox" @click="disconnect">
-              <span v-if="$store.state.language == 1"> Disconnect All</span>
-              <span v-else> 全部断开</span>
+              <span v-if="$store.state.language == 1">Disconnect All</span>
+              <span v-else>全部断开</span>
             </div>
           </div>
           <div class="programBox">
@@ -142,9 +244,20 @@
                 <div class="tipsbox" v-if="$store.state.language == 1">location1</div>
                 <div v-else class="tipsbox">位置1</div>
                 <div v-for="(item, index) in twoposition1" :key="index">
-                  <el-select v-model="item.mac" placeholder="" filterable clearable
-                    @change="handleTwoChange1AndEnsure2($event, index)" popper-class="install-page-dropdown">
-                    <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"> </el-option>
+                  <el-select
+                    v-model="item.mac"
+                    placeholder
+                    filterable
+                    clearable
+                    @change="handleTwoChange1AndEnsure2($event, index)"
+                    popper-class="install-page-dropdown"
+                  >
+                    <el-option
+                      v-for="item in macList"
+                      :key="item.id"
+                      :label="item.mac"
+                      :value="item.id"
+                    ></el-option>
                   </el-select>
                 </div>
               </div>
@@ -152,9 +265,20 @@
                 <div class="tipsbox" v-if="$store.state.language == 1">location2</div>
                 <div v-else class="tipsbox">位置2</div>
                 <div v-for="(item, index) in twoposition2" :key="index">
-                  <el-select v-model="item.mac" placeholder="" filterable clearable
-                    @change="handleTwoChange2AndEnsure2($event, index)" popper-class="install-page-dropdown">
-                    <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"> </el-option>
+                  <el-select
+                    v-model="item.mac"
+                    placeholder
+                    filterable
+                    clearable
+                    @change="handleTwoChange2AndEnsure2($event, index)"
+                    popper-class="install-page-dropdown"
+                  >
+                    <el-option
+                      v-for="item in macList"
+                      :key="item.id"
+                      :label="item.mac"
+                      :value="item.id"
+                    ></el-option>
                   </el-select>
                 </div>
               </div>
@@ -166,9 +290,20 @@
               <div class="four" v-for="(group, gIdx) in fourGroups" :key="gIdx">
                 <div class="tipsbox">{{ group.label }}</div>
                 <div v-for="(item, index) in group.list" :key="index">
-                  <el-select v-model="item.mac" placeholder="请选择" filterable clearable
-                    @change="group.handler($event, index, group.group)" popper-class="install-page-dropdown">
-                    <el-option v-for="mac in macList" :key="mac.id" :label="mac.mac" :value="mac.id" />
+                  <el-select
+                    v-model="item.mac"
+                    placeholder="请选择"
+                    filterable
+                    clearable
+                    @change="group.handler($event, index, group.group)"
+                    popper-class="install-page-dropdown"
+                  >
+                    <el-option
+                      v-for="mac in macList"
+                      :key="mac.id"
+                      :label="mac.mac"
+                      :value="mac.id"
+                    />
                   </el-select>
                 </div>
               </div>
@@ -180,9 +315,20 @@
                   <!-- <div v-if="item.name">{{ item.name }}</div> -->
                   <div class="tipsbox">location{{ item.position }}</div>
                   <!-- <div v-else>位置{{ item.position }}</div> -->
-                  <el-select v-model="item.mac" filterable clearable placeholder=""
-                    @change="handleMultipleChangeAndEnsure2($event, index)" popper-class="install-page-dropdown">
-                    <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"> </el-option>
+                  <el-select
+                    v-model="item.mac"
+                    filterable
+                    clearable
+                    placeholder
+                    @change="handleMultipleChangeAndEnsure2($event, index)"
+                    popper-class="install-page-dropdown"
+                  >
+                    <el-option
+                      v-for="item in macList"
+                      :key="item.id"
+                      :label="item.mac"
+                      :value="item.id"
+                    ></el-option>
                   </el-select>
                 </div>
               </div>
@@ -192,14 +338,23 @@
                 <div class="tiplebox">
                   <!-- <div v-if="item.name">{{ item.name }}</div> -->
                   <div class="tipsbar">
-                    <div class="tipsbox">
-                      位置{{ item.position }}
-
-                    </div>
+                    <div class="tipsbox">位置{{ item.position }}</div>
                   </div>
-                  <el-select v-model="item.mac" filterable clearable placeholder=""
-                    @change="handleMultipleChangeAndEnsure2($event, index)" popper-class="install-page-dropdown">
-                    <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"> </el-option>
+                  <el-select
+                    v-model="item.mac"
+                    placeholder
+                    filterable
+                    clearable
+                    @change="handleTwoChange1AndEnsure2($event, index)"
+                    @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
+                    popper-class="install-page-dropdown"
+                  >
+                    <el-option
+                      v-for="item in macList"
+                      :key="item.id"
+                      :label="item.mac"
+                      :value="item.id"
+                    ></el-option>
                   </el-select>
                 </div>
               </div>
@@ -212,21 +367,27 @@
 </template>
 
 <script>
-import Loading from '../components/Loading.vue';
-import BatteryIcon from '../components/BatteryIcon.vue'
+import Loading from "../components/Loading.vue";
+import BatteryIcon from "../components/BatteryIcon.vue";
+import { mapState, mapMutations } from "vuex";
 import { getDevices, setCompetition, setDisconect, getCompetition, setCompetition2 } from "../api/index";
 export default {
   components: { BatteryIcon },
   data() {
     return {
+      visibleChangeTimer: null,
+      currentSelectIndex: null, // 用于跟踪当前操作的选择框索引
       // 添加一个时间戳来强制刷新
       refreshTimestamp: Date.now(),
       debounceTimer: null,
       debounceDelay: 2000,
       item: {
         position: 1,
-        batteryLevel: 3
+        batteryLevel: 3,
       },
+      // 信道选择
+      selectedChannel: "",
+      channelOptions: [2, 3, 4, 5, 7, 8, 9, 11, 12, 13],
       modeOprions: [
         {
           value: 1,
@@ -432,64 +593,64 @@ export default {
         {
           mac: "",
           position: 1,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 2,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 3,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 4,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 5,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 6,
-          groupid: 1
+          groupid: 1,
         },
       ],
       twoposition2: [
         {
           mac: "",
           position: 1,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 2,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 3,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 4,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 5,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 6,
-          groupid: 2
+          groupid: 2,
         },
       ],
       // 4人团体赛
@@ -497,128 +658,128 @@ export default {
         {
           mac: "",
           position: 1,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 2,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 3,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 4,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 5,
-          groupid: 1
+          groupid: 1,
         },
         {
           mac: "",
           position: 6,
-          groupid: 1
+          groupid: 1,
         },
       ],
       fourposition2: [
         {
           mac: "",
           position: 1,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 2,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 3,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 4,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 5,
-          groupid: 2
+          groupid: 2,
         },
         {
           mac: "",
           position: 6,
-          groupid: 2
+          groupid: 2,
         },
       ],
       fourposition3: [
         {
           mac: "",
           position: 1,
-          groupid: 3
+          groupid: 3,
         },
         {
           mac: "",
           position: 2,
-          groupid: 3
+          groupid: 3,
         },
         {
           mac: "",
           position: 3,
-          groupid: 3
+          groupid: 3,
         },
         {
           mac: "",
           position: 4,
-          groupid: 3
+          groupid: 3,
         },
         {
           mac: "",
           position: 5,
-          groupid: 3
+          groupid: 3,
         },
         {
           mac: "",
           position: 6,
-          groupid: 3
+          groupid: 3,
         },
       ],
       fourposition4: [
         {
           mac: "",
           position: 1,
-          groupid: 4
+          groupid: 4,
         },
         {
           mac: "",
           position: 2,
-          groupid: 4
+          groupid: 4,
         },
         {
           mac: "",
           position: 3,
-          groupid: 4
+          groupid: 4,
         },
         {
           mac: "",
           position: 4,
-          groupid: 4
+          groupid: 4,
         },
         {
           mac: "",
           position: 5,
-          groupid: 4
+          groupid: 4,
         },
         {
           mac: "",
           position: 6,
-          groupid: 4
+          groupid: 4,
         },
       ],
 
@@ -630,7 +791,7 @@ export default {
           mac: "",
           batteryLevel: 4,
           isCharging: false,
-          showTooltip: false
+          showTooltip: false,
         },
         {
           position: 2,
@@ -638,7 +799,7 @@ export default {
           mac: "",
           batteryLevel: 4,
           isCharging: false,
-          showTooltip: false
+          showTooltip: false,
         },
       ],
 
@@ -659,19 +820,20 @@ export default {
     };
   },
   computed: {
+    ...mapState(["selectedDevices"]),
     fourGroups() {
       // 返回四个分组的数据和标题
       return [
-        { label: this.$store.state.language == 1 ? 'location1' : '位置1', list: this.fourposition1, handler: this.handleFourChangeAndEnsure2, group: 1 },
-        { label: this.$store.state.language == 1 ? 'location2' : '位置2', list: this.fourposition2, handler: this.handleFourChangeAndEnsure2, group: 2 },
-        { label: this.$store.state.language == 1 ? 'location3' : '位置3', list: this.fourposition3, handler: this.handleFourChangeAndEnsure2, group: 3 },
-        { label: this.$store.state.language == 1 ? 'location4' : '位置4', list: this.fourposition4, handler: this.handleFourChangeAndEnsure2, group: 4 },
+        { label: this.$store.state.language == 1 ? "location1" : "位置1", list: this.fourposition1, handler: this.handleFourChangeAndEnsure2, group: 1 },
+        { label: this.$store.state.language == 1 ? "location2" : "位置2", list: this.fourposition2, handler: this.handleFourChangeAndEnsure2, group: 2 },
+        { label: this.$store.state.language == 1 ? "location3" : "位置3", list: this.fourposition3, handler: this.handleFourChangeAndEnsure2, group: 3 },
+        { label: this.$store.state.language == 1 ? "location4" : "位置4", list: this.fourposition4, handler: this.handleFourChangeAndEnsure2, group: 4 },
       ];
-    }
+    },
   },
   beforeRouteEnter(to, from, next) {
     // 在路由进入前重置loading状态
-    console.log('install页面 - beforeRouteEnter被调用，来源页面:', from.name);
+    console.log("install页面 - beforeRouteEnter被调用，来源页面:", from.name);
     next(vm => {
       vm.loading = true;
       vm.refreshTimestamp = Date.now(); // 更新时间戳
@@ -691,12 +853,14 @@ export default {
     // 页面加载后每秒执行一次 getDevices
     this.deviceTimer = setInterval(() => {
       this.getDevices();
-    }, 1000);
+    }, 100);
 
     // 每秒检查 mac 是否有效，无效则清空
     this.macCheckTimer = setInterval(() => {
       this.clearInvalidMacs();
-    }, 1000);
+      // 同时尝试恢复设备选择
+      this.restoreSelectedDevices();
+    }, 100);
   },
   activated() {
     // 当组件被激活时（从缓存中恢复），重新初始化数据
@@ -704,7 +868,7 @@ export default {
     this.initData();
   },
   components: {
-    Loading
+    Loading,
   },
   beforeDestroy() {
     // 清除定时器，避免内存泄漏
@@ -714,6 +878,9 @@ export default {
     if (this.macCheckTimer) {
       clearInterval(this.macCheckTimer);
     }
+    if (this.visibleChangeTimer) {
+      clearTimeout(this.visibleChangeTimer);
+    }
   },
   methods: {
     // 初始化数据
@@ -722,21 +889,15 @@ export default {
         // 设置超时时间
         const timeout = 10000; // 10秒超时
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('请求超时')), timeout);
+          setTimeout(() => reject(new Error("请求超时")), timeout);
         });
 
         // 使用Promise.race来处理超时
-        await Promise.race([
-          Promise.all([
-            this.getDevices(),
-            this.getInfo()
-          ]),
-          timeoutPromise
-        ]);
+        await Promise.race([Promise.all([this.getDevices(), this.getInfo()]), timeoutPromise]);
       } catch (error) {
-        console.error('数据加载失败:', error);
+        console.error("数据加载失败:", error);
         // 即使失败也要隐藏loading，避免页面卡死
-        this.$message.error('数据加载失败，请刷新页面重试');
+        this.$message.error("数据加载失败，请刷新页面重试");
       } finally {
         // loading 结束前，立即清理一次
         this.clearInvalidMacs();
@@ -746,7 +907,7 @@ export default {
     // 获取设备下拉框
     async getDevices() {
       let res = await getDevices();
-      console.log(res, '获取设备下拉框');
+      console.log(res, "获取设备下拉框");
 
       // console.log(res,'设备---')
       let arr = [];
@@ -760,14 +921,17 @@ export default {
       }
       console.log(arr, "设备---");
       this.macList = arr;
+
+      // 设备列表更新后，自动恢复之前选择的设备
+      this.restoreSelectedDevices();
     },
     // 获取设置信息
     async getInfo() {
       let res = await getCompetition();
-      console.log('getCompetition 返回:', res);
+      console.log("getCompetition 返回:", res);
 
       if (!res || !res.competition_set || !res.devices) {
-        this.$message.error('获取比赛设置失败，数据格式异常1');
+        this.$message.error("获取比赛设置失败，数据格式异常1");
         return;
       }
 
@@ -791,7 +955,7 @@ export default {
           this.multipleList = res.devices.map(d => ({
             mac: d.mac || "",
             position: d.position,
-            groupid: d.groupid
+            groupid: d.groupid,
           }));
         }
       } else if (this.typeVal == 2) {
@@ -803,7 +967,7 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
 
           this.twoposition2 = res.devices
@@ -812,7 +976,7 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
         } else if (this.numberVal == 4) {
           // 4人团体赛，按 groupid=1~4 分组
@@ -822,7 +986,7 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
           this.fourposition2 = res.devices
             .filter(d => d.groupid === 2)
@@ -830,7 +994,7 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
           this.fourposition3 = res.devices
             .filter(d => d.groupid === 3)
@@ -838,7 +1002,7 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
           this.fourposition4 = res.devices
             .filter(d => d.groupid === 4)
@@ -846,13 +1010,16 @@ export default {
             .map(d => ({
               mac: d.mac || "",
               position: d.position,
-              groupid: d.groupid
+              groupid: d.groupid,
             }));
         }
       }
+
+      // 获取信息完成后，恢复之前选择的设备
+      this.restoreSelectedDevices();
     },
     // 比赛模式
-    modeFun(val) { },
+    modeFun(val) {},
     // 比赛类型
     typeFun(val) {
       //
@@ -861,6 +1028,52 @@ export default {
         this.numberOptions = this.numberOptions1;
       } else if (val == 2) {
         this.numberOptions = this.numberOptions2;
+      }
+    },
+    ...mapMutations(["SET_SELECTED_DEVICE"]),
+
+    handleMultipleChangeAndEnsure2(value, index) {
+      // 当选择改变时，存储到vuex
+      if (value) {
+        this.SET_SELECTED_DEVICE({ index, deviceId: value });
+      } else {
+        // 如果清空选择，也要从vuex中移除
+        this.$delete(this.selectedDevices, index);
+      }
+      // 原有的其他逻辑...
+      this.handleMultipleChange(value, index);
+      this.ensure2();
+    },
+    handleVisibleChange(visible) {
+      // 清理之前的定时器
+      if (this.visibleChangeTimer) {
+        clearTimeout(this.visibleChangeTimer);
+      }
+
+      if (visible) {
+        // 延迟一段时间后检查，确保下拉选项已经加载
+        this.visibleChangeTimer = setTimeout(() => {
+          // 需要传递 index 参数或者通过其他方式获取当前处理的是哪个选择框
+          // 这里假设可以通过某种方式获取到当前处理的索引
+          // 实际应用中需要根据具体场景调整
+          const currentIndex = this.currentSelectIndex || 0; // 需要正确设置当前索引
+          const storedDeviceId = this.selectedDevices[currentIndex];
+          if (storedDeviceId) {
+            // 检查存储的设备ID是否在当前选项列表中
+            const deviceExists = this.macList.some(item => item.id === storedDeviceId);
+            if (deviceExists) {
+              // 需要更新对应项的mac值，而不是this.item.mac
+              // 这需要根据具体是哪个列表项来确定
+              if (this.typeVal == 1 && this.$store.state.language == 0) {
+                // 处理multipleList的情况
+                if (this.multipleList[currentIndex]) {
+                  this.multipleList[currentIndex].mac = storedDeviceId;
+                }
+              }
+              // 其他情况类似处理
+            }
+          }
+        }, 100); // 短暂延迟确保DOM更新
       }
     },
     // 对战人数
@@ -876,6 +1089,9 @@ export default {
           this.multipleList.push(obj);
         }
         console.log(this.multipleList, "multipleListmultipleList");
+
+        // 恢复之前选择的设备
+        this.restoreSelectedDevices();
       }
       // 双人PK
       if (this.type == 2) {
@@ -1191,7 +1407,7 @@ export default {
         dataList = this.multipleList.map(item => ({
           groupid: 0,
           position: item.position,
-          mac: item.mac === '' ? '' : item.mac
+          mac: item.mac === "" ? "" : item.mac,
         }));
       } else if (this.typeVal == 2) {
         // 团体赛
@@ -1200,7 +1416,7 @@ export default {
           dataList = allPositions.map(item => ({
             groupid: item.groupid,
             position: item.position,
-            mac: item.mac === '' ? '' : item.mac
+            mac: item.mac === "" ? "" : item.mac,
           }));
         } else if (this.numberVal == 4) {
           const allPositions = this.fourposition1.concat(this.fourposition2, this.fourposition3, this.fourposition4);
@@ -1208,13 +1424,13 @@ export default {
             return {
               groupid: item.groupid,
               position: item.position,
-              mac: item.mac === '' ? '' : item.mac
+              mac: item.mac === "" ? "" : item.mac,
             };
           });
         }
       }
       let res = await setCompetition2({ devices: dataList });
-      console.log('位置保存区域', dataList);
+      console.log("位置保存区域", dataList);
 
       this.isSaving = false;
       if (res.result == 1) {
@@ -1222,14 +1438,12 @@ export default {
         //  this.$message.success(res.message);
 
         this.saveSuccess = true;
-
-
       } else {
         this.$message.error(res.message);
 
         this.saveSuccess = false;
       }
-      this.getInfo()
+      this.getInfo();
     },
     // 确认设置
     async ensure() {
@@ -1253,14 +1467,15 @@ export default {
         auto_ranking: this.rankingVal,
         language: this.languageVal,
         type: this.typeVal,
-        people_num: this.numberVal === '' ? '' : Number(this.numberVal),
-        data: ''
+        people_num: this.numberVal === "" ? "" : Number(this.numberVal),
+        channel: Number(this.selectedChannel),
+        data: "",
       };
 
       let res = await setCompetition(saveData);
-      console.log('saveData', saveData);
+      console.log("saveData", saveData);
 
-      this.getInfo()
+      this.getInfo();
 
       this.isSaving = false;
       if (res.result == 1) {
@@ -1268,14 +1483,9 @@ export default {
         //  this.$message.success(res.message);
 
         this.saveSuccess = true;
-
-
       } else {
-
-
         this.saveSuccess = false;
       }
-
     },
     // 防抖保存（用于 input）
     debounceEnsure() {
@@ -1285,7 +1495,7 @@ export default {
       }, this.debounceDelay);
     },
     jumpByList() {
-      console.log(this.numberVal, 'this.numberVal', this.typeVal, 'this.typeVal');
+      console.log(this.numberVal, "this.numberVal", this.typeVal, "this.typeVal");
 
       if (this.typeVal == 2 && this.numberVal == 2) {
         this.$router.push("/groupTwo");
@@ -1342,7 +1552,7 @@ export default {
     // 全部断开
     async disconnect() {
       let res = await setDisconect();
-      console.log(res, '比赛设置 全部断开');
+      console.log(res, "比赛设置 全部断开");
       if (res.result == 1) {
         // this.$message.success(res.message)
         this.$message({
@@ -1392,7 +1602,6 @@ export default {
       this.ensure();
     },
     handleFourChange1AndEnsure(event, index) {
-
       this.handleFourChange1(event, index);
       this.ensure();
     },
@@ -1409,16 +1618,29 @@ export default {
       this.ensure();
     },
     handleMultipleChangeAndEnsure(event, index) {
-      console.log('四人团体赛-位置1-选择的值:', event, '索引:', index);
+      console.log("四人团体赛-位置1-选择的值:", event, "索引:", index);
       this.handleMultipleChange(event, index);
       this.ensure();
     },
 
     handleTwoChange1AndEnsure2(event, index) {
+      // 存储到vuex
+      if (event) {
+        this.SET_SELECTED_DEVICE({ index, deviceId: event });
+      } else {
+        this.$delete(this.selectedDevices, index);
+      }
       this.handleTwoChange1(event, index);
       this.ensure2();
     },
     handleTwoChange2AndEnsure2(event, index) {
+      // 存储到vuex，注意这里需要调整索引，因为位置2的索引要加上位置1的长度
+      const adjustedIndex = index + this.twoposition1.length;
+      if (event) {
+        this.SET_SELECTED_DEVICE({ index: adjustedIndex, deviceId: event });
+      } else {
+        this.$delete(this.selectedDevices, adjustedIndex);
+      }
       this.handleTwoChange2(event, index);
       this.ensure2();
     },
@@ -1444,6 +1666,16 @@ export default {
     },
     // 合并为一个通用方法
     handleFourChangeAndEnsure2(event, index, group) {
+      // 存储到vuex，计算全局索引
+      const positionsPerGroup = 6;
+      const globalIndex = (group - 1) * positionsPerGroup + index;
+
+      if (event) {
+        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
+      } else {
+        this.$delete(this.selectedDevices, globalIndex);
+      }
+
       // group: 1~4
       if (group === 1) this.handleFourChange1(event, index);
       if (group === 2) this.handleFourChange2(event, index);
@@ -1459,7 +1691,7 @@ export default {
 
     // 清理页面状态
     cleanupState() {
-      console.log('install页面 - 清理页面状态');
+      console.log("install页面 - 清理页面状态");
 
       // 重置所有关键数据
       this.isSaving = false;
@@ -1477,26 +1709,80 @@ export default {
       if (Array.isArray(this.multipleList)) {
         this.multipleList.forEach(item => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
-            item.mac = '';
+            item.mac = "";
           }
         });
       }
       // 其他列表同理
-    }
+    },
+
+    // 恢复之前选择的设备
+    restoreSelectedDevices() {
+      console.log("恢复设备选择，当前存储的设备:", this.selectedDevices);
+      console.log("当前设备列表:", this.macList);
+      console.log("当前比赛类型:", this.typeVal, "人数:", this.numberVal);
+
+      // 遍历所有存储的设备选择
+      Object.keys(this.selectedDevices).forEach(index => {
+        const deviceId = this.selectedDevices[index];
+        const deviceExists = this.macList.some(item => item.id === deviceId);
+
+        console.log(`检查索引 ${index} 的设备 ${deviceId}，存在:`, deviceExists);
+
+        if (deviceExists) {
+          // 根据当前比赛类型和人数，更新对应的列表
+          if (this.typeVal == 1) {
+            // 多人对战
+            if (this.multipleList[index]) {
+              this.multipleList[index].mac = deviceId;
+              console.log(`恢复多人对战位置 ${index} 的设备:`, deviceId);
+            }
+          } else if (this.typeVal == 2) {
+            // 团体赛
+            if (this.numberVal == 2) {
+              // 2人团体赛
+              if (index < this.twoposition1.length) {
+                this.twoposition1[index].mac = deviceId;
+                console.log(`恢复2人团体赛位置1-${index} 的设备:`, deviceId);
+              } else if (index < this.twoposition1.length + this.twoposition2.length) {
+                const adjustedIndex = index - this.twoposition1.length;
+                this.twoposition2[adjustedIndex].mac = deviceId;
+                console.log(`恢复2人团体赛位置2-${adjustedIndex} 的设备:`, deviceId);
+              }
+            } else if (this.numberVal == 4) {
+              // 4人团体赛
+              const positionsPerGroup = 6; // 每组6个位置
+              const groupIndex = Math.floor(index / positionsPerGroup);
+              const positionIndex = index % positionsPerGroup;
+
+              if (groupIndex === 0 && this.fourposition1[positionIndex]) {
+                this.fourposition1[positionIndex].mac = deviceId;
+                console.log(`恢复4人团体赛位置1-${positionIndex} 的设备:`, deviceId);
+              } else if (groupIndex === 1 && this.fourposition2[positionIndex]) {
+                this.fourposition2[positionIndex].mac = deviceId;
+                console.log(`恢复4人团体赛位置2-${positionIndex} 的设备:`, deviceId);
+              } else if (groupIndex === 2 && this.fourposition3[positionIndex]) {
+                this.fourposition3[positionIndex].mac = deviceId;
+                console.log(`恢复4人团体赛位置3-${positionIndex} 的设备:`, deviceId);
+              } else if (groupIndex === 3 && this.fourposition4[positionIndex]) {
+                this.fourposition4[positionIndex].mac = deviceId;
+                console.log(`恢复4人团体赛位置4-${positionIndex} 的设备:`, deviceId);
+              }
+            }
+          }
+        }
+      });
+    },
   },
 };
 </script>
 
 <style lang="scss" scoped>
-@import '../style/common.scss';
-
-
-
+@import "../style/common.scss";
 
 span {
   font-size: 16px;
 }
-
 
 @keyframes rotate {
   from {
@@ -1634,7 +1920,6 @@ span {
   box-sizing: border-box;
 }
 
-
 ::v-deep .halfTimeInput.el-input {
   width: 40% !important;
   /* 200px一半减去间隙 */
@@ -1670,7 +1955,6 @@ span {
 }
 
 .icon-img {
-
   height: 40px;
   object-fit: contain;
   display: block;
@@ -1678,7 +1962,6 @@ span {
 }
 
 .icon-img-hover {
-
   height: 40px;
   object-fit: contain;
   position: absolute;
@@ -1709,10 +1992,7 @@ span {
   background: url("../assets/PC-beijing.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-
-
 }
-
 
 .mainbox {
   width: 100%;
@@ -1726,11 +2006,12 @@ span {
   color: white;
   position: relative;
   overflow-x: hidden;
-
+  overflow-y: hidden;
 }
 
 .programBox {
-  height: calc(100% - 50px);
+  max-height: 35%;
+
   /* 或 max-height: 300px; 按需调整 */
   overflow-y: auto;
   overflow-x: hidden;
@@ -1741,8 +2022,22 @@ span {
 }
 
 .programBox::-webkit-scrollbar {
-  display: none;
-  /* Chrome/Safari/Webkit */
+  display: block; /* 修改：显示滚动条 */
+  width: 8px; /* 添加：设置滚动条宽度 */
+}
+
+.programBox::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1); /* 添加：滚动条轨道样式 */
+  border-radius: 4px;
+}
+
+.programBox::-webkit-scrollbar-thumb {
+  background: #475d9b; /* 添加：滚动条滑块样式 */
+  border-radius: 4px;
+}
+
+.programBox::-webkit-scrollbar-thumb:hover {
+  background: #213775; /* 添加：滚动条滑块悬停样式 */
 }
 
 .titlebox {
@@ -1778,7 +2073,6 @@ span {
   background-size: 100% 100%;
   // background-color: aqua;
   margin: 10px auto 0;
-
 }
 
 .listbox {
@@ -1834,7 +2128,10 @@ span {
   margin-top: 20px;
   width: 100%;
 }
-
+.communication-content {
+  margin: 40px 0 0;
+  width: 100%;
+}
 .managebox {
   margin-top: 20px;
   width: 100%;
@@ -1842,7 +2139,6 @@ span {
   /* 或 max-height: 300px; 按需调整 */
   overflow-y: hidden;
   overflow-x: hidden;
-
 }
 
 .install {
@@ -1877,6 +2173,8 @@ span {
   line-height: 40px;
   display: flex;
   height: 50px;
+  font-size: 24px;
+  font-weight: 600;
 }
 
 .operatebox {
@@ -1905,7 +2203,6 @@ span {
 }
 
 .two {
-
   background: url("../assets/installicon2.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -1931,7 +2228,6 @@ span {
 }
 
 .multiplebox {
-
   width: 100%;
   display: flex;
   gap: 12px;
@@ -1950,7 +2246,6 @@ span {
   padding-top: 10px;
   box-sizing: border-box;
   padding: 10px 0 0 0 !important;
-
 }
 
 .buttonbox {
@@ -1966,7 +2261,6 @@ span {
 .install-page-dropdown {
   background-color: #475d9b !important;
   border: none !important;
-
 }
 
 .install-page-dropdown .el-select-dropdown__item {
@@ -1978,15 +2272,15 @@ span {
   background-color: #213775 !important;
 }
 
-.el-popper[x-placement^=bottom] .popper__arrow::after {
+.el-popper[x-placement^="bottom"] .popper__arrow::after {
   border-bottom-color: #475d9b !important;
 }
 
-.el-popper[x-placement^=bottom] .popper__arrow::after {
+.el-popper[x-placement^="bottom"] .popper__arrow::after {
   border-bottom-color: #475d9b !important;
 }
 
-.el-popper[x-placement^=bottom] .popper__arrow {
+.el-popper[x-placement^="bottom"] .popper__arrow {
   border-bottom-color: #475d9b !important;
 }
 
