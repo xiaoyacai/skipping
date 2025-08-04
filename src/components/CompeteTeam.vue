@@ -1,7 +1,7 @@
 <template>
   <div>
     <TeamHeader :goTeam="goTeam" />
-    <Loading v-if="loading" />
+    <Loading v-if="loading" :language="language" />
     <template v-else>
       <div class="contentbox">
         <div class="operatebox">
@@ -37,14 +37,26 @@
             </el-select>
           </div>
           <div style="display: flex">
-            <div class="buttonbox" @click="getExportResults">导出名次表</div>
-            <div class="buttonbox" @click="getImportMark">导出信息</div>
+            <div class="buttonbox" @click="getExportResults">
+              <span v-if="language == 1">Export Ranking</span>
+              <span v-else>导出名次表</span>
+            </div>
+            <div class="buttonbox" @click="getImportMark">
+              <span v-if="language == 1">Export Information</span>
+              <span v-else>导出信息</span>
+            </div>
             <div class="uploadbox">
               <el-upload class="custom-upload" action="#" :on-change="change" :auto-upload="false">
-                <div class="buttonbox">导入信息</div>
+                <div class="buttonbox">
+                  <span v-if="language == 1">Import Information</span>
+                  <span v-else>导入信息</span>
+                </div>
               </el-upload>
             </div>
-            <div class="buttonbox" @click="goTo">进入比赛</div>
+            <div class="buttonbox" @click="goTo">
+              <span v-if="language == 1">Enter Competition</span>
+              <span v-else>进入比赛</span>
+            </div>
           </div>
         </div>
         <!-- 表格 -->
@@ -67,13 +79,38 @@
             :selectable="selectableMethod"
           >
             <el-table-column type="selection" width="55"></el-table-column>
-            <el-table-column label="场次" prop="number" align="center"></el-table-column>
-            <el-table-column label="项目/级别" prop="project" align="center"></el-table-column>
+            <el-table-column label="场次" prop="number" align="center">
+              <template slot="header">
+                <span v-if="language == 1">Round</span>
+                <span v-else>场次</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="项目/级别" prop="project" align="center">
+              <template slot="header">
+                <span v-if="language == 1">Event/Level</span>
+                <span v-else>项目/级别</span>
+              </template>
+            </el-table-column>
             <!-- 选手信息列 -->
             <template v-for="i in 4">
-              <el-table-column :key="'player' + i" label="姓名" :prop="'player' + i" align="center"></el-table-column>
-              <el-table-column :key="'unit' + i" label="单位" :prop="'unit' + i" align="center"></el-table-column>
-              <el-table-column :key="'score' + i" label="成绩" :prop="'score' + i" align="center"></el-table-column>
+              <el-table-column :key="'player' + i" label="姓名" :prop="'player' + i" align="center">
+                <template slot="header">
+                  <span v-if="language == 1">Name</span>
+                  <span v-else>姓名</span>
+                </template>
+              </el-table-column>
+              <el-table-column :key="'unit' + i" label="单位" :prop="'unit' + i" align="center">
+                <template slot="header">
+                  <span v-if="language == 1">Unit</span>
+                  <span v-else>单位</span>
+                </template>
+              </el-table-column>
+              <el-table-column :key="'score' + i" label="成绩" :prop="'score' + i" align="center">
+                <template slot="header">
+                  <span v-if="language == 1">Score</span>
+                  <span v-else>成绩</span>
+                </template>
+              </el-table-column>
             </template>
           </el-table>
         </div>
@@ -88,12 +125,14 @@ import Loading from "./Loading.vue";
 import websocket from "../utils/websocket";
 import TeamHeader from "./TeamHeader.vue";
 import { mapState, mapMutations } from "vuex";
+
 export default {
   name: "CompeteTeamEight",
   components: {
     Loading,
     TeamHeader,
   },
+
   props: {
     getGrouplist: {
       type: Function,
@@ -105,7 +144,7 @@ export default {
     },
   },
   computed: {
-    ...mapState(["competeTeamSelectedNumber"]),
+    ...mapState(["competeTeamSelectedNumber", "language"]),
   },
   data() {
     return {
@@ -129,16 +168,24 @@ export default {
     };
   },
   async mounted() {
-    this.$refs.multipleTable?.bodyWrapper?.addEventListener("scroll", this.handleScroll);
+    // 确保 multipleTable 引用存在再添加事件监听器
+    if (this.$refs.multipleTable && this.$refs.multipleTable.$el) {
+      this.$refs.multipleTable.bodyWrapper?.addEventListener("scroll", this.handleScroll);
+    }
+    
     await this.AllgetList();
     this.loading = false;
+    
     // 读取本地保存的选中number
     const selectedNumber = this.competeTeamSelectedNumber;
-    if (selectedNumber) {
+    if (selectedNumber && this.tableData.length > 0) {
       const row = this.tableData.find(row => row.number === selectedNumber);
       if (row) {
         this.$nextTick(() => {
-          this.$refs.multipleTable.toggleRowSelection(row, true);
+          // 确保 multipleTable 引用存在
+          if (this.$refs.multipleTable) {
+            this.$refs.multipleTable.toggleRowSelection(row, true);
+          }
         });
       }
     }
@@ -308,8 +355,11 @@ export default {
       this.selectList = [];
       if (selection.length > 1) {
         selection.shift();
-        this.$refs.multipleTable.clearSelection();
-        this.$refs.multipleTable.toggleRowSelection(selection[0]);
+        // 确保 multipleTable 引用存在
+        if (this.$refs.multipleTable) {
+          this.$refs.multipleTable.clearSelection();
+          this.$refs.multipleTable.toggleRowSelection(selection[0]);
+        }
       }
       const selectedNumbers = selection.map(row => row.number);
       if (selectedNumbers.length === 1) {
@@ -326,6 +376,9 @@ export default {
       this.selectList = selection;
     },
     handleScroll(event) {
+      // 确保 multipleTable 引用存在
+      if (!this.$refs.multipleTable) return;
+      
       const target = event.target;
       if (target.scrollHeight - target.scrollTop <= target.clientHeight && this.tableData.length < this.total) {
         if (!this.loadingMore) {
@@ -354,28 +407,37 @@ export default {
       }
       if (this.newNumberList.length === 0) {
         this.numberValue = "";
-        this.$refs.multipleTable.clearSelection();
+        // 确保 multipleTable 引用存在
+        if (this.$refs.multipleTable) {
+          this.$refs.multipleTable.clearSelection();
+        }
       }
       this.updateTableSelection();
     },
     changeNumber(num) {
       this.numberValue = num;
       this.selectList = [];
-      this.$refs.multipleTable.clearSelection();
-      const row = this.tableData.find(row => row.number === num);
-      if (row) {
-        this.$refs.multipleTable.toggleRowSelection(row, true);
+      // 确保 multipleTable 引用存在
+      if (this.$refs.multipleTable) {
+        this.$refs.multipleTable.clearSelection();
+        const row = this.tableData.find(row => row.number === num);
+        if (row) {
+          this.$refs.multipleTable.toggleRowSelection(row, true);
+        }
       }
       const selectedGroup = num.slice(0, 1);
       this.groupValue = selectedGroup;
       this.updateTableSelection();
     },
     updateTableSelection() {
-      if (this.numberValue) {
+      if (this.numberValue && this.$refs.multipleTable) {
         const selectedRow = this.tableData.find(row => row.number === this.numberValue);
         if (selectedRow) {
           this.$nextTick(() => {
-            this.$refs.multipleTable.toggleRowSelection(selectedRow, true);
+            // 确保 multipleTable 引用存在
+            if (this.$refs.multipleTable) {
+              this.$refs.multipleTable.toggleRowSelection(selectedRow, true);
+            }
           });
         }
       }
@@ -385,7 +447,8 @@ export default {
     },
     async goTo() {
       if (this.selectList.length === 0) {
-        this.$message.error("请选择一个小组进入比赛");
+        const errorMsg = this.language == 1 ? "Please select a group to enter the competition" : "请选择一个小组进入比赛";
+        this.$message.error(errorMsg);
         return;
       }
       console.log("selectList", this.selectList);
@@ -436,10 +499,14 @@ export default {
       } catch (e) {
         console.error("进入比赛失败:", e);
         this.loading = false;
-        this.$message.error("进入比赛失败: " + e.message);
+        const errorMsg = this.language == 1 ? "Failed to enter competition: " : "进入比赛失败: ";
+        this.$message.error(errorMsg + e.message);
       }
     },
     handleRowClick(row) {
+      // 确保 multipleTable 引用存在
+      if (!this.$refs.multipleTable) return;
+      
       // 找到该组的首行（rowspan > 0）
       const mainRow = this.tableData.find(r => r.groupKey === row.groupKey && r.rowspan > 0);
       if (!mainRow) return;
@@ -463,13 +530,13 @@ export default {
     },
   },
   beforeDestroy() {
-    if (this.$refs.multipleTable?.bodyWrapper) {
+    // 确保 multipleTable 引用存在再移除事件监听器
+    if (this.$refs.multipleTable && this.$refs.multipleTable.bodyWrapper) {
       this.$refs.multipleTable.bodyWrapper.removeEventListener("scroll", this.handleScroll);
     }
   },
 };
 </script>
-
 <style lang="scss">
 .competeEight-page-dropdown {
   background-color: #394d80 !important;

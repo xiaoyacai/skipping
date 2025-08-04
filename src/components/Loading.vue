@@ -2,7 +2,7 @@
   <div class="loading-overlay">
     <div class="loading-content">
       <i class="el-icon-loading"></i>
-      <span v-if="language == 1">Loading...</span>
+      <span v-if="language !== 1">Loading...</span>
       <span v-else>正在加载中...</span>
     </div>
   </div>
@@ -10,14 +10,14 @@
 
 <script>
 export default {
-  name: 'Loading',
+  name: "Loading",
   props: {
     language: {
       type: Number,
-      default: 0
-    }
-  }
-}
+      default: 0,
+    },
+  },
+};
 </script>
 
 <style scoped lang="scss">

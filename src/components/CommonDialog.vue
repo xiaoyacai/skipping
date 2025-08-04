@@ -11,13 +11,23 @@
       <span>{{ title }}</span>
       <i class="el-icon-close close-btn" @click="handleClose"></i>
     </div>
-    <slot>接收器未连接</slot>
+    <slot>
+      <span>{{ language == 1 ? 'Device Not Connected' : '设备未连接' }}</span>
+    </slot>
+    <div slot="footer" class="dialog-footer">
+      <el-button type="primary" @click="handleConfirm">{{ language == 1 ? 'Confirm' : '确定' }}</el-button>
+    </div>
   </el-dialog>
 </template>
 
 <script>
+import { mapState } from "vuex";
 export default {
   name: "CommonDialog",
+  computed: {
+    ...mapState(["language"]),
+  },
+
   data() {
     return {
       closeOnClickModal: false,
@@ -32,6 +42,9 @@ export default {
     },
   },
   methods: {
+    handleConfirm() {
+      this.$router.push("/install");
+    },
     handleClose() {
       this.$emit("update:visible", false);
       this.$emit("close");
@@ -56,7 +69,17 @@ export default {
 ::v-deep .el-dialog {
   margin-top: 15% !important;
 }
-
+::v-deep .el-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #5132a7;
+}
+.el-button--primary {
+  border: 1px solid #929292;
+  background: #351f72;
+  width: 100px;
+}
 .dialog-header {
   display: flex;
   justify-content: space-between;

@@ -83,7 +83,7 @@
 </template>
 
 <script>
-import { getMusicList, getGrouplist } from "../api/index";
+
 import Loading from "../components/Loading.vue";
 import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
@@ -91,7 +91,7 @@ import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
 import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize, createVueTextWatcher } from "../utils/fontSizeUtils";
-
+import { mapState } from "vuex";
 export default {
   components: {
     Loading,
@@ -99,6 +99,9 @@ export default {
     TeamHeader,
     OperateBox,
     CommonDialog,
+  },
+  computed: {
+    ...mapState(["language"]),
   },
   data() {
     return {
@@ -135,7 +138,6 @@ export default {
     };
   },
   mounted() {
-    this.getMusic();
     this.loading = false; // 直接关闭 loading
 
     // 只在未连接时初始化 WebSocket
@@ -320,7 +322,7 @@ export default {
           const idx = arr.length;
           arr.push({
             groups_id: idx + 1,
-            name: "无数据",
+            name: this.language == 1 ? "No Date" : "无数据",
             group_name: "",
             jump_time: "00:00.00",
             cal: 0,
@@ -349,21 +351,6 @@ export default {
         arr.push(obj[key]);
       }
       return arr;
-    },
-
-    // 获取音乐
-    async getMusic() {
-      let res = await getMusicList();
-      console.log(res, "获取音乐");
-      for (let i = 0; i < res.data.data.length; i++) {
-        if (res.data.data[i].status == 1) {
-          this.filename = res.data.data[i].filename.slice(17);
-          this.src = res.data.url + res.data.data[i].filename;
-          console.log(this.src, "");
-          break;
-        }
-      }
-      this.loading = false; // 音乐加载完再关闭 loading
     },
 
     // 音乐设置
@@ -711,9 +698,10 @@ export default {
 
 .nameinfo {
   margin-top: 10px;
-  font-size: 50px;
+  font-size: 40px;
   color: white;
   font-weight: bold;
+  text-align: center;
 }
 
 // .testbox{

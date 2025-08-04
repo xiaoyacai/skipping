@@ -1,5 +1,8 @@
 <template>
   <div class="main">
+    <!-- 添加 Loading 组件 -->
+    <Loading v-if="loading" :language="0" />
+
     <div class="mainbox">
       <div class="logbox"></div>
       <div class="titlebox">
@@ -9,54 +12,42 @@
         <div class="list1" @click="back"></div>
         <!-- <div class="list2"></div> -->
       </div>
-      <!-- 上传音乐 -->
-      <div class="uploadbox">
-        <el-upload
-          class="custom-upload"
-          action="#"
-          :on-change="change"
-          :on-preview="handlePreview"
-          :on-remove="handleRemove"
-          :before-remove="beforeRemove"
-          multiple
-          :limit="1"
-          :auto-upload="false"
-          :on-exceed="handleExceed"
-          :file-list="fileList"
-        >
-          <!-- <el-button size="small" type="primary">点击上传</el-button> -->
-          <div class="operatebox">点击上传</div>
-          <div slot="tip" class="el-upload__tip">
-            只能上传jpg/png文件，且不超过500kb
-          </div>
-        </el-upload>
-      </div>
-      <div class="tablecontainer">
-        <el-table
-          :data="List"
-          border
-          style="width: 100%"
-          max-height="540"
-          class="table-style"
-        >
-          <el-table-column type="index" label="序号" width="100" align="center">
-          </el-table-column>
-          <el-table-column prop="filename" label="名称" align="center">
-          </el-table-column>
-          <el-table-column prop="longTime" label="时长" align="center">
-          </el-table-column>
-          <el-table-column prop="address" label="操作" align="center">
-            <template v-slot="{ row }">
-              <div class="box1" v-if="row.status == 0" @click="select1(row)">
-                选择
-              </div>
-              <div class="box2" v-if="row.status == 1" @click="select2(row)">
-                已选择
-              </div>
-              <!-- <el-button type="primary" @click="select(row)">主要按钮</el-button> -->
-            </template>
-          </el-table-column>
-        </el-table>
+      <div v-show="!loading">
+        <!-- 上传音乐 -->
+        <div class="uploadbox">
+          <el-upload
+            class="custom-upload"
+            action="#"
+            :on-change="change"
+            :on-preview="handlePreview"
+            :on-remove="handleRemove"
+            :before-remove="beforeRemove"
+            multiple
+            :limit="1"
+            :auto-upload="false"
+            :on-exceed="handleExceed"
+            :file-list="fileList"
+          >
+            <!-- <el-button size="small" type="primary">点击上传</el-button> -->
+            <div class="operatebox">点击上传</div>
+            <div slot="tip" class="el-upload__tip">只能上传mp3文件，且不超过500kb</div>
+          </el-upload>
+        </div>
+        <div class="tablecontainer">
+          <el-table :data="List" border style="width: 100%" max-height="540" class="table-style">
+            <el-table-column type="index" label="序号" width="100" align="center"></el-table-column>
+            <el-table-column prop="filename" label="名称" align="center"></el-table-column>
+            <el-table-column prop="longTime" label="时长" align="center"></el-table-column>
+            <el-table-column prop="address" label="操作" align="center">
+              <template v-slot="{ row }">
+                <div class="box1" v-if="row.status == 0" @click="select1(row)">选择</div>
+                <div class="box2" v-if="row.status == 1">已选择</div>
+                <!-- <div class="remove" @click="remove(row)"></div> -->
+                <!-- <el-button type="primary" @click="select(row)">主要按钮</el-button> -->
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
       </div>
     </div>
   </div>
@@ -64,10 +55,18 @@
 
 <script>
 import { getUpload, getMusicList, selectMusic } from "../api/index";
+// 导入 Loading 组件
+import Loading from "../components/Loading";
+
 export default {
+  components: {
+    // 注册 Loading 组件
+    Loading,
+  },
   data() {
     return {
-      // fileList: [],
+      // 添加 loading 控制变量
+      loading: false,
       fileList: [],
       List: [],
     };
@@ -84,25 +83,30 @@ export default {
       console.log(file);
     },
     handleExceed(files, fileList) {
-      this.$message.warning(
-        `当前限制选择 1 个文件，本次选择了 ${files.length} 个文件，共选择了 ${
-          files.length + fileList.length
-        } 个文件`
-      );
+      this.$message.warning(`当前限制选择 1 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`);
     },
     beforeRemove(file, fileList) {
       return this.$confirm(`确定移除 ${file.name}?`);
     },
     // 获取音乐列表
     async getList() {
-      let res = await getMusicList();
-      console.log(res, "------");
-      let arr = res.data.data;
-      for (let i = 0; i < arr.length; i++) {
-        let longTime = this.formatSecondsAsMMSS(arr[i].long);
-        arr[i].longTime = longTime;
+      // 开始加载数据时显示 loading
+      this.loading = true;
+      try {
+        let res = await getMusicList();
+
+        let arr = res.data.data;
+        for (let i = 0; i < arr.length; i++) {
+          let longTime = this.formatSecondsAsMMSS(arr[i].long);
+          arr[i].longTime = longTime;
+        }
+        this.List = arr;
+      } catch (error) {
+        console.error(error);
+      } finally {
+        // 数据加载完成后隐藏 loading
+        this.loading = false;
       }
-      this.List = arr;
     },
     formatSecondsAsMMSS(seconds) {
       // 计算分钟和秒
@@ -120,17 +124,17 @@ export default {
     async select1(row) {
       // 先把所有行的 status 设为 0
       this.List.forEach(item => {
-        this.$set(item, 'status', 0);
+        this.$set(item, "status", 0);
       });
       // 当前行设为 1
-      this.$set(row, 'status', 1);
+      this.$set(row, "status", 1);
 
       // 记录当前行，防止接口慢时用户又点了别的
       const currentId = row.id;
 
       let res = await selectMusic({ id: row.id });
-      console.log(res,'选择背景音乐');
-      
+      console.log(res, "选择背景音乐");
+
       if (res.result == 1) {
         this.$message({
           message: res.message,
@@ -142,7 +146,7 @@ export default {
         // 只恢复当前行的按钮状态（如果此时还是当前行）
         const currentRow = this.List.find(item => item.id === currentId);
         if (currentRow) {
-          this.$set(currentRow, 'status', 0);
+          this.$set(currentRow, "status", 0);
         }
         this.$message({
           message: res.message,
@@ -151,39 +155,47 @@ export default {
         });
       }
     },
-    select2(row) {},
+
     // 上传文件时触发
     async change(file, fileList) {
-    
-      let res = await getUpload({
-        file: file.raw,});  
-        console.log(res,'上传mp3');
-      if (res.result == 1) {
-        // this.$message.success(res.message)
-        this.$message({
-          message: res.message,
-          type: "success",
-          customClass: "warning-message",
+      // 上传文件时也显示 loading
+      this.loading = true;
+      try {
+        let res = await getUpload({
+          file: file.raw,
         });
-        this.getList();
-      } else {
-        // this.$message.error(res.message);
-        this.$message({
-          message: res.message,
-          type: "error",
-          customClass: "warning-message",
-        });
+        console.log(res, "上传mp3");
+        if (res.result == 1) {
+          // this.$message.success(res.message)
+          this.$message({
+            message: res.message,
+            type: "success",
+            customClass: "warning-message",
+          });
+          await this.getList();
+        } else {
+          // this.$message.error(res.message);
+          this.$message({
+            message: res.message,
+            type: "error",
+            customClass: "warning-message",
+          });
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        this.fileList = [];
+        // 上传完成后隐藏 loading
+        this.loading = false;
       }
-      this.fileList = []
     },
-    back(){
-      // this.$router.push("/teamEight");
-      this.$router.go(-1)
-     
-    }
+    back() {
+      this.$router.go(-1);
+    },
   },
 };
 </script>
+
 <style>
 .tablecontainer .el-table .el-table__row {
   border-bottom: 1px solid white !important;
@@ -259,7 +271,7 @@ export default {
 .box2 {
   cursor: pointer;
 }
-.box1 * ,
+.box1 *,
 .box2 * {
   cursor: pointer;
 }

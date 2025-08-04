@@ -80,12 +80,16 @@ import OperateBox from "../components/OperateBox.vue";
 import websocket from "../utils/websocket";
 import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize } from "../utils/fontSizeUtils";
+import { mapState } from "vuex";
 export default {
   components: {
     VoiceSwitch,
     OperateBox,
     TeamHeader,
     CommonDialog,
+  },
+  computed: {
+    ...mapState(["language"]),
   },
   directives: {
     throttle: {
@@ -315,7 +319,7 @@ export default {
         while (arr.length < 8) {
           arr.push({
             groups_id: arr.length + 1,
-            name: "无数据",
+            name: this.language == 1 ? "No Date" : "无数据",
             group_name: "",
             jump_time: "00:00.00",
             cal: "0.00",

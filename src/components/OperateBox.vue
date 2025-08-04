@@ -3,7 +3,7 @@
     <div class="musicbox">
       <div class="music">
         <div class="mp3box" @click="togglePlay">
-          <span v-if="src">{{ fileName }}</span>
+          <span v-if="src" @click="goTomusic" class="audio-name">{{ audioName }}</span>
           <audio ref="audioElement" @ended="onEnded" @timeupdate="onTimeUpdate">
             <source :src="src" type="audio/mpeg" />
           </audio>
@@ -18,10 +18,7 @@
       <div
         :class="['smallbox', { gray: activeButton[0] === 0 }]"
         @click="clickEvent('nextgroup', 0)"
-      >
-        {{
-        $store.state.language == 1 ? 'Next' : '下一组' }}
-      </div>
+      >{{ $store.state.language == 1 ? 'Next' : '下一组' }}</div>
     </div>
     <div class="box">
       <div
@@ -30,45 +27,36 @@
       >{{ $store.state.language == 1 ? 'Start' : '开始' }}</div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[2] === 0 }]" @click="clickEvent('reset', 2)">
-        {{
-        $store.state.language
-        == 1 ? 'Reset' : '复位' }}
-      </div>
+      <div
+        :class="['smallbox', { gray: activeButton[2] === 0 }]"
+        @click="clickEvent('reset', 2)"
+      >{{ $store.state.language == 1 ? 'Reset' : '复位' }}</div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[3] === 0 }]" @click="clickEvent('add', 3)">
-        {{ $store.state.language
-        ==
-        1 ? 'Add' : '加' }}
-      </div>
+      <div
+        :class="['smallbox', { gray: activeButton[3] === 0 }]"
+        @click="clickEvent('add', 3)"
+      >{{ $store.state.language == 1 ? 'Add' : '加' }}</div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[4] === 0 }]" @click="clickEvent('minus', 4)">
-        {{
-        $store.state.language
-        == 1 ? 'Subtract' : '减' }}
-      </div>
+      <div
+        :class="['smallbox', { gray: activeButton[4] === 0 }]"
+        @click="clickEvent('minus', 4)"
+      >{{ $store.state.language == 1 ? 'Subtract' : '减' }}</div>
     </div>
     <div class="box">
-      <div :class="['smallbox', { gray: activeButton[5] === 0 }]" @click="clickEvent('confirm', 5)">
-        {{
-        $store.state.language == 1 ? 'Confirm' : '确认得分' }}
-      </div>
+      <div
+        :class="['smallbox', { gray: activeButton[5] === 0 }]"
+        @click="clickEvent('confirm', 5)"
+      >{{ $store.state.language == 1 ? 'Confirm' : '确认得分' }}</div>
     </div>
-    <!-- <div class="connectbox">
-      <div class="box1">
-        <div class="smallbox1" @click="clickEvent('reststart')">{{ $store.state.language == 1 ? 'Again' : '重跳' }}</div>
-      </div>
-      <div class="specialbox"></div>
-
-    </div>-->
   </div>
 </template>
 
 <script>
 import websocket from "../utils/websocket";
 import startendAudio from "../assets/video/startend.MP3";
+import { getMusicList } from "../api/index";
 export default {
   name: "OperateBox",
   data() {
@@ -77,38 +65,31 @@ export default {
       src: startendAudio,
       isPlay: false,
       audioElement: null,
-      fileName: "startend.mp3",
+      audioName: "",
       activeButton: [0, 1, 0, 0, 0, 0],
-      confirmDialogVisible: true, // 新增：控制弹框显示状态
+      confirmDialogVisible: true,
     };
   },
 
   props: {
-    athleteList: { type: Array, default: () => [] }, // 从父组件接收运动员列表（索引）
+    athleteList: { type: Array, default: () => [] },
   },
   mounted() {
-    //初始化连接
     websocket.initWebSocket();
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
+    this.getList();
   },
   beforeDestroy() {
-    // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
-    websocket.close(); // 主动断开连接
+    websocket.close();
   },
   methods: {
-    //接受websocket信息
     handleWebsocketMessage(event) {
       const data = event.detail.data;
       const messageType = data.type;
 
-      // 打印完整的WebSocket消息
-      // console.log(`[WebSocket 消息] 类型: ${messageType}`, data);
-
-      // 处理websocket返回数据根据不同的type进行处理
       switch (messageType) {
         case "gameInfo":
-          // ✅ 提取并存储 competitions.number 到 Vuex
           if (data.competitions && data.competitions.number) {
             this.$store.commit("SET_COMPETE_TEAM_SELECTED_NUMBER", data.competitions.number);
           }
@@ -123,74 +104,114 @@ export default {
             };
             this.$message(messageConfig);
           }
-          // 根据不同的result执行不同的逻辑
           if (data.result) {
             switch (data.result) {
               case "button":
                 this.activeButton = data.info;
                 if (data.name === "end") {
-                  // this.confirmDialogVisible = true; // 重置弹框状态
-                  this.playAudio(); // 播放音频
+                  this.playAudio();
                 }
                 break;
               case "confirm":
                 this.confirmDialogVisible = false;
-                this.$confirm(data.info, "提示", {
-                  confirmButtonText: "确定",
-                  cancelButtonText: "取消",
+                const confirmMessage = this.$store.state.language == 1 ? "Are you sure you want to confirm the score?" : "确定要确认得分吗？";
+                this.$confirm(data.info || confirmMessage, this.$store.state.language == 1 ? "Prompt" : "提示", {
+                  confirmButtonText: this.$store.state.language == 1 ? "Confirm" : "确定",
+                  cancelButtonText: this.$store.state.language == 1 ? "Cancel" : "取消",
                   type: "warning",
                 })
                   .then(() => {
-                    // 用户点击确定
-                    // 播放音频
                     const confirmMessage = {
                       type: "start",
                       Compulsory: 1,
                     };
                     const msg = JSON.stringify(confirmMessage);
-                    websocket.sendWebsocket(msg);
 
-                    // this.confirmDialogVisible = true;
+                    // 检查 websocket 是否可用
+                    if (websocket && typeof websocket.sendWebsocket === "function") {
+                      websocket.sendWebsocket(msg);
+                    } else {
+                      console.warn("WebSocket未初始化，无法发送消息");
+                      this.$message({
+                        message: this.$store.state.language == 1 ? "Connection not established" : "连接未建立",
+                        type: "error",
+                        duration: 2000,
+                      });
+                    }
                     return;
-                    //   console.log('发送确认消息:', msg);
-                    // 这里可以添加确认后的回调逻辑
                   })
                   .catch(() => {
                     this.confirmDialogVisible = false;
                   });
                 break;
               case "success":
-                console.log("start", data);
                 if (data.name === "start") {
-                  console.log("start2", data);
-                  this.playAudio(); // 播放音频}
+                  this.playAudio();
                 }
+                break;
             }
           }
-
           break;
         case "add":
-          messageConfig.message = data.info;
+          // 修复: 添加 messageConfig 变量定义
+          const messageConfigAdd = {
+            message: data.info || (this.$store.state.language == 1 ? "Score added successfully" : "分数增加成功"),
+            type: "success",
+          };
+          this.$message(messageConfigAdd);
           break;
         case "minus":
-          messageConfig.message = data.info;
-          break;
-          // default:
-          //   console.log('未处理的WebSocket消息类型:', messageType, data);
+          // 修复: 添加 messageConfig 变量定义
+          const messageConfigMinus = {
+            message: data.info || (this.$store.state.language == 1 ? "Score reduced successfully" : "分数减少成功"),
+            type: "success",
+          };
+          this.$message(messageConfigMinus);
           break;
       }
     },
+    async getList() {
+      try {
+        let res = await getMusicList();
 
-    //按钮发送websocket
+        // 检查数据结构
+        if (res && res.data && res.data.data && Array.isArray(res.data.data)) {
+          for (let i = 0; i < res.data.data.length; i++) {
+            if (res.data.data[i].status == 1) {
+              const filename = res.data.data[i].filename;
+              // 从完整路径中提取文件名并去除扩展名
+              this.audioName = filename
+                ? filename
+                    .split("/")
+                    .pop()
+                    .replace(/\.mp3$/i, "")
+                : this.$store.state.language == 1
+                ? "No music selected"
+                : "未选择音乐";
+              break;
+            }
+          }
+
+          // 如果没有找到状态为1的音乐，显示默认提示
+          if (!this.audioName) {
+            this.audioName = this.$store.state.language == 1 ? "No music selected" : "未选择音乐";
+          }
+        } else {
+          this.audioName = this.$store.state.language == 1 ? "No music selected" : "未选择音乐";
+        }
+      } catch (error) {
+        console.error("获取音乐列表失败:", error);
+        this.audioName = this.$store.state.language == 1 ? "Failed to load music" : "加载音乐失败";
+      }
+    },
     clickEvent(type, index) {
       if (this.activeButton[index] === 0) {
-        // 按钮处于禁用状态，不执行任何操作
         return;
       }
+
       const message = { type };
 
       if (type === "add" || type === "minus") {
-        // 判断athleteList是否为空
         if (!this.athleteList || this.athleteList.length === 0) {
           this.$message({
             message: this.$store.state.language == 1 ? "No athlete selected" : "未选择运动员",
@@ -199,45 +220,64 @@ export default {
           });
           return;
         }
-        // 按钮发送websocket
         message.idlist = this.athleteList;
       } else if (type === "start") {
-        message.Compulsory = 0; // 当类型为'start'时添加Compulsory字段
-        // 判断弹框是否显示，显示则不播放音频
-        // if (this.confirmDialogVisible === false) {
-        //   this.playAudio()
-        // }
+        message.Compulsory = 0;
       }
+
       const msg = JSON.stringify(message);
-      websocket.sendWebsocket(msg);
-      console.log("this.athleteList", msg);
+
+      // 检查 websocket 是否可用
+      if (websocket && typeof websocket.sendWebsocket === "function") {
+        websocket.sendWebsocket(msg);
+      } else {
+        console.warn("WebSocket未初始化，无法发送消息");
+        this.$message({
+          message: this.$store.state.language == 1 ? "Connection not established" : "连接未建立",
+          type: "error",
+          duration: 2000,
+        });
+      }
     },
     playAudio() {
-      this.$refs.audioElement.play();
-      this.isPlay = true;
-      console.log("开始播放", this.isPlay, this.src);
+      if (this.$refs.audioElement) {
+        this.$refs.audioElement.play();
+        this.isPlay = true;
+      }
     },
     pauseAudio() {
-      this.$refs.audioElement.pause();
-      this.isPlay = false;
-      console.log("暂停播放", this.isPlay);
+      if (this.$refs.audioElement) {
+        this.$refs.audioElement.pause();
+        this.isPlay = false;
+      }
+    },
+    goTomusic() {
+      this.$router.push("/musicSet");
     },
     togglePlay() {},
     onEnded() {
       this.isPlay = false;
-      this.confirmDialogVisible = false; // 音频播放结束时重置状态
+      this.confirmDialogVisible = false;
     },
-    onTimeUpdate() {
-      // 可选
-    },
+    onTimeUpdate() {},
   },
 };
 </script>
+
 <style>
+.el-message-box {
+  background-color: #5132a7;
+  border: none;
+}
+.el-message-box__header {
+  background-color: #351f72;
+}
+.el-message-box__message {
+  color: #ffffff;
+}
 .el-message--success {
   background-color: white !important;
   font-size: 16px;
-
   border: none !important;
 }
 
@@ -255,7 +295,40 @@ export default {
 .el-message--error .el-message__content {
   color: red !important;
 }
+
+/* 确认对话框的中英文支持 */
+.el-message-box__title {
+  font-size: 18px;
+  color: #ffff;
+}
+
+.el-message-box__content {
+  font-size: 16px;
+}
+.el-button {
+  color: #351f72;
+}
+.el-button--primary {
+  background-color: #351f72 !important;
+  font-size: 16px;
+  border-color: #e4e4e4 !important;
+  color: #ffffff;
+}
+.el-button:hover {
+  color: #351f72;
+  border-color: #ffffff;
+  background-color: #ffffff;
+}
+.el-button--primary:hover {
+  color: #fff;
+  border-color: #ffffff;
+  background-color: #ffffff;
+}
+.el-button--default {
+  font-size: 16px;
+}
 </style>
+
 <style scoped>
 @import "../style/common.scss";
 
@@ -277,7 +350,7 @@ export default {
 }
 
 .music {
-  width: 280px;
+  width: 95%;
   height: 55px;
   margin: auto;
   margin-top: 6px;
@@ -285,6 +358,8 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   display: flex;
+  justify-content: space-around;
+  align-items: center;
 }
 
 .mp3box {
@@ -300,7 +375,6 @@ export default {
   width: 30px;
   height: 40px;
   margin: auto 0;
-  margin-left: 10px;
   display: flex;
   align-items: center;
 }
@@ -387,5 +461,14 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   margin-top: -25px;
+}
+
+.audio-name {
+  display: inline-block;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 </style>

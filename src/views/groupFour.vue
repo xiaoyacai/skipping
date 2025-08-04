@@ -2,8 +2,13 @@
   <div class="main">
     <div class="mainbox">
       <div class="logbox"></div>
-      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :list1Click="goExcel"
-        :list2Click="goInstall" />
+      <TeamHeader
+        :teamNoText="teamNo"
+        :titleText="title"
+        :groupNameText="groupNames"
+        :list1Click="goExcel"
+        :list2Click="goInstall"
+      />
       <VoiceSwitch v-model="voicevalue" :language="$store.state.language" />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
@@ -19,9 +24,17 @@
               <div class="viewbox">
                 <div class="numbox">2</div>
                 <div class="namebox">
-                  <div class="playerbox" v-for="(item, index) in item.palyer" :key="index"
-                    :class="index % 2 == 0 ? 'singleplayer' : ''">
-                    <div class="player" @click="select1(item)" :class="item.selected ? 'activePlayer' : ''">
+                  <div
+                    class="playerbox"
+                    v-for="(item, index) in item.palyer"
+                    :key="index"
+                    :class="index % 2 == 0 ? 'singleplayer' : ''"
+                  >
+                    <div
+                      class="player"
+                      @click="select1(item)"
+                      :class="item.selected ? 'activePlayer' : ''"
+                    >
                       <div>{{ item.name }}</div>
                       <div>{{ item.name }}</div>
                     </div>
@@ -30,16 +43,26 @@
               </div>
               <div class="checkView">
                 <div class="group-name">队伍名称</div>
-                <el-checkbox :label="item.id" :key="item.id">{{
+                <el-checkbox :label="item.id" :key="item.id">
+                  {{
                   item.name
-                }}</el-checkbox>
+                  }}
+                </el-checkbox>
               </div>
             </div>
           </div>
         </el-checkbox-group>
       </div>
-      <OperateBox :src="src" :filename="filename" :audioStyle="audioStyle" :goTomusic="goTomusic"
-        @reset-event="ResetEvent" @confirm-event="confirmEvent" @audio-ended="audioEnded" @time-update="onTimeUpdate" />
+      <OperateBox
+        :src="src"
+        :filename="filename"
+        :audioStyle="audioStyle"
+        :goTomusic="goTomusic"
+        @reset-event="ResetEvent"
+        @confirm-event="confirmEvent"
+        @audio-ended="audioEnded"
+        @time-update="onTimeUpdate"
+      />
       <!-- 确认得分音效 confirm -->
       <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
 
@@ -50,10 +73,10 @@
 </template>
 
 <script>
-import { getMusicList, setassignId, startMatch } from "../api/index";
-import OperateBox from '../components/OperateBox.vue'
-import VoiceSwitch from '../components/VoiceSwitch.vue'
-import TeamHeader from '../components/TeamHeader.vue'
+import { setassignId, startMatch } from "../api/index";
+import OperateBox from "../components/OperateBox.vue";
+import VoiceSwitch from "../components/VoiceSwitch.vue";
+import TeamHeader from "../components/TeamHeader.vue";
 export default {
   components: { OperateBox, VoiceSwitch, TeamHeader },
   data() {
@@ -211,7 +234,7 @@ export default {
       ],
       // 选择的组
       checkList: [],
-      // 选择组的单人 
+      // 选择组的单人
       selectList: [],
       selectList2: [],
       selectList3: [],
@@ -230,30 +253,16 @@ export default {
       src: "",
       isPlay: false,
       filename: "",
-      index: 0
+      index: 0,
     };
   },
   created() {
-    console.log(this.$store.state.idList)
+    // console.log(this.$store.state.idList);
   },
   mounted() {
-    this.getList();
-    this.getAssign()
+    this.getAssign();
   },
   methods: {
-    // 获取音乐
-    async getList() {
-      let res = await getMusicList();
-      console.log(res, "------");
-      for (let i = 0; i < res.data.data.length; i++) {
-        if (res.data.data[i].status == 1) {
-          this.filename = res.data.data[i].filename.slice(17);
-          this.src = res.data.url + res.data.data[i].filename;
-          console.log(this.src);
-          break;
-        }
-      }
-    },
     handleCheckedCitiesChange(val) {
       console.log(val);
     },
@@ -271,10 +280,9 @@ export default {
     // 获取设备列表情况
     async getAssign() {
       let res = await setassignId({
-        id: this.$store.state.idList[0]
-      })
-      console.log(res, 'resresres')
-
+        id: this.$store.state.idList[0],
+      });
+      console.log(res, "resresres");
     },
     // 选择
     select1(item) {
@@ -285,16 +293,14 @@ export default {
           if (this.matchList[i].palyer[j].id == item.id) {
             if (item.selected == true) {
               // 如果是已选择的
-              this.matchList[i].palyer[j].selected =
-                !this.matchList[i].palyer[j].selected;
+              this.matchList[i].palyer[j].selected = !this.matchList[i].palyer[j].selected;
               var index = this.selectList.indexOf(item.id);
               if (index !== -1) {
                 this.selectList.splice(index, 1);
               }
             } else {
               // 如果未选择
-              this.matchList[i].palyer[j].selected =
-                !this.matchList[i].palyer[j].selected;
+              this.matchList[i].palyer[j].selected = !this.matchList[i].palyer[j].selected;
               this.selectList.push(item.id);
             }
           }
@@ -304,11 +310,11 @@ export default {
     },
     // 去表格
     goTo1() {
-      this.$router.push('/competeGroupfour')
+      this.$router.push("/competeGroupfour");
     },
     // 去设置
     goTo2() {
-      this.$router.push('/install')
+      this.$router.push("/install");
     },
     // 复位事件
     ResetEvent() {
@@ -384,8 +390,7 @@ export default {
 }
 </style>
 <style lang="scss" scoped>
-@import '../style/common.scss';
-
+@import "../style/common.scss";
 
 .contentbox {
   width: 86%;
@@ -408,8 +413,8 @@ export default {
 }
 
 @font-face {
-  font-family: 'Digital-7';
-  src: url('../../public/fonts/digital-7.ttf') format('truetype');
+  font-family: "Digital-7";
+  src: url("../../public/fonts/digital-7.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
@@ -419,7 +424,7 @@ export default {
   height: 80px;
   line-height: 80px;
   text-align: center;
-  font-family: 'Digital-7', monospace;
+  font-family: "Digital-7", monospace;
   /* 数字字体 */
   letter-spacing: 5px;
   /* 数字间距 */

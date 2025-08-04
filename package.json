@@ -5,6 +5,7 @@
   "description": "跳绳比赛项目应用",
   "author": "跳绳项目团队",
   "scripts": {
+    "build:win": "electron-builder build --win",
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint",
