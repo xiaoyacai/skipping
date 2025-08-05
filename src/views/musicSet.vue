@@ -29,21 +29,52 @@
             :file-list="fileList"
           >
             <!-- <el-button size="small" type="primary">点击上传</el-button> -->
-            <div class="operatebox">点击上传</div>
-            <div slot="tip" class="el-upload__tip">只能上传mp3文件，且不超过500kb</div>
+            <div class="operatebox">{{ $store.state.language === 1 ? 'Add Music' : '添加音乐' }}</div>
+            <div
+              slot="tip"
+              class="el-upload__tip"
+            >{{ $store.state.language === 1 ? 'Only upload mp3 files, and no more than 500kb' : '只能上传mp3文件，且不超过500kb' }}</div>
           </el-upload>
         </div>
         <div class="tablecontainer">
           <el-table :data="List" border style="width: 100%" max-height="540" class="table-style">
-            <el-table-column type="index" label="序号" width="100" align="center"></el-table-column>
-            <el-table-column prop="filename" label="名称" align="center"></el-table-column>
-            <el-table-column prop="longTime" label="时长" align="center"></el-table-column>
-            <el-table-column prop="address" label="操作" align="center">
+            <el-table-column
+              type="index"
+              :label="$store.state.language === 1 ? 'No.' : '序号'"
+              width="100"
+              align="center"
+            ></el-table-column>
+            <el-table-column
+              prop="filename"
+              :label="$store.state.language === 1 ? 'Name' : '名称'"
+              align="center"
+            ></el-table-column>
+            <el-table-column
+              prop="longTime"
+              :label="$store.state.language === 1 ? 'Duration' : '时长'"
+              align="center"
+            ></el-table-column>
+            <el-table-column
+              prop="address"
+              :label="$store.state.language === 1 ? 'Operation' : '操作'"
+              align="center"
+            >
               <template v-slot="{ row }">
-                <div class="box1" v-if="row.status == 0" @click="select1(row)">选择</div>
-                <div class="box2" v-if="row.status == 1">已选择</div>
-                <!-- <div class="remove" @click="remove(row)"></div> -->
-                <!-- <el-button type="primary" @click="select(row)">主要按钮</el-button> -->
+                <div class="btnbox">
+                  <div
+                    class="box1"
+                    v-if="row.status == 0"
+                    @click="select1(row)"
+                  >{{ $store.state.language === 1 ? 'Select' : '选择' }}</div>
+                  <div
+                    class="box2"
+                    v-if="row.status == 1"
+                  >{{ $store.state.language === 1 ? 'Selected' : '已选择' }}</div>
+                  <div class="box3" @click="row.status !== 1 && remove(row)">
+                    <div class="box3-text">{{ $store.state.language === 1 ? 'Delete' : '删除' }}</div>
+                    <div class="box3-img" :class="{ 'disabled': row.status === 1 }"></div>
+                  </div>
+                </div>
               </template>
             </el-table-column>
           </el-table>
@@ -52,9 +83,8 @@
     </div>
   </div>
 </template>
-
 <script>
-import { getUpload, getMusicList, selectMusic } from "../api/index";
+import { getUpload, getMusicList, selectMusic, deleteMusic } from "../api/index";
 // 导入 Loading 组件
 import Loading from "../components/Loading";
 
@@ -75,6 +105,47 @@ export default {
     this.getList();
   },
   methods: {
+    //删除音乐
+    async remove(item) {
+      this.loading = true;
+
+      try {
+        const res = await deleteMusic({
+          file_path: item.filename,
+        });
+
+        if (res.result === 1) {
+          // 先在前端移除项目
+          const index = this.List.findIndex(listItem => listItem.id === item.id);
+
+          if (index > -1) {
+            // 使用 splice 方法移除项目
+            this.List.splice(index, 1);
+          }
+
+          // this.$message({
+          //   message: res.message || "删除成功",
+          //   type: "success",
+          //   customClass: "warning-message",
+          // });
+        } else {
+          this.$message({
+            message: res.message || "删除失败",
+            type: "error",
+            customClass: "warning-message",
+          });
+        }
+      } catch (error) {
+        console.error("删除失败:", error);
+        this.$message({
+          message: "删除失败，请重试",
+          type: "error",
+          customClass: "warning-message",
+        });
+      } finally {
+        this.loading = false;
+      }
+    },
     // 移除
     handleRemove(file, fileList) {
       console.log(file, fileList);
@@ -133,14 +204,13 @@ export default {
       const currentId = row.id;
 
       let res = await selectMusic({ id: row.id });
-      console.log(res, "选择背景音乐");
 
       if (res.result == 1) {
-        this.$message({
-          message: res.message,
-          type: "success",
-          customClass: "warning-message",
-        });
+        // this.$message({
+        //   message: res.message,
+        //   type: "success",
+        //   customClass: "warning-message",
+        // });
         // 不刷新列表，保持当前视觉
       } else {
         // 只恢复当前行的按钮状态（如果此时还是当前行）
@@ -164,14 +234,14 @@ export default {
         let res = await getUpload({
           file: file.raw,
         });
-        console.log(res, "上传mp3");
+
         if (res.result == 1) {
           // this.$message.success(res.message)
-          this.$message({
-            message: res.message,
-            type: "success",
-            customClass: "warning-message",
-          });
+          // this.$message({
+          //   message: res.message,
+          //   type: "success",
+          //   customClass: "warning-message",
+          // });
           await this.getList();
         } else {
           // this.$message.error(res.message);
@@ -267,13 +337,11 @@ export default {
 .table-style >>> .el-table__body tr:hover > td {
   background-color: transparent !important;
 }
-.box1,
-.box2 {
-  cursor: pointer;
-}
-.box1 *,
-.box2 * {
-  cursor: pointer;
+
+.btnbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
 
@@ -377,6 +445,22 @@ export default {
   background: url("../assets/overallIcon2.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  color: white; /* 确保文字颜色 */
+}
+.operatebox:focus,
+.operatebox:active {
+  outline: none;
+  color: white; /* 保持文字为白色 */
+  background: url("../assets/overallIcon2.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.operatebox:focus-visible {
+  outline: none;
 }
 .el-upload__tip {
   font-size: 22px;
@@ -401,9 +485,45 @@ export default {
   background: url("../assets/installicon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  margin: 0 auto;
+  cursor: pointer;
+}
+
+.box3 {
+  cursor: pointer;
+  width: 120px;
+  height: 45px;
+  line-height: 40px;
+  text-align: center;
+  font-size: 18px;
+  position: relative;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto; /* 允许点击 */
+}
+.box3-text {
+  z-index: 3;
+  margin-bottom: 5px;
+}
+.box3-img {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("../assets/installicon1.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: sepia(1) hue-rotate(0deg) saturate(10);
+  z-index: 0;
+}
+.disabled {
+  filter: grayscale(100%) !important;
 }
 .box2 {
+  cursor: pointer;
   width: 120px;
   height: 45px;
   line-height: 40px;
@@ -412,6 +532,5 @@ export default {
   background: url("../assets/overallIcon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  margin: 0 auto;
 }
 </style>

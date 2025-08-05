@@ -4,11 +4,10 @@
       <div class="music">
         <div class="mp3box" @click="togglePlay">
           <span v-if="src" @click="goTomusic" class="audio-name">{{ audioName }}</span>
-          <audio ref="audioElement" @ended="onEnded" @timeupdate="onTimeUpdate">
-            <source :src="src" type="audio/mpeg" />
-          </audio>
+          <audio :src="src" ref="audioElement" @ended="onEnded" @timeupdate="onTimeUpdate"></audio>
         </div>
         <div class="applybox">
+          <i class="el-icon-setting" @click="goTomusic"></i>
           <i v-if="isPlay" class="el-icon-video-pause" @click="pauseAudio"></i>
           <i v-else class="el-icon-video-play" @click="playAudio"></i>
         </div>
@@ -55,14 +54,14 @@
 
 <script>
 import websocket from "../utils/websocket";
-import startendAudio from "../assets/video/startend.MP3";
+
 import { getMusicList } from "../api/index";
 export default {
   name: "OperateBox",
   data() {
     return {
       audioStatus: "",
-      src: startendAudio,
+      src: "",
       isPlay: false,
       audioElement: null,
       audioName: "",
@@ -174,12 +173,20 @@ export default {
       try {
         let res = await getMusicList();
 
-        // 检查数据结构
         if (res && res.data && res.data.data && Array.isArray(res.data.data)) {
           for (let i = 0; i < res.data.data.length; i++) {
             if (res.data.data[i].status == 1) {
-              const filename = res.data.data[i].filename;
-              // 从完整路径中提取文件名并去除扩展名
+              this.src = res.data.url + res.data.data[i].filename;
+              console.log(this.src, "音频地址");
+              break;
+            }
+          }
+
+          // 移动音频名称处理逻辑到这里
+          if (res.data.data && res.data.data.length > 0) {
+            const activeMusic = res.data.data.find(item => item.status == 1);
+            if (activeMusic) {
+              const filename = activeMusic.filename;
               this.audioName = filename
                 ? filename
                     .split("/")
@@ -188,11 +195,9 @@ export default {
                 : this.$store.state.language == 1
                 ? "No music selected"
                 : "未选择音乐";
-              break;
             }
           }
 
-          // 如果没有找到状态为1的音乐，显示默认提示
           if (!this.audioName) {
             this.audioName = this.$store.state.language == 1 ? "No music selected" : "未选择音乐";
           }
@@ -204,6 +209,7 @@ export default {
         this.audioName = this.$store.state.language == 1 ? "Failed to load music" : "加载音乐失败";
       }
     },
+
     clickEvent(type, index) {
       if (this.activeButton[index] === 0) {
         return;
@@ -239,10 +245,58 @@ export default {
         });
       }
     },
-    playAudio() {
+    async playAudio() {
       if (this.$refs.audioElement) {
-        this.$refs.audioElement.play();
-        this.isPlay = true;
+        try {
+          // 可以简化加载检查逻辑，保留基本的错误检查
+          if (this.$refs.audioElement.networkState === 3) {
+            this.$message({
+              message: this.$store.state.language == 1 ? "Audio source not found" : "未找到音频源",
+              type: "error",
+              duration: 3000,
+            });
+            return;
+          }
+
+          // 简化加载等待逻辑，保留基本的超时机制
+          if (this.$refs.audioElement.readyState < 2) {
+            // 保留用户提示
+            this.$message({
+              message: this.$store.state.language == 1 ? "Audio is loading..." : "音频正在加载中...",
+              type: "warning",
+              duration: 2000,
+            });
+
+            // 简化等待逻辑
+            await new Promise((resolve, reject) => {
+              const checkReady = () => {
+                if (this.$refs.audioElement.readyState >= 2) {
+                  resolve();
+                } else if (this.$refs.audioElement.error) {
+                  reject(new Error("加载失败"));
+                } else {
+                  setTimeout(checkReady, 100);
+                }
+              };
+              checkReady();
+
+              // 保留超时机制
+              setTimeout(() => {
+                reject(new Error(this.$store.state.language == 1 ? "Load timeout" : "加载超时"));
+              }, 5000);
+            });
+          }
+
+          await this.$refs.audioElement.play();
+          this.isPlay = true;
+        } catch (error) {
+          this.isPlay = false;
+          this.$message({
+            message: this.$store.state.language == 1 ? `Failed to play audio: ${error.message}` : `音频播放失败: ${error.message}`,
+            type: "error",
+            duration: 3000,
+          });
+        }
       }
     },
     pauseAudio() {
@@ -254,10 +308,29 @@ export default {
     goTomusic() {
       this.$router.push("/musicSet");
     },
-    togglePlay() {},
+    async togglePlay() {
+      if (this.$refs.audioElement) {
+        if (this.isPlay) {
+          this.$refs.audioElement.pause();
+          this.isPlay = false;
+        } else {
+          try {
+            await this.$refs.audioElement.play();
+            this.isPlay = true;
+          } catch (error) {
+            console.log("Failed to play audio:", error);
+            this.isPlay = false;
+          }
+        }
+      }
+    },
     onEnded() {
       this.isPlay = false;
       this.confirmDialogVisible = false;
+      // 重置音频进度到开始
+      if (this.$refs.audioElement) {
+        this.$refs.audioElement.currentTime = 0;
+      }
     },
     onTimeUpdate() {},
   },
@@ -363,7 +436,7 @@ export default {
 }
 
 .mp3box {
-  width: 80%;
+  width: 75%;
   height: 52px;
   line-height: 55px;
   color: white;
@@ -372,11 +445,14 @@ export default {
 }
 
 .applybox {
-  width: 30px;
+  cursor: pointer;
+  padding: 0 10px 0 0;
+  width: 25%;
   height: 40px;
   margin: auto 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .applybox .el-icon-video-pause,

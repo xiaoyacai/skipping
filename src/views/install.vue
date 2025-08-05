@@ -8,7 +8,7 @@
       <div class="titlebox">
         <div class="headbox"></div>
       </div>
-      <div v-show="!loading">
+      <div class="showbox" v-show="!loading">
         <div class="listbox">
           <div class="icon-button" @click="jumpByList">
             <img src="../assets/PC-fang01.png" alt="保存" class="icon-img" />
@@ -1997,7 +1997,7 @@ span {
 }
 
 .programBox {
-  max-height: 35%;
+  max-height: calc(50vh - 150px);
 
   /* 或 max-height: 300px; 按需调整 */
   overflow-y: auto;
@@ -2106,13 +2106,20 @@ span {
   background-size: 100% 100%;
   cursor: pointer;
 }
-
+.isInstall {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 15px;
+}
 .contentbox {
+  width: 100%;
+}
+.showbox {
   width: 95%;
 }
-
 .installbox {
-  margin-top: 20px;
   width: 100%;
 }
 .communication-content {

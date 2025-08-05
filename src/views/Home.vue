@@ -58,15 +58,26 @@ export default {
   methods: {
     async getInfo() {
       let res = await getCompetition();
-      console.log("res", res.competition_set.type, res.competition_set.people_num);
+
       if (res.competition_set.type === 1) {
-        console.log("res1");
-        if (res.competition_set.people_num === 4) {
-          console.log("res4");
+        if (res.competition_set.people_num === 2) {
+          this.routers = "/teamTwo";
+        } else if (res.competition_set.people_num === 4) {
           this.routers = "/teamFour";
         } else if (res.competition_set.people_num === 8) {
-          console.log("res8");
           this.routers = "/teamEight";
+        } else if (res.competition_set.people_num === 16) {
+          this.routers = "/teamSixteen";
+        } else if (res.competition_set.people_num === 32) {
+          this.routers = "/teamThirtytwo";
+        } else if (res.competition_set.people_num === 60) {
+          this.routers = "/teamSixty";
+        }
+      } else if (res.competition_set.type === 2) {
+        if (res.competition_set.people_num === 2) {
+          this.routers = "/groupTwo";
+        } else if (res.competition_set.people_num === 4) {
+          this.routers = "/groupFour";
         }
       }
     },

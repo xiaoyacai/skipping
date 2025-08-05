@@ -142,7 +142,6 @@ export default {
   },
 
   mounted() {
-    this.getList();
     // 只在未连接时初始化 WebSocket
     const status = websocket.getStatus();
     // status: 0=正在连接, 1=已连接, 2=正在关闭, 3=已关闭, undefined=未初始化
@@ -371,19 +370,6 @@ export default {
 
     closeSocket() {
       this.$websocket.close();
-    },
-    // 获取音乐
-    async getList() {
-      let res = await getMusicList();
-      console.log("获取音乐------", res);
-      for (let i = 0; i < res.data.data.length; i++) {
-        if (res.data.data[i].status == 1) {
-          this.filename = res.data.data[i].filename.slice(17);
-          this.src = res.data.data[i].filename;
-
-          break;
-        }
-      }
     },
   },
 };
