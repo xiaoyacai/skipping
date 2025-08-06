@@ -1,6 +1,6 @@
 import Vue from "vue";
 import Vuex from "vuex";
-import { getItem, setItem, removeItem } from '../utils/storage'
+import { getItem, setItem, removeItem } from "../utils/storage";
 
 Vue.use(Vuex);
 
@@ -9,8 +9,8 @@ export default new Vuex.Store({
     color: "red",
     idList: getItem("idList") || [],
     language: getItem("language") || 0,
-    competeTeamSelectedNumber: getItem("competeTeamSelectedNumber") || 0, // 🆕 添加
-    selectedDevices: {}, // 用于存储每个下拉框选中的设备值，key为index，value为设备id
+    competeTeamSelectedNumber: getItem("competeTeamSelectedNumber") || 0,
+    selectedDevices: {},
   },
   mutations: {
     SET_COLOR(state, color) {
@@ -26,12 +26,7 @@ export default new Vuex.Store({
       state.language = language;
       setItem("language", language);
     },
-    SET_COMPETITIONS(state, competitions) {
-      state.competitions.list = competitions;
-      setItem("competitions", competitions);
-    },
     SET_COMPETE_TEAM_SELECTED_NUMBER(state, number) {
-      // 🆕 添加
       state.competeTeamSelectedNumber = number;
       setItem("competeTeamSelectedNumber", number);
     },

@@ -2,8 +2,9 @@
   <div class="setbox">
     <audio
       ref="audioRef"
-      :src="this.language == 1 ? audioSrc2 : audioSrc"
+      :src="language == 1 ? audioSrc2 : audioSrc"
       @ended="onEnded"
+      @play="onPlay"
       preload="auto"
     ></audio>
     <div>
@@ -69,20 +70,20 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
 export default {
-  computed: {
-    ...mapState(["language"]),
-  },
-
   data() {
     return {
+      language: 0, // 0: 中文, 1: 英文
       audioSrc: process.env.BASE_URL + "audio/ready.mp3",
       audioSrc2: "/audio/readye_converted.mp3",
       isPlaying: false,
     };
   },
   methods: {
+    onPlay() {
+      this.isPlaying = true;
+    },
+
     playAudio() {
       if (this.isPlaying) return; // 正在播放时不执行
       const audio = this.$refs.audioRef;
@@ -93,23 +94,22 @@ export default {
         audio
           .play()
           .then(() => {
-            this.isPlaying = true;
+            // onPlay 事件会在这里处理
           })
           .catch(err => {
             console.error("播放失败:", err);
           });
       }
     },
+
     onEnded() {
       this.isPlaying = false;
-    },
-    onTimeUpdate() {
-      // 这里可以添加当前播放时间更新逻辑（可选）
     },
   },
 };
 </script>
 
+<!-- 样式部分保持不变 -->
 <style scoped>
 .setbox {
   width: 86%;

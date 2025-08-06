@@ -309,37 +309,16 @@
                   </div>
                 </div>
               </div>
-              <!-- 多人PK 英文-->
-              <div class="multiplebox" v-if="typeVal == 1 && $store.state.language == 1">
-                <div v-for="(item, index) in multipleList" :key="index" class="smallMultiple">
-                  <div class="tiplebox">
-                    <!-- <div v-if="item.name">{{ item.name }}</div> -->
-                    <div class="tipsbox">location{{ item.position }}</div>
-                    <!-- <div v-else>位置{{ item.position }}</div> -->
-                    <el-select
-                      v-model="item.mac"
-                      filterable
-                      clearable
-                      placeholder
-                      @change="handleMultipleChangeAndEnsure2($event, index)"
-                      popper-class="install-page-dropdown"
-                    >
-                      <el-option
-                        v-for="item in macList"
-                        :key="item.id"
-                        :label="item.mac"
-                        :value="item.id"
-                      ></el-option>
-                    </el-select>
-                  </div>
-                </div>
-              </div>
-              <div class="multiplebox" v-if="typeVal == 1 && $store.state.language == 0">
+              <!-- 多人PK-->
+
+              <div class="multiplebox" v-if="typeVal == 1">
                 <div v-for="(item, index) in multipleList" :key="index" class="smallMultiple">
                   <div class="tiplebox">
                     <!-- <div v-if="item.name">{{ item.name }}</div> -->
                     <div class="tipsbar">
-                      <div class="tipsbox">位置{{ item.position }}</div>
+                      <div
+                        class="tipsbox"
+                      >{{$store.state.language == 1?"location":"位置" }}{{ item.position }}</div>
                     </div>
                     <el-select
                       v-model="item.mac"
@@ -1061,15 +1040,24 @@ export default {
             // 检查存储的设备ID是否在当前选项列表中
             const deviceExists = this.macList.some(item => item.id === storedDeviceId);
             if (deviceExists) {
-              // 需要更新对应项的mac值，而不是this.item.mac
-              // 这需要根据具体是哪个列表项来确定
-              if (this.typeVal == 1 && this.$store.state.language == 0) {
+              // 根据当前的比赛类型和位置索引更新对应的值
+              if (this.typeVal == 1) {
                 // 处理multipleList的情况
                 if (this.multipleList[currentIndex]) {
                   this.multipleList[currentIndex].mac = storedDeviceId;
                 }
+              } else if (this.typeVal == 2) {
+                // 处理团体赛的情况
+                if (this.numberVal == 2) {
+                  if (currentIndex < this.twoposition1.length) {
+                    this.twoposition1[currentIndex].mac = storedDeviceId;
+                  } else if (currentIndex < this.twoposition1.length + this.twoposition2.length) {
+                    const adjustedIndex = currentIndex - this.twoposition1.length;
+                    this.twoposition2[adjustedIndex].mac = storedDeviceId;
+                  }
+                }
+                // 可以根据需要添加对4人团体赛的处理
               }
-              // 其他情况类似处理
             }
           }
         }, 1000); // 短暂延迟确保DOM更新
@@ -1349,10 +1337,8 @@ export default {
     // 多人PK
     handleMultipleChange(event, index) {
       if (event && event != "") {
-        // console.log(event, index);
-        // console.log(this.twoposition1, "1212121");
         let arr = this.multipleList;
-        console.log(arr, "----");
+
         if (index == 0) {
           // 如果是第一个可以选，其他的没选
           // 如果有其他的有选择过的
@@ -1362,7 +1348,6 @@ export default {
           } else {
             for (let i = 0; i < arr.length; i++) {
               if (arr[i].mac == event && i != index && event != "") {
-                // this.$message.error("请勿重复选择位置");
                 this.$message({
                   message: "请勿重复选择位置",
                   type: "warning",
@@ -1611,7 +1596,59 @@ export default {
       this.handleMultipleChange(event, index);
       this.ensure();
     },
+    // 创建一个通用的设备重复检查方法
+    checkDeviceDuplicate(event, currentIndex, listType = "multiple") {
+      if (!event || event === "") return false;
 
+      // 检查 multipleList 中是否已有相同设备被选择
+      for (let i = 0; i < this.multipleList.length; i++) {
+        if (this.multipleList[i].mac == event && !(listType === "multiple" && i === currentIndex)) {
+          return true;
+        }
+      }
+
+      // 检查 twoposition1 中是否已有相同设备被选择
+      for (let i = 0; i < this.twoposition1.length; i++) {
+        if (this.twoposition1[i].mac == event) {
+          return true;
+        }
+      }
+
+      // 检查 twoposition2 中是否已有相同设备被选择
+      for (let i = 0; i < this.twoposition2.length; i++) {
+        if (this.twoposition2[i].mac == event) {
+          return true;
+        }
+      }
+
+      // 检查 fourposition1-4 中是否已有相同设备被选择
+      for (let i = 0; i < this.fourposition1.length; i++) {
+        if (this.fourposition1[i].mac == event) {
+          return true;
+        }
+      }
+
+      for (let i = 0; i < this.fourposition2.length; i++) {
+        if (this.fourposition2[i].mac == event) {
+          return true;
+        }
+      }
+
+      for (let i = 0; i < this.fourposition3.length; i++) {
+        if (this.fourposition3[i].mac == event) {
+          return true;
+        }
+      }
+
+      for (let i = 0; i < this.fourposition4.length; i++) {
+        if (this.fourposition4[i].mac == event) {
+          return true;
+        }
+      }
+
+      return false;
+    },
+    // 修改 handleTwoChange1AndEnsure2 方法，增加重复设备检查
     handleTwoChange1AndEnsure2(event, index) {
       // 存储到vuex
       if (event) {
@@ -1619,20 +1656,27 @@ export default {
       } else {
         this.$delete(this.selectedDevices, index);
       }
+
+      // 检查是否重复选择设备
+      if (event && event !== "") {
+        if (this.checkDeviceDuplicate(event, index, "multiple")) {
+          this.$message({
+            message: "请勿重复选择位置",
+            type: "warning",
+            customClass: "warning-message",
+          });
+          // 清空当前下拉框的值
+          this.multipleList[index].mac = "";
+          // 同时从 Vuex 中删除该索引的存储
+          this.$delete(this.selectedDevices, index);
+          return;
+        }
+      }
+
       this.handleTwoChange1(event, index);
       this.ensure2();
     },
-    handleTwoChange2AndEnsure2(event, index) {
-      // 存储到vuex，注意这里需要调整索引，因为位置2的索引要加上位置1的长度
-      const adjustedIndex = index + this.twoposition1.length;
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: adjustedIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, adjustedIndex);
-      }
-      this.handleTwoChange2(event, index);
-      this.ensure2();
-    },
+
     handleFourChange1AndEnsure2(event, index) {
       this.handleFourChange1(event, index);
       this.ensure2();
@@ -1693,28 +1737,47 @@ export default {
       }
     },
     clearInvalidMacs() {
+      // 清理 multipleList 中无效的设备，但保留 Vuex 中的值
       if (Array.isArray(this.multipleList)) {
-        this.multipleList.forEach(item => {
+        this.multipleList.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
+            // 不再从 Vuex 中删除，只清空界面显示
+            // this.$delete(this.selectedDevices, index);
           }
         });
       }
-      // 其他列表同理
+
+      // 清理 twoposition1 中无效的设备
+      if (Array.isArray(this.twoposition1)) {
+        this.twoposition1.forEach((item, index) => {
+          if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
+            item.mac = "";
+            // 不再从 Vuex 中删除，只清空界面显示
+            // this.$delete(this.selectedDevices, index);
+          }
+        });
+      }
+
+      // 清理 twoposition2 中无效的设备
+      if (Array.isArray(this.twoposition2)) {
+        this.twoposition2.forEach((item, index) => {
+          const globalIndex = this.twoposition1.length + index;
+          if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
+            item.mac = "";
+            // 不再从 Vuex 中删除，只清空界面显示
+            // this.$delete(this.selectedDevices, globalIndex);
+          }
+        });
+      }
     },
 
     // 恢复之前选择的设备
     restoreSelectedDevices() {
-      // console.log("恢复设备选择，当前存储的设备:", this.selectedDevices);
-      // console.log("当前设备列表:", this.macList);
-      // console.log("当前比赛类型:", this.typeVal, "人数:", this.numberVal);
-
       // 遍历所有存储的设备选择
       Object.keys(this.selectedDevices).forEach(index => {
         const deviceId = this.selectedDevices[index];
         const deviceExists = this.macList.some(item => item.id === deviceId);
-
-        console.log(`检查索引 ${index} 的设备 ${deviceId}，存在:`, deviceExists);
 
         if (deviceExists) {
           // 根据当前比赛类型和人数，更新对应的列表
@@ -1722,7 +1785,6 @@ export default {
             // 多人对战
             if (this.multipleList[index]) {
               this.multipleList[index].mac = deviceId;
-              console.log(`恢复多人对战位置 ${index} 的设备:`, deviceId);
             }
           } else if (this.typeVal == 2) {
             // 团体赛
@@ -1730,11 +1792,9 @@ export default {
               // 2人团体赛
               if (index < this.twoposition1.length) {
                 this.twoposition1[index].mac = deviceId;
-                console.log(`恢复2人团体赛位置1-${index} 的设备:`, deviceId);
               } else if (index < this.twoposition1.length + this.twoposition2.length) {
                 const adjustedIndex = index - this.twoposition1.length;
                 this.twoposition2[adjustedIndex].mac = deviceId;
-                console.log(`恢复2人团体赛位置2-${adjustedIndex} 的设备:`, deviceId);
               }
             } else if (this.numberVal == 4) {
               // 4人团体赛
@@ -1744,16 +1804,12 @@ export default {
 
               if (groupIndex === 0 && this.fourposition1[positionIndex]) {
                 this.fourposition1[positionIndex].mac = deviceId;
-                console.log(`恢复4人团体赛位置1-${positionIndex} 的设备:`, deviceId);
               } else if (groupIndex === 1 && this.fourposition2[positionIndex]) {
                 this.fourposition2[positionIndex].mac = deviceId;
-                console.log(`恢复4人团体赛位置2-${positionIndex} 的设备:`, deviceId);
               } else if (groupIndex === 2 && this.fourposition3[positionIndex]) {
                 this.fourposition3[positionIndex].mac = deviceId;
-                console.log(`恢复4人团体赛位置3-${positionIndex} 的设备:`, deviceId);
               } else if (groupIndex === 3 && this.fourposition4[positionIndex]) {
                 this.fourposition4[positionIndex].mac = deviceId;
-                console.log(`恢复4人团体赛位置4-${positionIndex} 的设备:`, deviceId);
               }
             }
           }

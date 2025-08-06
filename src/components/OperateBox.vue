@@ -3,8 +3,11 @@
     <div class="musicbox">
       <div class="music">
         <div class="mp3box" @click="togglePlay">
-          <span v-if="src" @click="goTomusic" class="audio-name">{{ audioName }}</span>
-          <audio :src="src" ref="audioElement" @ended="onEnded" @timeupdate="onTimeUpdate"></audio>
+          <span v-if="src" class="audio-name">{{ audioName }}</span>
+          <audio :src="src" ref="audioElement" @ended="onEnded" @timeupdate="onTimeUpdate" loop></audio>
+          <audio ref="startAudioElement">
+            <source :src="start" type="audio/mpeg" />
+          </audio>
         </div>
         <div class="applybox">
           <i class="el-icon-setting" @click="goTomusic"></i>
@@ -54,12 +57,14 @@
 
 <script>
 import websocket from "../utils/websocket";
-
+import mp3 from "../assets/video/startend.MP3";
 import { getMusicList } from "../api/index";
+import { mapMutations } from "vuex";
 export default {
   name: "OperateBox",
   data() {
     return {
+      start: mp3,
       audioStatus: "",
       src: "",
       isPlay: false,
@@ -108,8 +113,16 @@ export default {
               case "button":
                 this.activeButton = data.info;
                 if (data.name === "end") {
-                  this.playAudio();
+                  // 停止主音频
+                  if (this.$refs.audioElement && this.isPlay) {
+                    this.$refs.audioElement.pause();
+                    this.$refs.audioElement.currentTime = 0; // 重置到开头
+                    this.isPlay = false;
+                  }
+                  // 播放开始音频
+                  this.$refs.startAudioElement.play();
                 }
+
                 break;
               case "confirm":
                 this.confirmDialogVisible = false;
@@ -145,7 +158,7 @@ export default {
                 break;
               case "success":
                 if (data.name === "start") {
-                  this.playAudio();
+                  this.playStartAudio();
                 }
                 break;
             }
@@ -210,11 +223,50 @@ export default {
       }
     },
 
+    // 修改playStartAudio方法
+    async playStartAudio() {
+      if (this.$refs.startAudioElement && this.$refs.audioElement) {
+        // 如果主音频正在播放，则停止它
+        if (this.isPlay) {
+          this.$refs.audioElement.pause();
+          this.$refs.audioElement.currentTime = 0; // 重置到开头
+          this.isPlay = false;
+        }
+
+        try {
+          // 播放开始音频
+          await this.$refs.startAudioElement.play();
+
+          // 监听开始音频播放结束事件
+          const onEnded = () => {
+            // 播放结束后，继续播放主音频
+            this.$refs.audioElement.play().catch(error => {
+              console.log("播放主音频失败:", error);
+            });
+            this.isPlay = true; // 更新播放状态
+            // 清理事件监听器
+            this.$refs.startAudioElement.removeEventListener("ended", onEnded);
+          };
+
+          // 添加播放结束事件监听器
+          this.$refs.startAudioElement.addEventListener("ended", onEnded);
+        } catch (error) {
+          console.error("播放开始音频失败:", error);
+        }
+      }
+    },
     clickEvent(type, index) {
       if (this.activeButton[index] === 0) {
         return;
       }
-
+      // 特殊处理：点击复位按钮时停止音频（而不是暂停）
+      if (type === "reset") {
+        if (this.$refs.audioElement && this.isPlay) {
+          this.$refs.audioElement.pause();
+          this.$refs.audioElement.currentTime = 0; // 重置到开头
+          this.isPlay = false;
+        }
+      }
       const message = { type };
 
       if (type === "add" || type === "minus") {
@@ -248,7 +300,7 @@ export default {
     async playAudio() {
       if (this.$refs.audioElement) {
         try {
-          // 可以简化加载检查逻辑，保留基本的错误检查
+          // 检查音频是否可以播放
           if (this.$refs.audioElement.networkState === 3) {
             this.$message({
               message: this.$store.state.language == 1 ? "Audio source not found" : "未找到音频源",
@@ -258,16 +310,16 @@ export default {
             return;
           }
 
-          // 简化加载等待逻辑，保留基本的超时机制
+          // 检查音频是否正在加载
           if (this.$refs.audioElement.readyState < 2) {
-            // 保留用户提示
+            // 提示用户音频正在加载
             this.$message({
               message: this.$store.state.language == 1 ? "Audio is loading..." : "音频正在加载中...",
               type: "warning",
               duration: 2000,
             });
 
-            // 简化等待逻辑
+            // 等待音频加载完成
             await new Promise((resolve, reject) => {
               const checkReady = () => {
                 if (this.$refs.audioElement.readyState >= 2) {
@@ -280,7 +332,7 @@ export default {
               };
               checkReady();
 
-              // 保留超时机制
+              // 设置超时机制
               setTimeout(() => {
                 reject(new Error(this.$store.state.language == 1 ? "Load timeout" : "加载超时"));
               }, 5000);
@@ -299,12 +351,14 @@ export default {
         }
       }
     },
+
     pauseAudio() {
       if (this.$refs.audioElement) {
         this.$refs.audioElement.pause();
         this.isPlay = false;
       }
     },
+
     goTomusic() {
       this.$router.push("/musicSet");
     },
@@ -324,8 +378,10 @@ export default {
         }
       }
     },
+
     onEnded() {
       this.isPlay = false;
+
       this.confirmDialogVisible = false;
       // 重置音频进度到开始
       if (this.$refs.audioElement) {

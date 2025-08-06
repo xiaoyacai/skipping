@@ -62,7 +62,7 @@ export default {
   text-align: center;
   background: #5132a7;
   color: #ffff;
-  padding: 40px 0;
+
   font-size: 22px;
   font-weight: 600;
 }

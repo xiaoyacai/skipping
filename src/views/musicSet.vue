@@ -107,6 +107,19 @@ export default {
   methods: {
     //删除音乐
     async remove(item) {
+      // 添加确认弹框
+      try {
+        await this.$confirm(this.$store.state.language === 1 ? `Are you sure you want to delete ${item.filename}?` : `确定要删除 ${item.filename} 吗？`, this.$store.state.language === 1 ? "Confirm" : "确认删除", {
+          confirmButtonText: this.$store.state.language === 1 ? "Confirm" : "确定",
+          cancelButtonText: this.$store.state.language === 1 ? "Cancel" : "取消",
+          type: "warning",
+        });
+      } catch (error) {
+        // 用户点击取消按钮
+        return;
+      }
+
+      // 用户点击确认按钮，继续执行删除逻辑
       this.loading = true;
 
       try {
