@@ -41,14 +41,14 @@
                       <img
                         class="imgContainer"
                         :class="{ 'gray-img': item.device_online === 0 }"
-                        v-if="item.status !== 'running'"
+                        v-if="item.status !== 'running' || item.device_online === 0"
                         :src="require(`../assets/staticChild${(index % 4) + 1}.png`)"
                       />
                       <!-- 动态图片 -->
                       <img
                         class="imgContainer"
                         :class="{ 'gray-img': item.device_online === 0 }"
-                        v-if="item.status === 'running'"
+                        v-if="item.status === 'running' && item.device_online === 1"
                         :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)"
                       />
                       <!-- 小人图片 -->

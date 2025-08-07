@@ -11,6 +11,9 @@ export default new Vuex.Store({
     language: getItem("language") || 0,
     competeTeamSelectedNumber: getItem("competeTeamSelectedNumber") || 0,
     selectedDevices: {},
+    competeTeamGroupValue: "", // 存储 groupValue
+    competeTeamNumberValue: "", // 存储 numberValue
+    competeTeamSelectedNumber: "",
   },
   mutations: {
     SET_COLOR(state, color) {
@@ -32,6 +35,12 @@ export default new Vuex.Store({
     },
     SET_SELECTED_DEVICE(state, { index, deviceId }) {
       Vue.set(state.selectedDevices, index, deviceId);
+    },
+    SET_COMPETE_TEAM_GROUP_VALUE(state, value) {
+      state.competeTeamGroupValue = value;
+    },
+    SET_COMPETE_TEAM_NUMBER_VALUE(state, value) {
+      state.competeTeamNumberValue = value;
     },
   },
   actions: {

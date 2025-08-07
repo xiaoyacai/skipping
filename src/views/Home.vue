@@ -58,6 +58,7 @@ export default {
   methods: {
     async getInfo() {
       let res = await getCompetition();
+      console.log(res, "获取比赛信息");
 
       if (res.competition_set.type === 1) {
         if (res.competition_set.people_num === 2) {
@@ -84,7 +85,21 @@ export default {
     goTo() {
       this.initWebSocket();
       // window.addEventListener("onmessageWS", this.getSocketData);
-      this.$router.push(this.routers);
+      console.log(this.routers, "路由");
+
+      try {
+        if (this.routers) {
+          this.$router.push(this.routers);
+        } else {
+          console.error("路由未定义，无法跳转");
+          // 可以添加一个提示给用户
+          this.$message.error("无法进入比赛，请稍后重试");
+        }
+      } catch (error) {
+        console.error("路由跳转失败:", error);
+        // 可以添加错误提示
+        this.$message.error("跳转失败，请稍后重试");
+      }
     },
     // 创建连接
     async initWebSocket() {

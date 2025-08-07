@@ -144,17 +144,20 @@ export default {
     },
   },
   computed: {
-    ...mapState(["competeTeamSelectedNumber", "language"]),
+    ...mapState(["competeTeamSelectedNumber", "language", "competeTeamGroupValue", "competeTeamNumberValue"]),
+    newNumberList() {
+      if (!this.groupValue) return [];
+      return this.numberList.filter(item => item.value.charAt(0) === this.groupValue);
+    },
   },
   data() {
     return {
       goTeam: false,
       groupList: [{ value: "A" }, { value: "B" }, { value: "C" }, { value: "D" }, { value: "E" }],
-      groupValue: "",
+      groupValue: "", // 这个将在 mounted 中从 Vuex 初始化
       tableData: [],
       numberList: [],
-      newNumberList: [],
-      numberValue: "",
+      numberValue: "", // 这个将在 mounted 中从 Vuex 初始化
       multipleSelection: [],
       selectOptional: "",
       loadingMore: false,
@@ -168,14 +171,22 @@ export default {
     };
   },
   async mounted() {
+    // 从 Vuex 初始化下拉框值
+    this.groupValue = this.competeTeamGroupValue || "";
+    this.numberValue = this.competeTeamNumberValue || "";
+
     // 确保 multipleTable 引用存在再添加事件监听器
     if (this.$refs.multipleTable && this.$refs.multipleTable.$el) {
       this.$refs.multipleTable.bodyWrapper?.addEventListener("scroll", this.handleScroll);
     }
-    
-    await this.AllgetList();
+
+    if (this.groupValue) {
+      await this.AllgetList(this.groupValue);
+    } else {
+      await this.AllgetList();
+    }
     this.loading = false;
-    
+
     // 读取本地保存的选中number
     const selectedNumber = this.competeTeamSelectedNumber;
     if (selectedNumber && this.tableData.length > 0) {
@@ -191,18 +202,23 @@ export default {
     }
   },
   methods: {
-    ...mapMutations(["SET_COMPETE_TEAM_SELECTED_NUMBER"]),
+    ...mapMutations(["SET_COMPETE_TEAM_SELECTED_NUMBER", "SET_COMPETE_TEAM_GROUP_VALUE", "SET_COMPETE_TEAM_NUMBER_VALUE"]),
     spanMethod({ row, column }) {
       if (column.type === "selection" || column.property === "number" || column.property === "project") {
         return { rowspan: row.rowspan, colspan: 1 };
       }
       return { rowspan: 1, colspan: 1 };
     },
-    async AllgetList() {
-      let res = await this.getGrouplist({
-        group: "",
-        number: "",
-      });
+    async AllgetList(val) {
+      // 如果val为空，则给默认值"A"
+
+      if (val === undefined || val === null) {
+        val = "A";
+        // 同时更新groupValue下拉框的值
+        this.groupValue = val;
+        this.SET_COMPETE_TEAM_GROUP_VALUE(val);
+      }
+      let res = await this.getGrouplist({ position: val });
       const arr = this.objectToArray(res);
       let finalTableData = [];
       this.numberList = arr.map(groupItem => {
@@ -223,7 +239,7 @@ export default {
             }
           }
           const row = {
-            id: `${groupItem.competition_id}-${i}`,
+            id: `${groupItem.competition_id}-${groupItem.number}-${i}`, // 添加 number 确保唯一性
             number: showNumber ? groupItem.number : "",
             project: showProject ? groupItem.project?.trim() : "",
             // 选手信息
@@ -365,20 +381,26 @@ export default {
       if (selectedNumbers.length === 1) {
         this.numberValue = selectedNumbers[0];
         this.groupValue = selectedNumbers[0].charAt(0);
-        this.newNumberList = this.numberList.filter(item => item.value.charAt(0) === this.groupValue);
+
         // 保存选中number到本地
         this.SET_COMPETE_TEAM_SELECTED_NUMBER(selectedNumbers[0]);
+        // 同时更新 Vuex 中的下拉框值
+        this.SET_COMPETE_TEAM_GROUP_VALUE(this.groupValue);
+        this.SET_COMPETE_TEAM_NUMBER_VALUE(this.numberValue);
       } else {
         this.numberValue = "";
         // 清除本地保存
         this.SET_COMPETE_TEAM_SELECTED_NUMBER("");
+        // 同时更新 Vuex 中的下拉框值
+        this.SET_COMPETE_TEAM_GROUP_VALUE("");
+        this.SET_COMPETE_TEAM_NUMBER_VALUE("");
       }
       this.selectList = selection;
     },
     handleScroll(event) {
       // 确保 multipleTable 引用存在
       if (!this.$refs.multipleTable) return;
-      
+
       const target = event.target;
       if (target.scrollHeight - target.scrollTop <= target.clientHeight && this.tableData.length < this.total) {
         if (!this.loadingMore) {
@@ -400,35 +422,6 @@ export default {
       }
       return arr;
     },
-    changeGroup(val) {
-      this.newNumberList = this.numberList.filter(item => item.value.slice(0, 1) === val);
-      if (this.newNumberList.length > 0) {
-        this.numberValue = this.newNumberList[0].value;
-      }
-      if (this.newNumberList.length === 0) {
-        this.numberValue = "";
-        // 确保 multipleTable 引用存在
-        if (this.$refs.multipleTable) {
-          this.$refs.multipleTable.clearSelection();
-        }
-      }
-      this.updateTableSelection();
-    },
-    changeNumber(num) {
-      this.numberValue = num;
-      this.selectList = [];
-      // 确保 multipleTable 引用存在
-      if (this.$refs.multipleTable) {
-        this.$refs.multipleTable.clearSelection();
-        const row = this.tableData.find(row => row.number === num);
-        if (row) {
-          this.$refs.multipleTable.toggleRowSelection(row, true);
-        }
-      }
-      const selectedGroup = num.slice(0, 1);
-      this.groupValue = selectedGroup;
-      this.updateTableSelection();
-    },
     updateTableSelection() {
       if (this.numberValue && this.$refs.multipleTable) {
         const selectedRow = this.tableData.find(row => row.number === this.numberValue);
@@ -441,6 +434,63 @@ export default {
           });
         }
       }
+    },
+
+    //选择分组
+    async changeGroup(val) {
+      try {
+        // 设置当前分组值
+        this.groupValue = val;
+        // 保存到 Vuex
+        this.SET_COMPETE_TEAM_GROUP_VALUE(val);
+
+        // 获取指定分组的数据并更新表格
+        await this.AllgetList(val);
+
+        // 根据选择的分组更新numberValue
+        const filteredNumbers = this.numberList.filter(item => item.value.charAt(0) === val);
+        if (filteredNumbers.length > 0) {
+          this.numberValue = filteredNumbers[0].value;
+          // 保存到 Vuex
+          this.SET_COMPETE_TEAM_NUMBER_VALUE(this.numberValue);
+          this.changeNumber(this.numberValue);
+        } else {
+          this.numberValue = "";
+          this.SET_COMPETE_TEAM_NUMBER_VALUE("");
+          if (this.$refs.multipleTable) {
+            this.$refs.multipleTable.clearSelection();
+          }
+        }
+
+        // 使用安全调用方式
+        this.updateTableSelection && this.updateTableSelection();
+      } catch (error) {
+        console.error("获取分组数据失败:", error);
+      }
+    },
+
+    // 选择场次
+    changeNumber(num) {
+      this.numberValue = num;
+      this.selectList = [];
+      // 保存到 Vuex
+      this.SET_COMPETE_TEAM_NUMBER_VALUE(num);
+
+      // 确保 multipleTable 引用存在
+      if (this.$refs.multipleTable) {
+        this.$refs.multipleTable.clearSelection();
+        const row = this.tableData.find(row => row.number === num);
+        if (row) {
+          this.$refs.multipleTable.toggleRowSelection(row, true);
+        }
+      }
+      const selectedGroup = num.slice(0, 1);
+      this.groupValue = selectedGroup;
+      // 保存 groupValue 到 Vuex
+      this.SET_COMPETE_TEAM_GROUP_VALUE(selectedGroup);
+
+      // 使用安全调用方式
+      this.updateTableSelection && this.updateTableSelection();
     },
     goReturn() {
       this.$router.push("/install");
@@ -506,7 +556,7 @@ export default {
     handleRowClick(row) {
       // 确保 multipleTable 引用存在
       if (!this.$refs.multipleTable) return;
-      
+
       // 找到该组的首行（rowspan > 0）
       const mainRow = this.tableData.find(r => r.groupKey === row.groupKey && r.rowspan > 0);
       if (!mainRow) return;
