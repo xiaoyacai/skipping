@@ -2,17 +2,11 @@
   <div class="main">
     <Loading v-if="loading" />
     <div class="mainbox" v-else>
-      <TeamHeader
-        @online-status-changed="handleOnlineStatusChange"
-        :teamNoText="teamNo"
-        :titleText="title"
-        :groupNameText="groupNames"
-        :routers="routers"
-      />
+      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :routers="routers" />
 
       <VoiceSwitch />
 
-      <CommonDialog :visible.sync="dialogVisible" />
+      <CommonDialog />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in newTableDta" :key="index">
@@ -36,27 +30,18 @@
                 </div>
               </div>
               <div class="viewbox">
-                <div
-                  class="numbox"
-                  :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-                >{{ item.jump_times }}</div>
+                <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
                 <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
                   <div class="imgbox">
                     <div class="nameinfo">{{ item.name }}</div>
                     <!-- 静态图片 -->
-                    <img
-                      class="imgContainer"
-                      :class="{ 'gray-img': item.device_online === 0 }"
+                    <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
                       v-if="item.status !== 'running' || item.device_online === 0"
-                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)"
-                    />
+                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)" />
                     <!-- 动态图片 -->
-                    <img
-                      class="imgContainer"
-                      :class="{ 'gray-img': item.device_online === 0 }"
+                    <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
                       v-if="item.status === 'running' && item.device_online === 1"
-                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)"
-                    />
+                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)" />
                   </div>
                 </div>
               </div>
@@ -64,7 +49,7 @@
                 <div class="group-name" :ref="`groupName${index}`">{{ item.group_name }}</div>
                 <el-checkbox :label="item.groups_id" :key="item.groups_id">
                   {{
-                  item.name
+                    item.name
                   }}
                 </el-checkbox>
               </div>
@@ -93,6 +78,7 @@ import websocket from "../utils/websocket";
 import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize, createVueTextWatcher } from "../utils/fontSizeUtils";
 import { mapState } from "vuex";
+
 export default {
   components: {
     Loading,
@@ -106,8 +92,6 @@ export default {
   },
   data() {
     return {
-      voicevalue: false,
-      dialogVisible: false, // 初始状态设为 false，等待设备状态确认
       teamNo: "",
       title: "",
       groupNames: "",
@@ -119,16 +103,8 @@ export default {
       selectList2: [],
       selectList3: [],
       selectList4: [],
-      // diyi
-      jumpState: false,
-
       src: "",
-      filename: "",
-      isPlay: false,
-      groupValue: "",
-      numberValue: "",
       newTableDta: [],
-      groupNumber: "",
       loading: true,
       wsMessage: "", // websocket消息内容
       routers: "/competeTeamfour",
@@ -175,10 +151,7 @@ export default {
     // 监听文字大小的方法
     watchTextSize,
     createVueTextWatcher,
-    // 获取路由器是否在线
-    handleOnlineStatusChange(isOnline) {
-      this.dialogVisible = !isOnline; // 设备离线时显示弹框，在线时隐藏弹框
-    },
+
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
@@ -345,19 +318,8 @@ export default {
       }
     },
 
-    // 对象转数组
-    objectToArray(obj) {
-      var arr = [];
-      for (var key in obj) {
-        arr.push(obj[key]);
-      }
-      return arr;
-    },
 
-    // 音乐设置
-    goTomusic() {
-      this.$router.push("/musicSet");
-    },
+
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));

@@ -14,6 +14,7 @@ export default new Vuex.Store({
     competeTeamGroupValue: "", // 存储 groupValue
     competeTeamNumberValue: "", // 存储 numberValue
     competeTeamSelectedNumber: "",
+    isOnline: false, // 设备在线状态
   },
   mutations: {
     SET_COLOR(state, color) {
@@ -42,17 +43,17 @@ export default new Vuex.Store({
     SET_COMPETE_TEAM_NUMBER_VALUE(state, value) {
       state.competeTeamNumberValue = value;
     },
+    SET_ONLINE_STATUS(state, status) {
+      state.isOnline = status;
+    },
   },
   actions: {
-    // async fetchCompetitions({ commit }) {
-    //   try {
-    //     const res = await fetch('/api/competitions'); // 示例请求
-    //     const data = await res.json();
-    //     commit('SET_COMPETITIONS', data);
-    //   } catch (error) {
-    //     console.error('获取 competitions 失败:', error);
-    //   }
-    // }
+    updateOnlineStatus({ commit }, status) {
+      commit("SET_ONLINE_STATUS", status);
+    },
+  },
+  getters: {
+    isOnline: state => state.isOnline,
   },
 
   modules: {},

@@ -2,14 +2,13 @@
   <div class="main">
     <div class="mainbox">
       <TeamHeader
-        @online-status-changed="handleOnlineStatusChange"
         :teamNoText="teamNo"
         :titleText="title"
         :groupNameText="groupNames"
         :routers="routers"
       />
       <VoiceSwitch />
-      <CommonDialog :visible.sync="dialogVisible" />
+      <CommonDialog />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
@@ -25,7 +24,7 @@
               </div>
               <div class="rankingbox">
                 <div :class="item.rankingClass">
-                  <div class="rankingtext" v-if="item.ranking >=4">{{ item.ranking }}</div>
+                  <div class="rankingtext" v-if="item.ranking >= 4">{{ item.ranking }}</div>
                 </div>
               </div>
               <div class="center_box">
@@ -77,9 +76,9 @@ import { getMusicList, startMatch, resetMatch } from "../api/index";
 import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
-import websocket from "../utils/websocket";
 import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize } from "../utils/fontSizeUtils";
+import websocket from "../utils/websocket";
 import { mapState } from "vuex";
 export default {
   components: {
@@ -110,7 +109,6 @@ export default {
   },
   data() {
     return {
-      dialogVisible: false, // 初始状态设为 false，等待设备状态确认
       score: 123,
       voicevalue: false,
       teamNo: "",
@@ -170,10 +168,6 @@ export default {
   },
 
   methods: {
-    // 获取路由器是否在线
-    handleOnlineStatusChange(isOnline) {
-      this.dialogVisible = !isOnline; // 设备离线时显示弹框，在线时隐藏弹框
-    },
     // 获取数字框的动态样式
     getNumberBoxStyle(jumpTimes) {
       return getDynamicFontSize(jumpTimes, {
@@ -364,7 +358,7 @@ export default {
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
-        // console.log('athleteList 更新后:', this.athleteList);
+        console.log("athleteList 更新后:", this.athleteList);
       });
     },
 
@@ -567,7 +561,7 @@ export default {
   width: 83%;
   height: 76%;
   // height: 600px;
-  margin: 50px auto 0;
+  margin: 50px auto 20px;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
@@ -717,6 +711,7 @@ export default {
   top: 20%;
   height: calc(100% - 40%);
 }
+
 .rankingbox {
   position: absolute;
   /* right: 10px; */
@@ -733,6 +728,7 @@ export default {
   align-items: center;
   z-index: 10;
 }
+
 .rankingtext {
   font-size: 54px;
   font-family: "Arial Black", "Impact", "Arial", sans-serif;
@@ -750,7 +746,8 @@ export default {
 
   /* 1px黑色描边 */
   -webkit-text-stroke: 1px #326f85;
-  text-stroke: 1px #326f85; /* 非标准，部分浏览器支持 */
+  text-stroke: 1px #326f85;
+  /* 非标准，部分浏览器支持 */
 
   /* 兼容性补充：text-shadow 也保留 */
   text-shadow: 0 0 8px #6fa3c7, 0 0px 2px #fff, 0 4px 12px #3a5a6c;
@@ -758,9 +755,11 @@ export default {
   /* 向上移动文字 */
   transform: translateY(5px);
 }
+
 .viewbox {
   width: 80%;
-  height: 100%; /* 你可以根据实际需要调整 */
+  height: 100%;
+  /* 你可以根据实际需要调整 */
   position: relative;
   margin: 0 auto;
   padding-top: 10px;
@@ -791,7 +790,8 @@ export default {
 .numbox {
   // flex: 1;
   width: 100%;
-  max-width: 300px; /* 添加最大宽度限制 */
+  max-width: 300px;
+  /* 添加最大宽度限制 */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -803,8 +803,10 @@ export default {
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
   font-weight: bold;
-  overflow: hidden; /* 防止文字溢出 */
-  white-space: nowrap; /* 防止换行 */
+  overflow: hidden;
+  /* 防止文字溢出 */
+  white-space: nowrap;
+  /* 防止换行 */
 
   /* 响应式最大宽度 */
   @media (max-width: 1366px) {

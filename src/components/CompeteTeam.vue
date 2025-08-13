@@ -1,7 +1,7 @@
 <template>
   <div>
     <TeamHeader :goTeam="goTeam" />
-    <Loading v-if="loading" :language="language" />
+    <Loading v-if="loading"  />
     <template v-else>
       <div class="contentbox">
         <div class="operatebox">

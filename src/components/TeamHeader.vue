@@ -58,9 +58,8 @@ export default {
           } else {
             this.isOnline = true;
           }
-          // 只有在设备状态消息时才向父组件传递在线状态
-
-          this.$emit("online-status-changed", this.isOnline);
+          // 将在线状态存储到 Vuex 中
+          this.$store.dispatch("updateOnlineStatus", this.isOnline);
         }
       } catch (e) {
         console.error("处理WebSocket消息时出错:", e);

@@ -1,12 +1,6 @@
 <template>
-  <el-dialog
-    :visible.sync="visible"
-    :width="width"
-    :close-on-click-modal="closeOnClickModal"
-    :show-close="false"
-    :title="title"
-    @close="handleClose"
-  >
+  <el-dialog :visible="!isOnline" :width="width" :close-on-click-modal="closeOnClickModal" :show-close="false"
+    :title="title" @close="handleClose">
     <div slot="title" class="dialog-header">
       <span>{{ title }}</span>
       <i class="el-icon-close close-btn" @click="handleClose"></i>
@@ -25,7 +19,7 @@ import { mapState } from "vuex";
 export default {
   name: "CommonDialog",
   computed: {
-    ...mapState(["language"]),
+    ...mapState(["language", "isOnline"]),
   },
 
   data() {
@@ -35,12 +29,7 @@ export default {
       width: "20%",
     };
   },
-  props: {
-    visible: {
-      type: Boolean,
-      required: true,
-    },
-  },
+
   methods: {
     handleConfirm() {
       this.$router.push("/install");
@@ -58,6 +47,7 @@ export default {
   background: #351f72;
   height: 20px;
 }
+
 ::v-deep .el-dialog__body {
   text-align: center;
   background: #5132a7;
@@ -66,20 +56,24 @@ export default {
   font-size: 22px;
   font-weight: 600;
 }
+
 ::v-deep .el-dialog {
   margin-top: 15% !important;
 }
+
 ::v-deep .el-dialog__footer {
   display: flex;
   align-items: center;
   justify-content: center;
   background: #5132a7;
 }
+
 .el-button--primary {
   border: 1px solid #929292;
   background: #351f72;
   width: 100px;
 }
+
 .dialog-header {
   display: flex;
   justify-content: space-between;

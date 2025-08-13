@@ -20,37 +20,40 @@
       <div
         :class="['smallbox', { gray: activeButton[0] === 0 }]"
         @click="clickEvent('nextgroup', 0)"
-      >{{ $store.state.language == 1 ? 'Next' : '下一组' }}</div>
+      >
+        {{
+        $store.state.language == 1 ? 'Next' : '下一组' }}
+      </div>
     </div>
     <div class="box">
-      <div
-        :class="['smallbox', { gray: activeButton[1] === 0 }]"
-        @click="clickEvent('start', 1)"
-      >{{ $store.state.language == 1 ? 'Start' : '开始' }}</div>
+      <div :class="['smallbox', { gray: activeButton[1] === 0 }]" @click="clickEvent('start', 1)">
+        {{
+        $store.state.language == 1 ? 'Start' : '开始' }}
+      </div>
     </div>
     <div class="box">
-      <div
-        :class="['smallbox', { gray: activeButton[2] === 0 }]"
-        @click="clickEvent('reset', 2)"
-      >{{ $store.state.language == 1 ? 'Reset' : '复位' }}</div>
+      <div :class="['smallbox', { gray: activeButton[2] === 0 }]" @click="clickEvent('reset', 2)">
+        {{
+        $store.state.language == 1 ? 'Reset' : '复位' }}
+      </div>
     </div>
     <div class="box">
-      <div
-        :class="['smallbox', { gray: activeButton[3] === 0 }]"
-        @click="clickEvent('add', 3)"
-      >{{ $store.state.language == 1 ? 'Add' : '加' }}</div>
+      <div :class="['smallbox', { gray: activeButton[3] === 0 }]" @click="clickEvent('add', 3)">
+        {{ $store.state.language
+        == 1 ? 'Add' : '加' }}
+      </div>
     </div>
     <div class="box">
-      <div
-        :class="['smallbox', { gray: activeButton[4] === 0 }]"
-        @click="clickEvent('minus', 4)"
-      >{{ $store.state.language == 1 ? 'Subtract' : '减' }}</div>
+      <div :class="['smallbox', { gray: activeButton[4] === 0 }]" @click="clickEvent('minus', 4)">
+        {{
+        $store.state.language == 1 ? 'Subtract' : '减' }}
+      </div>
     </div>
     <div class="box">
-      <div
-        :class="['smallbox', { gray: activeButton[5] === 0 }]"
-        @click="clickEvent('confirm', 5)"
-      >{{ $store.state.language == 1 ? 'Confirm' : '确认得分' }}</div>
+      <div :class="['smallbox', { gray: activeButton[5] === 0 }]" @click="clickEvent('confirm', 5)">
+        {{
+        $store.state.language == 1 ? 'Confirm' : '确认得分' }}
+      </div>
     </div>
   </div>
 </template>
@@ -79,8 +82,9 @@ export default {
     athleteList: { type: Array, default: () => [] },
   },
   mounted() {
-    websocket.initWebSocket();
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
+    websocket.initWebSocket();
+
     this.getList();
   },
   beforeDestroy() {
@@ -90,6 +94,7 @@ export default {
   methods: {
     handleWebsocketMessage(event) {
       const data = event.detail.data;
+
       const messageType = data.type;
 
       switch (messageType) {
@@ -190,7 +195,7 @@ export default {
           for (let i = 0; i < res.data.data.length; i++) {
             if (res.data.data[i].status == 1) {
               this.src = res.data.url + res.data.data[i].filename;
-              console.log(this.src, "音频地址");
+              // console.log(this.src, "音频地址");
               break;
             }
           }
@@ -398,12 +403,15 @@ export default {
   background-color: #5132a7;
   border: none;
 }
+
 .el-message-box__header {
   background-color: #351f72;
 }
+
 .el-message-box__message {
   color: #ffffff;
 }
+
 .el-message--success {
   background-color: white !important;
   font-size: 16px;
@@ -434,25 +442,30 @@ export default {
 .el-message-box__content {
   font-size: 16px;
 }
+
 .el-button {
   color: #351f72;
 }
+
 .el-button--primary {
   background-color: #351f72 !important;
   font-size: 16px;
   border-color: #e4e4e4 !important;
   color: #ffffff;
 }
+
 .el-button:hover {
   color: #351f72;
   border-color: #ffffff;
   background-color: #ffffff;
 }
+
 .el-button--primary:hover {
   color: #fff;
   border-color: #ffffff;
   background-color: #ffffff;
 }
+
 .el-button--default {
   font-size: 16px;
 }

@@ -1,7 +1,7 @@
 <template>
   <div class="main">
     <!-- 添加 Loading 组件 -->
-    <Loading v-if="loading" :language="0" />
+    <Loading v-if="loading"  />
 
     <div class="mainbox">
       <div class="logbox"></div>
