@@ -8,6 +8,7 @@
           <audio ref="startAudioElement">
             <source :src="start" type="audio/mpeg" />
           </audio>
+          <audio :src="isConfirm" ref="confirmAudioElement"></audio>
         </div>
         <div class="applybox">
           <i class="el-icon-setting" @click="goTomusic"></i>
@@ -62,12 +63,13 @@
 import websocket from "../utils/websocket";
 import mp3 from "../assets/video/startend.MP3";
 import { getMusicList } from "../api/index";
-import { mapMutations } from "vuex";
+import confirmMusic from "../assets/video/confirm.mp3";
 export default {
   name: "OperateBox",
   data() {
     return {
       start: mp3,
+      isConfirm: "/audio/confirm.mp3",
       audioStatus: "",
       src: "",
       isPlay: false,
@@ -260,6 +262,17 @@ export default {
         }
       }
     },
+    async playConfirmAudio() {
+      if (!this.$refs.confirmAudioElement) {
+        console.error("确认音频元素未找到");
+        return;
+      }
+
+      const audio = this.$refs.confirmAudioElement;
+
+      await audio.play();
+    },
+
     clickEvent(type, index) {
       if (this.activeButton[index] === 0) {
         return;
@@ -273,7 +286,10 @@ export default {
         }
       }
       const message = { type };
-
+      // 特殊处理：点击确认按钮时播放确认音频
+      if (type === "confirm") {
+        this.playConfirmAudio();
+      }
       if (type === "add" || type === "minus") {
         if (!this.athleteList || this.athleteList.length === 0) {
           this.$message({

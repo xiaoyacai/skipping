@@ -2,7 +2,7 @@
   <div class="main">
     <Loading v-if="loading" />
     <div class="mainbox" v-else>
-      <TeamHeader :teamNoText="teamNo" :titleText="title" :groupNameText="groupNames" :routers="routers" />
+      <TeamHeader />
 
       <VoiceSwitch />
 
@@ -30,18 +30,27 @@
                 </div>
               </div>
               <div class="viewbox">
-                <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
+                <div
+                  class="numbox"
+                  :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+                >{{ item.jump_times }}</div>
                 <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
                   <div class="imgbox">
                     <div class="nameinfo">{{ item.name }}</div>
                     <!-- 静态图片 -->
-                    <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
+                    <img
+                      class="imgContainer"
+                      :class="{ 'gray-img': item.device_online === 0 }"
                       v-if="item.status !== 'running' || item.device_online === 0"
-                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)" />
+                      :src="require(`../assets/staticChild${(index % 4) + 1}.png`)"
+                    />
                     <!-- 动态图片 -->
-                    <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
+                    <img
+                      class="imgContainer"
+                      :class="{ 'gray-img': item.device_online === 0 }"
                       v-if="item.status === 'running' && item.device_online === 1"
-                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)" />
+                      :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)"
+                    />
                   </div>
                 </div>
               </div>
@@ -49,7 +58,7 @@
                 <div class="group-name" :ref="`groupName${index}`">{{ item.group_name }}</div>
                 <el-checkbox :label="item.groups_id" :key="item.groups_id">
                   {{
-                    item.name
+                  item.name
                   }}
                 </el-checkbox>
               </div>
@@ -92,22 +101,14 @@ export default {
   },
   data() {
     return {
-      teamNo: "",
-      title: "",
-      groupNames: "",
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
       // 选择的组
       checkList: [],
-      // 选择组的单人
-      selectList: [],
-      selectList2: [],
-      selectList3: [],
-      selectList4: [],
-      src: "",
+
       newTableDta: [],
       loading: true,
       wsMessage: "", // websocket消息内容
-      routers: "/competeTeamfour",
+
       // 添加防抖定时器
       fontAdjustTimer: null,
       // 记录已调整过的组名
@@ -243,18 +244,6 @@ export default {
 
       this.wsMessage = JSON.stringify(data);
 
-      if (data.competition_set?.name && data.competition_set.name !== this.title) {
-        this.title = data.competition_set.name;
-      }
-
-      if (data.competitions?.number && data.competitions.number !== this.teamNo) {
-        this.teamNo = data.competitions.number;
-      }
-
-      if (data.competitions?.project && data.competitions.project !== this.groupNames) {
-        this.groupNames = data.competitions.project;
-      }
-
       if (data.data) {
         let arr = data.data.map(item => ({ ...item, isEmpty: false }));
 
@@ -317,8 +306,6 @@ export default {
         });
       }
     },
-
-
 
     handleCheckedCitiesChange() {
       this.$nextTick(() => {

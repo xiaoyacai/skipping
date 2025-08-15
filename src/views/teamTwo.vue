@@ -1,91 +1,89 @@
 <template>
-  <MatchList @data-updated="handleDataUpdated" :peopleNum="peopleNum">
+  <MatchList @data-updated="handleDataUpdated" :peopleNum="peopleNum " :athleteList="athleteList">
     <Loading v-if="loading" />
     <template v-if="!loading" #views>
-      <div class="mainbox">
-        <!-- 内容 -->
-        <div class="contentbox">
-          <div class="content">
-            <div class="timebox">
-              <div class="time">{{ data[0].jump_time }}</div>
-            </div>
-            <div class="matchbox1">
-              <div class="right">
-                <div class="topbox">
-                  <div>
-                    <div class="signbox">1</div>
-                    <div class="tipsbox1" v-if="data[0].status == 1"></div>
-                    <div class="tipsbox2" v-else></div>
-                  </div>
-                </div>
-                <div class="num">
-                  <div class="numbox">{{ data[0].jump_times }}</div>
-                  <div class="tipsbox">{{ data[0].cal }}</div>
-                </div>
-                <div class="bottombox">
-                  <el-checkbox
-                    class="large-checkbox"
-                    v-model="checked"
-                    @change="(val) => handleCheckedChange(val, data[0].groups_id)"
-                  ></el-checkbox>
-
-                  <marquee
-                    class="marqueebox1"
-                    behavior="scroll"
-                    direction="left"
-                    scrollamount="4"
-                    width="200px"
-                  >
-                    {{
-                    data[0].group_name }}
-                  </marquee>
-                  <div></div>
+      <!-- 内容 -->
+      <div class="contentbox">
+        <div class="content">
+          <div class="timebox">
+            <div class="time">{{ data[0].jump_time }}</div>
+          </div>
+          <div class="matchbox1">
+            <div class="right">
+              <div class="topbox">
+                <div>
+                  <div class="signbox">1</div>
+                  <div class="tipsbox1" v-if="data[0].status == 1"></div>
+                  <div class="tipsbox2" v-else></div>
                 </div>
               </div>
-              <div class="left">{{ data[0].name }}</div>
+              <div class="num">
+                <div class="numbox">{{ data[0].jump_times }}</div>
+                <div class="tipsbox">{{ data[0].cal }}</div>
+              </div>
+              <div class="bottombox">
+                <el-checkbox
+                  class="large-checkbox"
+                  v-model="checked"
+                  @change="(val) => handleCheckedChange(val, data[0].groups_id)"
+                ></el-checkbox>
+
+                <marquee
+                  class="marqueebox1"
+                  behavior="scroll"
+                  direction="left"
+                  scrollamount="4"
+                  width="200px"
+                >
+                  {{
+                  data[0].group_name }}
+                </marquee>
+                <div></div>
+              </div>
             </div>
-            <div class="vsbox">
-              <div class="tipbox"></div>
-            </div>
-            <div class="matchbox2">
-              <div class="left1">{{ data[1].name }}</div>
-              <div class="right">
-                <div class="topbox1">
-                  <div class="mark">
-                    <div class="signbox">1</div>
-                    <div class="tipsbox1" v-if="data[1].status == 1"></div>
-                    <div class="tipsbox2" v-else></div>
-                  </div>
+            <div class="left">{{ data[0].name }}</div>
+          </div>
+          <div class="vsbox">
+            <div class="tipbox"></div>
+          </div>
+          <div class="matchbox2">
+            <div class="left1">{{ data[1].name }}</div>
+            <div class="right">
+              <div class="topbox1">
+                <div class="mark">
+                  <div class="signbox">1</div>
+                  <div class="tipsbox1" v-if="data[1].status == 1"></div>
+                  <div class="tipsbox2" v-else></div>
                 </div>
-                <div class="num1">
-                  <div class="numbox">{{ data[1].jump_times }}</div>
-                  <div class="tipsbox">{{ data[1].cal }}</div>
-                </div>
-                <div class="bottombox">
-                  <marquee
-                    class="marqueebox2"
-                    behavior="scroll"
-                    direction="left"
-                    scrollamount="4"
-                    width="200px"
-                  >
-                    {{
-                    data[1].group_name }}
-                  </marquee>
-                  <div>
-                    <el-checkbox
-                      class="large-checkbox"
-                      v-model="checked2"
-                      @change="(val) => handleCheckedChange(val, data[1].groups_id)"
-                    ></el-checkbox>
-                  </div>
+              </div>
+              <div class="num1">
+                <div class="numbox">{{ data[1].jump_times }}</div>
+                <div class="tipsbox">{{ data[1].cal }}</div>
+              </div>
+              <div class="bottombox">
+                <marquee
+                  class="marqueebox2"
+                  behavior="scroll"
+                  direction="left"
+                  scrollamount="4"
+                  width="200px"
+                >
+                  {{
+                  data[1].group_name }}
+                </marquee>
+                <div>
+                  <el-checkbox
+                    class="large-checkbox"
+                    v-model="checked2"
+                    @change="(val) => handleCheckedChange(val, data[1].groups_id)"
+                  ></el-checkbox>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <OperateBox :athleteList="athleteList" />
       </div>
+      <!-- <OperateBox :athleteList="athleteList" /> -->
     </template>
   </MatchList>
 </template>
@@ -112,9 +110,7 @@ export default {
       data: [],
       peopleNum: 2,
       routers: "/competeTeamfour",
-      teamNo: "",
-      title: "",
-      groupNames: "",
+
       athleteList: [],
       checked: false,
       checked2: false,
@@ -169,11 +165,13 @@ export default {
 .marqueebox1 {
   //width:600px;
   margin-left: 20px;
+  color: #fff;
 }
 
 .marqueebox2 {
   // width:620px;
   margin-right: 20px;
+  color: #fff;
 }
 
 .contentbox {
@@ -208,6 +206,7 @@ export default {
 }
 
 .time {
+  color: #fff;
   font-family: "Digital-7", monospace;
   /* 数字字体 */
   letter-spacing: 5px;

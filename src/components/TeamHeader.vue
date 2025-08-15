@@ -1,11 +1,11 @@
 <template>
   <div>
     <div class="logbox" :style="{ filter: isOnline == false ? 'grayscale(100%)' : '' }"></div>
-    <div class="teambox1">{{ teamNoText }}</div>
+    <div class="teambox1">{{ teamNo }}</div>
     <div class="titlebox">
-      <div class="headbox">{{ titleText }}</div>
+      <div class="headbox">{{ title }}</div>
     </div>
-    <div class="teambox2">{{ groupNameText }}</div>
+    <div class="teambox2">{{ groupNames }}</div>
     <div class="listbox">
       <div v-show="goTeam" class="list1" @click="goExcel"></div>
       <div class="list2" @click="goInstall"></div>
@@ -18,39 +18,36 @@ import websocket from "../utils/websocket";
 
 export default {
   name: "TeamHeader",
+  data() {
+    return {
+      teamNo: "",
+      title: "",
+      groupNames: "",
+      isOnline: false, // 默认离线
+    };
+  },
   props: {
     goTeam: {
       type: Boolean,
       default: true,
     },
-    teamNoText: {
-      type: String,
-      default: "",
-    },
-    titleText: {
-      type: String,
-      default: "",
-    },
-    groupNameText: {
-      type: String,
-      default: "",
-    },
-    routers: {
-      type: String,
-      request: true,
-    },
-  },
-  data() {
-    return {
-      isOnline: false, // 默认离线
-    };
   },
   mounted() {
     // 使用全局事件监听，避免重复设置 websocket.onmessage
     this.handleWebSocketMessage = event => {
       try {
         const data = event.detail.data;
+        if (data.competition_set?.name && data.competition_set.name !== this.title) {
+          this.title = data.competition_set.name;
+        }
 
+        if (data.competitions?.number && data.competitions.number !== this.teamNo) {
+          this.teamNo = data.competitions.number;
+        }
+
+        if (data.competitions?.project && data.competitions.project !== this.groupNames) {
+          this.groupNames = data.competitions.project;
+        }
         // 根据 Authentication 状态设置在线状态
         if (data.type === "deviceStatus") {
           if (data.Authentication === "offline") {
@@ -79,12 +76,12 @@ export default {
   methods: {
     // 进入表格
     goExcel() {
-      this.$router.replace(this.routers);
       const message = {
         type: "resume",
       };
       const msg = JSON.stringify(message);
       websocket.sendWebsocket(msg);
+      this.$router.replace("/competeTeamfour");
     },
     // 进入设置
     goInstall() {

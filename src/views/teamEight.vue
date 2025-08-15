@@ -1,12 +1,7 @@
 <template>
   <div class="main">
     <div class="mainbox">
-      <TeamHeader
-        :teamNoText="teamNo"
-        :titleText="title"
-        :groupNameText="groupNames"
-        :routers="routers"
-      />
+      <TeamHeader />
       <VoiceSwitch />
       <CommonDialog />
       <div class="contentbox">
@@ -111,10 +106,9 @@ export default {
     return {
       score: 123,
       voicevalue: false,
-      teamNo: "",
-      title: "",
+
       groupName: "",
-      groupNames: "",
+
       matchList: [],
       checkList: [],
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
@@ -264,17 +258,6 @@ export default {
     handleWebsocketMessage(event) {
       const data = event.detail.data;
       //  console.log("接收到后端消息：", data);
-      if (data.competition_set?.name && data.competition_set.name !== this.title) {
-        this.title = data.competition_set.name;
-      }
-
-      if (data.competitions?.number && data.competitions.number !== this.teamNo) {
-        this.teamNo = data.competitions.number;
-      }
-
-      if (data.competitions?.project && data.competitions.project !== this.groupNames) {
-        this.groupNames = data.competitions.project;
-      }
 
       if (data.data) {
         let arr = data.data.slice(); // 复制一份
@@ -457,104 +440,8 @@ export default {
   max-height: 100vh;
   font-size: 20px;
   color: white;
-
+  overflow-y: hidden;
   position: relative;
-}
-
-.titlebox {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  // justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-  background: url("../assets/installTitle.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.logbox {
-  width: 220px;
-  height: 60px;
-  display: flex;
-  float: right;
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: url("../assets/PC-logo.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.teambox1 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-
-  position: absolute;
-  top: 20px;
-  left: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-
-.teambox2 {
-  width: 220px;
-  height: 60px;
-  line-height: 70px;
-  position: absolute;
-  top: 20px;
-  right: 280px;
-  color: white;
-  font-size: 24px;
-  text-align: center;
-  font-weight: bold;
-}
-
-.listbox {
-  width: 160px;
-  height: 55px;
-  // background-color: aqua;
-  display: flex;
-  justify-content: space-between;
-  float: right;
-  position: absolute;
-  top: 30px;
-  right: 30px;
-}
-
-.list1 {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon3.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.list1:hover {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon4.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.list2 {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-shezhi01.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.list2:hover {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-shezhi02.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
 }
 
 .contentbox {
@@ -574,13 +461,6 @@ export default {
   display: flex;
   flex-direction: column;
   position: relative;
-}
-
-@font-face {
-  font-family: "Digital-7";
-  src: url("../../public/fonts/digital-7.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
 }
 
 .timebox {
@@ -630,39 +510,6 @@ export default {
   // background-color: rgb(0, 255, 85);
   margin-left: 30px;
   margin-top: 10px;
-}
-
-.ranking1 {
-  width: 100%;
-  height: 100%;
-  background: url("../assets/PC-icon28.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.ranking2 {
-  width: 100%;
-  height: 100%;
-  background: url("../assets/PC-icon29.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.ranking3 {
-  width: 100%;
-  height: 100%;
-  background: url("../assets/PC-icon30.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.ranking4 {
-  width: 100%;
-  height: 100%;
-  background: url("../assets/PC-icon31.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  text-align: center;
 }
 
 .signbox {
@@ -851,134 +698,6 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.musicbox {
-  width: 300px;
-  height: 65px;
-  // background-color: aqua;
-  background: url("../assets/PC-icon17.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.music {
-  width: 280px;
-  height: 55px;
-  margin: auto;
-  margin-top: 6px;
-  background: url("../assets/PC-icon18.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  display: flex;
-}
-
-.mp3box {
-  width: 220px;
-  height: 52px;
-  line-height: 55px;
-  color: white;
-  text-align: center;
-  cursor: pointer;
-}
-
-.applybox {
-  width: 30px;
-
-  // background-color: aqua;
-  margin: auto 0;
-  margin-left: 10px;
-
-  .el-icon-video-pause {
-    font-size: 30px;
-    color: white;
-  }
-
-  .el-icon-video-play {
-    font-size: 30px;
-    color: white;
-  }
-
-  .el-icon-setting {
-    font-size: 30px;
-    color: white;
-  }
-}
-
-.box {
-  width: 200px;
-  height: 65px;
-  //background-color: aqua;
-  background: url("../assets/PC-icon12.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  box-sizing: border-box;
-  // display: flex;
-  // justify-items: center;
-  // align-content: center;
-}
-
-.smallbox {
-  width: 140px;
-  height: 55px;
-  line-height: 50px;
-  background: url("../assets/overallIcon2.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin: auto;
-  margin-top: 6px;
-  text-align: center;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.connectbox {
-  width: 320px;
-  height: 65px;
-  // background-color: aqua;
-  display: flex;
-}
-
-.box1 {
-  width: 220px;
-  height: 65px;
-  background: url("../assets/PC-icon14.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.smallbox1 {
-  width: 140px;
-  height: 55px;
-  line-height: 50px;
-  background: url("../assets/overallIcon2.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: 6px;
-  margin-left: 22px;
-  text-align: center;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.specialbox {
-  flex: 1;
-  height: 90px;
-  background: url("../assets/PC-icon16.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: -25px;
-}
-
-.specialbox:hover {
-  flex: 1;
-  height: 90px;
-  background: url("../assets/PC-icon15.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  margin-top: -25px;
 }
 
 .group-name {

@@ -89,3 +89,61 @@
   text-align: center;
   font-style: italic;
 }
+.ranking1 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon28.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.ranking2 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon29.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.ranking3 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon30.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.ranking4 {
+  width: 100%;
+  height: 100%;
+  background: url("../assets/PC-icon31.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  text-align: center;
+}
+.rankingtext {
+  font-size: 54px;
+  font-family: "Arial Black", "Impact", "Arial", sans-serif;
+  font-weight: bold;
+  letter-spacing: 0px;
+  color: #e6f7ff;
+  background: linear-gradient(to bottom, #96c5d4 0%, #184859 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-fill-color: transparent;
+  border-radius: 10px;
+
+  filter: drop-shadow(0 0 8px #b8e0f9);
+
+  /* 1px黑色描边 */
+  -webkit-text-stroke: 1px #326f85;
+  text-stroke: 1px #326f85;
+  /* 非标准，部分浏览器支持 */
+
+  /* 兼容性补充：text-shadow 也保留 */
+  text-shadow: 0 0 8px #6fa3c7, 0 0px 2px #fff, 0 4px 12px #3a5a6c;
+
+  /* 向上移动文字 */
+  transform: translateY(5px);
+}

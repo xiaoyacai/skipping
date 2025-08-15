@@ -125,6 +125,7 @@ export default {
 
 .voiceText {
   margin-right: 10px;
+  color: #fff;
 }
 
 .play-icon-wrapper {

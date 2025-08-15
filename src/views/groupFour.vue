@@ -3,11 +3,7 @@
     <div class="mainbox">
       <div class="logbox"></div>
       <TeamHeader
-        :teamNoText="teamNo"
-        :titleText="title"
-        :groupNameText="groupNames"
-        :list1Click="goExcel"
-        :list2Click="goInstall"
+        
       />
       <VoiceSwitch v-model="voicevalue" :language="$store.state.language" />
       <div class="contentbox">

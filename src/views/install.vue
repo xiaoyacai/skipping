@@ -1,7 +1,7 @@
 <template>
   <div class="main" :key="refreshTimestamp">
     <!-- 加载遮罩层 -->
-    <Loading v-if="loading"  />
+    <Loading v-if="loading" />
 
     <div class="mainbox">
       <div class="logbox"></div>
@@ -43,18 +43,36 @@
               <div class="setbox">
                 <div class="tipsbox" v-if="$store.state.language != 1">比赛模式</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">game mode</div>
-                <el-select class="custom-select" v-model="modeVal" @change="modeFunAndEnsure"
-                  v-if="$store.state.language != 1" popper-class="install-page-dropdown">
-                  <el-option v-for="item in modeOprions" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  class="custom-select"
+                  v-model="modeVal"
+                  @change="modeFunAndEnsure"
+                  v-if="$store.state.language != 1"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in modeOprions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                   <template slot="suffix">
                     <i class="el-icon custom-icon"></i>
                   </template>
                 </el-select>
-                <el-select class="custom-select" v-model="modeVal" @change="modeFunAndEnsure"
-                  v-if="$store.state.language == 1" popper-class="install-page-dropdown">
-                  <el-option v-for="item in modeOprions1" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  class="custom-select"
+                  v-model="modeVal"
+                  @change="modeFunAndEnsure"
+                  v-if="$store.state.language == 1"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in modeOprions1"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                   <template slot="suffix">
                     <i class="el-icon custom-icon"></i>
                   </template>
@@ -71,13 +89,13 @@
                 <el-input v-model="minutes" class="halfTimeInput" @input="debounceEnsure"></el-input>
                 <span>
                   {{
-                    $store.state.language == 1 ?
-                      "minute" : "分" }}
+                  $store.state.language == 1 ?
+                  "minute" : "分" }}
                 </span>
                 <el-input v-model="seconds" class="halfTimeInput" @input="debounceEnsure"></el-input>
                 <span>
                   {{
-                    $store.state.language == 1 ? "second" : "秒" }}
+                  $store.state.language == 1 ? "second" : "秒" }}
                 </span>
               </div>
               <div class="timebox setbox" v-if="modeVal == 1"></div>
@@ -86,46 +104,94 @@
               <div class="setbox">
                 <div class="tipsbox" v-if="$store.state.language != 1">自动排名</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">Automatic ranking</div>
-                <el-select v-model="rankingVal" @change="ensure" v-if="$store.state.language != 1"
-                  popper-class="install-page-dropdown">
-                  <el-option v-for="item in rankingOptions" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  v-model="rankingVal"
+                  @change="ensure"
+                  v-if="$store.state.language != 1"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in rankingOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
-                <el-select v-model="rankingVal" @change="ensure" v-if="$store.state.language == 1"
-                  popper-class="install-page-dropdown">
-                  <el-option v-for="item in rankingOptions1" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  v-model="rankingVal"
+                  @change="ensure"
+                  v-if="$store.state.language == 1"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in rankingOptions1"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
               </div>
               <div class="setbox">
                 <div class="tipsbox" v-if="$store.state.language != 1">语言</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">language</div>
-                <el-select v-model="languageVal" @change="changeLanguageAndEnsure" popper-class="install-page-dropdown">
-                  <el-option v-for="item in languageOptions" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  v-model="languageVal"
+                  @change="changeLanguageAndEnsure"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in languageOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
               </div>
               <div class="setbox">
                 <div class="tipsbox" v-if="$store.state.language != 1">比赛类型</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">types of competition</div>
-                <el-select v-model="typeVal" v-if="$store.state.language != 1" @change="typeFunAndEnsure"
-                  popper-class="install-page-dropdown">
-                  <el-option v-for="item in typeOptions1" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  v-model="typeVal"
+                  v-if="$store.state.language != 1"
+                  @change="typeFunAndEnsure"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in typeOptions1"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
-                <el-select v-model="typeVal" v-if="$store.state.language == 1" @change="typeFunAndEnsure"
-                  popper-class="install-page-dropdown">
-                  <el-option v-for="item in typeOptions2" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  v-model="typeVal"
+                  v-if="$store.state.language == 1"
+                  @change="typeFunAndEnsure"
+                  popper-class="install-page-dropdown"
+                >
+                  <el-option
+                    v-for="item in typeOptions2"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
               </div>
               <div class="setbox">
                 <div class="tipsbox" v-if="$store.state.language != 1">对战人数</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">Number of fighters</div>
-                <el-select popper-class="install-page-dropdown" v-model="numberVal" @change="battleFunAndEnsure"
-                  placeholder="请选择">
-                  <el-option v-for="item in numberOptions" :key="item.value" :label="item.label"
-                    :value="item.value"></el-option>
+                <el-select
+                  popper-class="install-page-dropdown"
+                  v-model="numberVal"
+                  @change="battleFunAndEnsure"
+                  placeholder="请选择"
+                >
+                  <el-option
+                    v-for="item in numberOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  ></el-option>
                 </el-select>
               </div>
             </div>
@@ -143,10 +209,18 @@
                     <span class="tipsbox" v-if="$store.state.language != 1">选择信道</span>
                     <span class="tipsbox" v-if="$store.state.language == 1">Select channel</span>
                   </div>
-                  <el-select v-model="selectedChannel" placeholder popper-class="install-page-dropdown"
-                    @change="ensure">
-                    <el-option v-for="channel in channelOptions" :key="channel" :label="channel"
-                      :value="channel"></el-option>
+                  <el-select
+                    v-model="selectedChannel"
+                    placeholder
+                    popper-class="install-page-dropdown"
+                    @change="ensure"
+                  >
+                    <el-option
+                      v-for="channel in channelOptions"
+                      :key="channel"
+                      :label="channel"
+                      :value="channel"
+                    ></el-option>
                   </el-select>
                 </div>
               </div>
@@ -171,9 +245,20 @@
                   <div class="tipsbox" v-if="$store.state.language == 1">location1</div>
                   <div v-else class="tipsbox">位置1</div>
                   <div v-for="(item, index) in twoposition1" :key="index">
-                    <el-select v-model="item.mac" placeholder filterable clearable
-                      @change="handleTwoChange1AndEnsure2($event, index)" popper-class="install-page-dropdown">
-                      <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"></el-option>
+                    <el-select
+                      v-model="item.mac"
+                      placeholder
+                      filterable
+                      clearable
+                      @change="handleTwoChange1AndEnsure2($event, index)"
+                      popper-class="install-page-dropdown"
+                    >
+                      <el-option
+                        v-for="item in macList"
+                        :key="item.id"
+                        :label="item.mac"
+                        :value="item.id"
+                      ></el-option>
                     </el-select>
                   </div>
                 </div>
@@ -181,9 +266,20 @@
                   <div class="tipsbox" v-if="$store.state.language == 1">location2</div>
                   <div v-else class="tipsbox">位置2</div>
                   <div v-for="(item, index) in twoposition2" :key="index">
-                    <el-select v-model="item.mac" placeholder filterable clearable
-                      @change="handleTwoChange2AndEnsure2($event, index)" popper-class="install-page-dropdown">
-                      <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"></el-option>
+                    <el-select
+                      v-model="item.mac"
+                      placeholder
+                      filterable
+                      clearable
+                      @change="handleTwoChange2AndEnsure2($event, index)"
+                      popper-class="install-page-dropdown"
+                    >
+                      <el-option
+                        v-for="item in macList"
+                        :key="item.id"
+                        :label="item.mac"
+                        :value="item.id"
+                      ></el-option>
                     </el-select>
                   </div>
                 </div>
@@ -195,9 +291,20 @@
                 <div class="four" v-for="(group, gIdx) in fourGroups" :key="gIdx">
                   <div class="tipsbox">{{ group.label }}</div>
                   <div v-for="(item, index) in group.list" :key="index">
-                    <el-select v-model="item.mac" placeholder="请选择" filterable clearable
-                      @change="group.handler($event, index, group.group)" popper-class="install-page-dropdown">
-                      <el-option v-for="mac in macList" :key="mac.id" :label="mac.mac" :value="mac.id" />
+                    <el-select
+                      v-model="item.mac"
+                      placeholder="请选择"
+                      filterable
+                      clearable
+                      @change="group.handler($event, index, group.group)"
+                      popper-class="install-page-dropdown"
+                    >
+                      <el-option
+                        v-for="mac in macList"
+                        :key="mac.id"
+                        :label="mac.mac"
+                        :value="mac.id"
+                      />
                     </el-select>
                   </div>
                 </div>
@@ -209,13 +316,25 @@
                   <div class="tiplebox">
                     <!-- <div v-if="item.name">{{ item.name }}</div> -->
                     <div class="tipsbar">
-                      <div class="tipsbox">{{ $store.state.language == 1 ? "location" : "位置" }}{{ item.position }}</div>
+                      <div
+                        class="tipsbox"
+                      >{{ $store.state.language == 1 ? "location" : "位置" }}{{ item.position }}</div>
                     </div>
-                    <el-select v-model="item.mac" placeholder filterable clearable
+                    <el-select
+                      v-model="item.mac"
+                      placeholder
+                      filterable
+                      clearable
                       @change="handleTwoChange1AndEnsure2($event, index)"
                       @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
-                      popper-class="install-page-dropdown">
-                      <el-option v-for="item in macList" :key="item.id" :label="item.mac" :value="item.id"></el-option>
+                      popper-class="install-page-dropdown"
+                    >
+                      <el-option
+                        v-for="item in macList"
+                        :key="item.id"
+                        :label="item.mac"
+                        :value="item.id"
+                      ></el-option>
                     </el-select>
                   </div>
                 </div>
@@ -787,7 +906,7 @@ export default {
     // 获取设置信息
     async getInfo() {
       let res = await getCompetition();
-      console.log("getCompetition 返回:", res);
+      //  console.log("getCompetition 返回:", res);
 
       if (!res || !res.competition_set || !res.devices) {
         this.$message.error("获取比赛设置失败，数据格式异常1");
@@ -878,7 +997,7 @@ export default {
       this.restoreSelectedDevices();
     },
     // 比赛模式
-    modeFun(val) { },
+    modeFun(val) {},
     // 比赛类型
     typeFun(val) {
       //
@@ -1314,10 +1433,11 @@ export default {
       } else if (this.minutes != "" && this.seconds == "") {
         seconds = parseInt(this.minutes * 60);
       }
-
+      // 保存当前的 CompetitionName 值
+      const currentCompetitionName = this.CompetitionName;
       // 打印所有将要保存的数据
       const saveData = {
-        name: this.CompetitionName,
+        name: currentCompetitionName !== null && currentCompetitionName !== undefined ? currentCompetitionName : "",
         mode: this.modeVal,
         num: this.num,
         seconds: seconds,
@@ -1328,7 +1448,11 @@ export default {
         channel: Number(this.selectedChannel),
         data: "",
       };
+      console.log(saveData, "saveData");
 
+      // 将 type 和 people_num 存储到 Vuex
+      this.$store.commit("SET_COMPETITION_TYPE", this.typeVal);
+      this.$store.commit("SET_PEOPLE_NUM", this.numberVal === "" ? "" : Number(this.numberVal));
       let res = await setCompetition(saveData);
 
       this.isSaving = false;
@@ -1337,14 +1461,21 @@ export default {
         //  this.$message.success(res.message);
 
         this.saveSuccess = true;
+        this.isSaving = false;
       } else {
         this.saveSuccess = false;
+        this.isSaving = false;
       }
-      this.getInfo();
+      // this.getInfo();
     },
     // 防抖保存（用于 input）
     debounceEnsure() {
-      clearTimeout(this.debounceTimer);
+      console.log(this.CompetitionName);
+
+      // 清除之前的定时器
+      if (this.debounceTimer) {
+        clearTimeout(this.debounceTimer);
+      }
       this.debounceTimer = setTimeout(() => {
         this.ensure();
       }, this.debounceDelay);
@@ -1353,10 +1484,10 @@ export default {
       // console.log(this.numberVal, "this.numberVal", this.typeVal, "this.typeVal");
 
       if (this.typeVal == 2 && this.numberVal == 2) {
-        this.$router.push("/groupTwo");
+        this.$router.push("/competeTeamFour");
       }
       if (this.typeVal == 2 && this.numberVal == 4) {
-        this.$router.push("/competegroupFour");
+        this.$router.push("/competeTeamFour");
       }
       if (this.typeVal == 1 && this.numberVal == 2) {
         this.$router.push("/competeTeamFour");
@@ -1368,13 +1499,13 @@ export default {
         this.$router.push("/competeTeameight");
       }
       if (this.typeVal == 1 && this.numberVal == 16) {
-        this.$router.push("/teamSixteen");
+        this.$router.push("/competeTeamFour");
       }
       if (this.typeVal == 1 && this.numberVal == 32) {
-        this.$router.push("/teamThirtytwo");
+        this.$router.push("/competeTeamFour");
       }
       if (this.typeVal == 1 && this.numberVal == 60) {
-        this.$router.push("/teamSixty");
+        this.$router.push("/competeTeamFour");
       }
     },
     // 跳转方法

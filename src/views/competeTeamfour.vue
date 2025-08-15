@@ -2,7 +2,7 @@
   <div class="main">
     <Loading v-if="loading" :language="$store?.state?.language || 0" />
     <div v-else>
-      <CompeteTeam :getGrouplist="getGrouplist" :goRouter="goRouter" />
+      <CompeteTeam :getGrouplist="getGrouplist"  />
     </div>
   </div>
 </template>
@@ -10,19 +10,20 @@
 <script>
 // import { getGrouplist, leadingIn,getRealtimeData ,getRest, getImportMark } from "../api/index";
 import { getGrouplist } from "../api/index";
-import CompeteTeam from '../components/CompeteTeam.vue';
-import Loading from '../components/Loading.vue';
-import TeamHeader from '../components/TeamHeader.vue'
+import CompeteTeam from "../components/CompeteTeam.vue";
+import Loading from "../components/Loading.vue";
+
+
 export default {
-  components: { CompeteTeam, TeamHeader, Loading },
+  components: { CompeteTeam,  Loading },
+
   data() {
     return {
-      goRouter: '/teamTwo',
-      loading: true
-    }
+ 
+      loading: true,
+    };
   },
   async mounted() {
-
     try {
       await this.getGrouplist();
     } catch (e) {
@@ -32,9 +33,9 @@ export default {
     }
   },
   methods: {
-    getGrouplist // 这样就可以在模板里用 this.getGrouplist
-  }
-
+    
+    getGrouplist, // 这样就可以在模板里用 this.getGrouplist
+  },
 };
 </script>
 

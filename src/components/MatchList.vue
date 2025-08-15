@@ -1,17 +1,11 @@
 <!-- src/components/MatchList.vue -->
 <template>
   <div class="main">
-    <TeamHeader :title="title" :teamNo="teamNo" :groupNames="groupNames" />
+    <TeamHeader />
     <VoiceSwitch />
-    <slot name="views">
-      <!-- <VoiceSwitch />
-    
-      <TeamHeader :title="title" :teamNo="teamNo" :groupNames="groupNames" />
-      <OperateBox />
-
-      <CommonDialog />
-      <Loading v-if="loading" />-->
-    </slot>
+    <CommonDialog />
+    <slot name="views"></slot>
+    <OperateBox :athleteList="athleteList" />
   </div>
 </template>
 
@@ -40,13 +34,15 @@ export default {
       type: Number,
       default: 2, // 默认值为2
     },
+    athleteList: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
       wsMessage: "",
-      title: "",
-      teamNo: "",
-      groupNames: "",
+
       newTableDta: [],
       loading: true, // 用于控制加载状态
     };
@@ -85,19 +81,6 @@ export default {
       //console.log("接收到后端消息：", data);
 
       this.wsMessage = JSON.stringify(data);
-
-      if (data.competition_set?.name && data.competition_set.name !== this.title) {
-        this.title = data.competition_set.name;
-     
-      }
-
-      if (data.competitions?.number && data.competitions.number !== this.teamNo) {
-        this.teamNo = data.competitions.number;
-      }
-
-      if (data.competitions?.project && data.competitions.project !== this.groupNames) {
-        this.groupNames = data.competitions.project;
-      }
 
       if (data.data) {
         let arr = data.data.map(item => ({ ...item, isEmpty: false }));

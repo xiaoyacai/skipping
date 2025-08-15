@@ -1,7 +1,7 @@
 <template>
   <div>
     <TeamHeader :goTeam="goTeam" />
-    <Loading v-if="loading"  />
+    <Loading v-if="loading" />
     <template v-else>
       <div class="contentbox">
         <div class="operatebox">
@@ -120,7 +120,7 @@
 </template>
 
 <script>
-import { leadingIn, setassignId, getImportMark, getExportResults } from "../api/index";
+import { leadingIn, setassignId, getImportMark, getExportResults, getCompetition } from "../api/index";
 import Loading from "./Loading.vue";
 import websocket from "../utils/websocket";
 import TeamHeader from "./TeamHeader.vue";
@@ -137,10 +137,6 @@ export default {
     getGrouplist: {
       type: Function,
       required: true,
-    },
-    goRouter: {
-      type: String,
-      default: "",
     },
   },
   computed: {
@@ -501,10 +497,66 @@ export default {
         this.$message.error(errorMsg);
         return;
       }
-      console.log("selectList", this.selectList);
-      this.loading = true;
 
+      this.loading = true;
       try {
+        // 先确定目标路由
+        let res = await getCompetition();
+        const competitionType = res.competition_set.type;
+        const peopleNum = res.competition_set.people_num;
+
+        let targetRoute = "";
+        switch (competitionType) {
+          case 1: // 多人对战
+            switch (peopleNum) {
+              case 2:
+                targetRoute = "/teamTwo";
+                break;
+              case 4:
+                targetRoute = "/teamFour";
+                break;
+              case 8:
+                targetRoute = "/teamEight";
+                break;
+              case 16:
+                targetRoute = "/teamSixteen";
+                break;
+              case 32:
+                targetRoute = "/teamThirtytwo";
+                break;
+              case 60:
+                targetRoute = "/teamSixty";
+                break;
+              default:
+                break;
+            }
+            break;
+          case 2: // 团体赛
+            switch (peopleNum) {
+              case 2:
+                targetRoute = "/groupTwo";
+                break;
+              case 4:
+                targetRoute = "/groupFour";
+                break;
+              default:
+                break;
+            }
+            break;
+          default:
+            break;
+        }
+
+        // 检查目标路由是否有效
+        if (!targetRoute) {
+          throw new Error("无法确定目标路由");
+        }
+        // 检查目标路由是否与当前路由相同
+        if (this.$route.path === targetRoute) {
+          this.loading = false;
+          return;
+        }
+
         // 先调用 setassignId
         await setassignId({
           number: this.selectList[0].number,
@@ -536,16 +588,13 @@ export default {
         await waitForOpen();
         const msg = JSON.stringify({ type: "init" });
         websocket.sendWebsocket(msg);
-        // console.log('发送start', msg);
 
-        this.$router.push({
-          path: this.goRouter,
-          // query: {
-          //   id: this.selectList[0].id
-          // }
+        // 使用 router.push 并处理可能的重复导航错误
+        this.$router.push(targetRoute).catch(err => {
+          if (err.name !== "NavigationDuplicated") {
+            throw err;
+          }
         });
-        // 导航开始后，此组件将销毁，无需将 loading 设置为 false,
-        // 直接移除 this.loading = false 可以避免页面跳转前的闪烁问题。
       } catch (e) {
         console.error("进入比赛失败:", e);
         this.loading = false;
