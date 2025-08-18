@@ -67,13 +67,7 @@
         </el-checkbox-group>
       </div>
 
-      <OperateBox :athleteList="athleteList" />
-
-      <!-- 确认得分音效 confirm -->
-      <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
-
-      <!-- 复位音效 reset -->
-      <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
+      <OperateBox :athleteList="athleteList" @clear-athlete-list="handleUpdateAthleteList" />
     </div>
   </div>
 </template>
@@ -146,6 +140,12 @@ export default {
     websocket.close();
   },
   methods: {
+    handleUpdateAthleteList() {
+      // 清空 athleteList
+      this.athleteList = [];
+      // 同时清空 checkbox 状态
+      this.checkList = [];
+    },
     // 添加动态字体大小方法
     getDynamicFontSize,
 

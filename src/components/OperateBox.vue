@@ -63,7 +63,7 @@
 import websocket from "../utils/websocket";
 import mp3 from "../assets/video/startend.MP3";
 import { getMusicList } from "../api/index";
-import confirmMusic from "../assets/video/confirm.mp3";
+
 export default {
   name: "OperateBox",
   data() {
@@ -288,6 +288,8 @@ export default {
       const message = { type };
       // 特殊处理：点击确认按钮时播放确认音频
       if (type === "confirm") {
+        // 触发事件通知父组件清空 athleteList
+        this.$emit("clear-athlete-list");
         this.playConfirmAudio();
       }
       if (type === "add" || type === "minus") {

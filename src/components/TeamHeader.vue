@@ -81,7 +81,7 @@ export default {
       };
       const msg = JSON.stringify(message);
       websocket.sendWebsocket(msg);
-      this.$router.replace("/competeTeamfour");
+      this.$router.replace("/competeTeamTbale");
     },
     // 进入设置
     goInstall() {

@@ -1,11 +1,11 @@
 <template>
-  <div class="main">
-    <div class="mainbox">
-      <div class="logbox"></div>
-      <TeamHeader
-        
-      />
-      <VoiceSwitch v-model="voicevalue" :language="$store.state.language" />
+  <MatchList
+    @data-updated="handleDataUpdated"
+    :peopleNum="peopleNum "
+    :athleteList="athleteList"
+    @update-athlete-list="handleUpdateAthleteList"
+  >
+    <template #views>
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
@@ -49,32 +49,16 @@
           </div>
         </el-checkbox-group>
       </div>
-      <OperateBox
-        :src="src"
-        :filename="filename"
-        :audioStyle="audioStyle"
-        :goTomusic="goTomusic"
-        @reset-event="ResetEvent"
-        @confirm-event="confirmEvent"
-        @audio-ended="audioEnded"
-        @time-update="onTimeUpdate"
-      />
-      <!-- 确认得分音效 confirm -->
-      <audio ref="confirmAudio" src="../assets/video/确认得分.mp3"></audio>
-
-      <!-- 复位音效 reset -->
-      <audio ref="resetAudio" src="../assets/video/复位.mp3"></audio>
-    </div>
-  </div>
+    </template>
+  </MatchList>
 </template>
 
 <script>
-import { setassignId, startMatch } from "../api/index";
-import OperateBox from "../components/OperateBox.vue";
-import VoiceSwitch from "../components/VoiceSwitch.vue";
-import TeamHeader from "../components/TeamHeader.vue";
+import MatchList from "../components/MatchList.vue";
 export default {
-  components: { OperateBox, VoiceSwitch, TeamHeader },
+  components: {
+    MatchList,
+  },
   data() {
     return {
       voicevalue: true,
@@ -252,81 +236,12 @@ export default {
       index: 0,
     };
   },
-  created() {
-    // console.log(this.$store.state.idList);
-  },
   mounted() {
     this.getAssign();
   },
   methods: {
     handleCheckedCitiesChange(val) {
       console.log(val);
-    },
-    // 音频播放完毕
-    audioEnded() {
-      console.log("音频播放完毕");
-      this.isPlay = false;
-    },
-
-    // 音乐设置
-    goTomusic() {
-      console.log(123);
-      this.$router.push("/musicSet");
-    },
-    // 获取设备列表情况
-    async getAssign() {
-      let res = await setassignId({
-        id: this.$store.state.idList[0],
-      });
-      console.log(res, "resresres");
-    },
-    // 选择
-    select1(item) {
-      // console.log(item, "----------");
-      // 循环找到点击的
-      for (let i = 0; i < this.matchList.length; i++) {
-        for (let j = 0; j < this.matchList[i].palyer.length; j++) {
-          if (this.matchList[i].palyer[j].id == item.id) {
-            if (item.selected == true) {
-              // 如果是已选择的
-              this.matchList[i].palyer[j].selected = !this.matchList[i].palyer[j].selected;
-              var index = this.selectList.indexOf(item.id);
-              if (index !== -1) {
-                this.selectList.splice(index, 1);
-              }
-            } else {
-              // 如果未选择
-              this.matchList[i].palyer[j].selected = !this.matchList[i].palyer[j].selected;
-              this.selectList.push(item.id);
-            }
-          }
-        }
-      }
-      console.log(this.selectList, "选择单个成员----");
-    },
-    // 去表格
-    goTo1() {
-      this.$router.push("/competeGroupfour");
-    },
-    // 去设置
-    goTo2() {
-      this.$router.push("/install");
-    },
-    // 复位事件
-    ResetEvent() {
-      this.$refs.resetAudio.play();
-    },
-    // 确认得分
-    confirmEvent() {
-      this.$refs.confirmAudio.play();
-    },
-    // 进入表格
-    goExcel() {
-      this.$router.push("/competeGroupfour");
-    },
-    // 进入设置
-    goInstall() {
-      this.$router.push("/install");
     },
   },
 };
@@ -396,7 +311,7 @@ export default {
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
-  margin: 40px auto;
+  margin: 80px auto 40px;
 }
 
 .matchbox {

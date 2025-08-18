@@ -1,9 +1,14 @@
 <template>
-  <el-dialog :visible="!isOnline" :width="width" :close-on-click-modal="closeOnClickModal" :show-close="false"
-    :title="title" @close="handleClose">
+  <el-dialog
+    :visible="visible && !isOnline"
+    :width="width"
+    :close-on-click-modal="closeOnClickModal"
+    :show-close="false"
+    :title="title"
+  >
     <div slot="title" class="dialog-header">
       <span>{{ title }}</span>
-      <i class="el-icon-close close-btn" @click="handleClose"></i>
+      <!-- <i class="el-icon-close close-btn" @click="handleClose"></i> -->
     </div>
     <slot>
       <span>{{ language == 1 ? 'Device Not Connected' : '设备未连接' }}</span>
@@ -23,20 +28,12 @@ export default {
   },
 
   data() {
-    return {
-      closeOnClickModal: false,
-      title: "",
-      width: "20%",
-    };
+    return { visible: true, closeOnClickModal: false, title: "", width: "20%" };
   },
 
   methods: {
     handleConfirm() {
       this.$router.push("/install");
-    },
-    handleClose() {
-      this.$emit("update:visible", false);
-      this.$emit("close");
     },
   },
 };

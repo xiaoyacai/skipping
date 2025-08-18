@@ -1,7 +1,11 @@
 <template>
-  <MatchList @data-updated="handleDataUpdated" :peopleNum="peopleNum " :athleteList="athleteList">
-    <Loading v-if="loading" />
-    <template v-if="!loading" #views>
+  <MatchList
+    @data-updated="handleDataUpdated"
+    :peopleNum="peopleNum "
+    :athleteList="athleteList"
+    @update-athlete-list="handleUpdateAthleteList"
+  >
+    <template #views>
       <!-- 内容 -->
       <div class="contentbox">
         <div class="content">
@@ -13,12 +17,15 @@
               <div class="topbox">
                 <div>
                   <div class="signbox">1</div>
-                  <div class="tipsbox1" v-if="data[0].status == 1"></div>
+                  <div class="tipsbox1" v-if="data[0].device_online === 1 "></div>
                   <div class="tipsbox2" v-else></div>
                 </div>
               </div>
               <div class="num">
-                <div class="numbox">{{ data[0].jump_times }}</div>
+                <div
+                  class="numbox"
+                  :style="getAdaptiveNumberBoxStyle( data[0].jump_times)"
+                >{{ data[0].jump_times }}</div>
                 <div class="tipsbox">{{ data[0].cal }}</div>
               </div>
               <div class="bottombox">
@@ -52,12 +59,15 @@
               <div class="topbox1">
                 <div class="mark">
                   <div class="signbox">1</div>
-                  <div class="tipsbox1" v-if="data[1].status == 1"></div>
+                  <div class="tipsbox1" v-if="data[1].device_online === 1 "></div>
                   <div class="tipsbox2" v-else></div>
                 </div>
               </div>
               <div class="num1">
-                <div class="numbox">{{ data[1].jump_times }}</div>
+                <div
+                  class="numbox"
+                  :style="getAdaptiveNumberBoxStyle( data[1].jump_times)"
+                >{{ data[1].jump_times }}</div>
                 <div class="tipsbox">{{ data[1].cal }}</div>
               </div>
               <div class="bottombox">
@@ -83,33 +93,41 @@
           </div>
         </div>
       </div>
-      <!-- <OperateBox :athleteList="athleteList" /> -->
     </template>
   </MatchList>
 </template>
 
 <script>
-import Loading from "../components/Loading.vue";
-import VoiceSwitch from "../components/VoiceSwitch.vue";
-import TeamHeader from "../components/TeamHeader.vue";
-import OperateBox from "../components/OperateBox.vue";
-import CommonDialog from "../components/CommonDialog.vue";
 import MatchList from "../components/MatchList.vue";
 export default {
   components: {
     MatchList,
-    VoiceSwitch,
-    OperateBox,
-    TeamHeader,
-    CommonDialog,
-    Loading,
   },
   data() {
     return {
       loading: true,
-      data: [],
+      data: [
+        {
+          device_online: 0,
+          jump_times: 0,
+          cal: 0,
+          groups_id: 0,
+          group_name: "",
+          name: "",
+          jump_time: 0,
+        },
+        {
+          device_online: 0,
+          jump_times: 0,
+          cal: 0,
+          groups_id: 0,
+          group_name: "",
+          name: "",
+          jump_time: 0,
+        },
+      ],
       peopleNum: 2,
-      routers: "/competeTeamfour",
+      routers: "/competeTeamTable",
 
       athleteList: [],
       checked: false,
@@ -118,15 +136,84 @@ export default {
   },
   mounted() {},
   methods: {
+    // 新增：处理 athleteList 更新
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checked = false;
+      this.checked2 = false;
+    },
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 200; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 130; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 100; // 小屏幕
+      } else {
+        baseFontSize = 60; // 超小屏幕
+      }
+
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
+      let adjustedFontSize = baseFontSize;
+
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.6; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 0.8; // 3位数字缩小40%
+      }
+
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 60);
+
+      return {
+        fontSize: `${adjustedFontSize}px`,
+      };
+    },
     handleDataUpdated(data) {
       const newData = data;
-      this.data = newData.newTableDta || [];
+      // 确保始终有至少两个数据项
+      if (newData.newTableDta && Array.isArray(newData.newTableDta) && newData.newTableDta.length >= 2) {
+        this.data = newData.newTableDta;
+      } else {
+        // 如果没有有效数据或数据不足，保持默认值
+        // 确保 data 数组始终包含至少两个元素
+        if (!this.data || this.data.length < 2) {
+          this.data = [
+            {
+              device_online: 0,
+              jump_times: 0,
+              cal: 0,
+              groups_id: 0,
+              group_name: "",
+              name: "",
+              jump_time: 0,
+            },
+            {
+              device_online: 0,
+              jump_times: 0,
+              cal: 0,
+              groups_id: 0,
+              group_name: "",
+              name: "",
+              jump_time: 0,
+            },
+          ];
+        }
+      }
       // 数据加载完成后，隐藏loading
       this.loading = false;
-      //  console.log(this.data)
     },
 
-    // 新增方法：处理选择框变化
+    // 处理选择框变化
     handleCheckedChange(checked, groupId) {
       if (checked) {
         // 如果选中，将 groupId 添加到 athleteList 中（避免重复添加）
@@ -179,7 +266,7 @@ export default {
   // height: 560px;
   // height: 65%;
   // height: 580px;
-  margin: 90px auto 20px;
+  margin: 120px auto 40px;
   background: url("../assets/PC-icon11.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -316,7 +403,11 @@ export default {
 
 .num {
   width: 80%;
+
   margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
   text-align: center;
   height: 220px;
   // background-color: #6e0434;
@@ -334,7 +425,10 @@ export default {
 
 .numbox {
   width: 100%;
+  height: 85%;
   display: flex;
+  justify-content: center;
+  align-items: center;
   //   justify-content: center;
   //   align-items: center;
   -webkit-text-stroke: 1px rgb(247, 93, 3);
@@ -345,11 +439,11 @@ export default {
   color: transparent;
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
-  font-size: 110px;
+  font-size: 180px;
   font-weight: bold;
   text-align: center;
-  // line-height: 220px;
-  margin-left: 110px;
+  line-height: 1;
+
   text-align: center;
 }
 

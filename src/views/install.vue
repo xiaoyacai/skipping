@@ -1451,8 +1451,7 @@ export default {
       console.log(saveData, "saveData");
 
       // 将 type 和 people_num 存储到 Vuex
-      this.$store.commit("SET_COMPETITION_TYPE", this.typeVal);
-      this.$store.commit("SET_PEOPLE_NUM", this.numberVal === "" ? "" : Number(this.numberVal));
+
       let res = await setCompetition(saveData);
 
       this.isSaving = false;
@@ -1482,31 +1481,7 @@ export default {
     },
     jumpByList() {
       // console.log(this.numberVal, "this.numberVal", this.typeVal, "this.typeVal");
-
-      if (this.typeVal == 2 && this.numberVal == 2) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 2 && this.numberVal == 4) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 2) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 4) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 8) {
-        this.$router.push("/competeTeameight");
-      }
-      if (this.typeVal == 1 && this.numberVal == 16) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 32) {
-        this.$router.push("/competeTeamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 60) {
-        this.$router.push("/competeTeamFour");
-      }
+      this.$router.push("/competeTeamTbale");
     },
     // 跳转方法
     jumpByType() {

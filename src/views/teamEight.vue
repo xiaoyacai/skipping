@@ -61,18 +61,17 @@
           </div>
         </el-checkbox-group>
       </div>
-      <OperateBox :athleteList="athleteList" />
+      <OperateBox :athleteList="athleteList" @clear-athlete-list="handleUpdateAthleteList" />
     </div>
   </div>
 </template>
 
 <script>
-import { getMusicList, startMatch, resetMatch } from "../api/index";
 import VoiceSwitch from "../components/VoiceSwitch.vue";
 import TeamHeader from "../components/TeamHeader.vue";
 import OperateBox from "../components/OperateBox.vue";
 import CommonDialog from "../components/CommonDialog.vue";
-import { getDynamicFontSize, watchTextSize } from "../utils/fontSizeUtils";
+import { watchTextSize } from "../utils/fontSizeUtils";
 import websocket from "../utils/websocket";
 import { mapState } from "vuex";
 export default {
@@ -162,15 +161,12 @@ export default {
   },
 
   methods: {
-    // 获取数字框的动态样式
-    getNumberBoxStyle(jumpTimes) {
-      return getDynamicFontSize(jumpTimes, {
-        defaultSize: "160px",
-        smallSize: "120px",
-        threshold: 4,
-      });
+    handleUpdateAthleteList() {
+      // 清空 athleteList
+      this.athleteList = [];
+      // 同时清空 checkbox 状态
+      this.checkList = [];
     },
-
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度

@@ -5,7 +5,7 @@
     <VoiceSwitch />
     <CommonDialog />
     <slot name="views"></slot>
-    <OperateBox :athleteList="athleteList" />
+    <OperateBox :athleteList="athleteList" @clear-athlete-list="clearAthleteList" />
   </div>
 </template>
 
@@ -69,6 +69,11 @@ export default {
   },
 
   methods: {
+    // 修改：通过事件通知父组件清空 athleteList
+    clearAthleteList() {
+      // 触发事件通知父组件清空 athleteList
+      this.$emit("update-athlete-list", []);
+    },
     // 处理窗口大小变化
     handleResize() {
       // 窗口大小变化时，强制重新渲染以更新字体大小

@@ -1,5 +1,10 @@
 <template>
-  <MatchList :peopleNum="60" @data-updated="handleDataUpdated" :athleteList="athleteList">
+  <MatchList
+    :peopleNum="60"
+    @data-updated="handleDataUpdated"
+    :athleteList="athleteList"
+    @update-athlete-list="handleUpdateAthleteList"
+  >
     <template #views>
       <div class="timebox">{{ time }}</div>
       <div class="contentbox">
@@ -16,7 +21,7 @@
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
 
-                <div class="tipsbox1" v-if="item.online == 1"></div>
+                <div class="tipsbox1" v-if="item.device_online === 1"></div>
                 <div class="tipsbox2" v-else></div>
               </div>
             </div>
@@ -49,6 +54,13 @@ export default {
   },
 
   methods: {
+    // 新增：处理 athleteList 更新
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checkList = [];
+    },
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));

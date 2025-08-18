@@ -1,5 +1,10 @@
 <template>
-  <MatchList :peopleNum="32" @data-updated="handleDataUpdated" :athleteList="athleteList">
+  <MatchList
+    :peopleNum="32"
+    @data-updated="handleDataUpdated"
+    :athleteList="athleteList"
+    @update-athlete-list="handleUpdateAthleteList"
+  >
     <template #views>
       <div class="timebox">{{ time }}</div>
 
@@ -16,12 +21,15 @@
               <div class="calbox">{{ item.cal }}</div>
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-                <div class="tipsbox1" v-if="item.status == 1"></div>
+                <div class="tipsbox1" v-if="item.device_online === 1 "></div>
                 <div class="tipsbox2" v-else></div>
               </div>
             </div>
             <div class="viewbox">
-              <div class="numbox">{{ item.jump_times }}</div>
+              <div
+                class="numbox"
+                :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+              >{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
               <div class="groupbox">{{ item.group_name }}</div>
             </div>
@@ -48,6 +56,47 @@ export default {
   },
 
   methods: {
+    // 新增：处理 athleteList 更新
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checkList = [];
+    },
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 100; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 80; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 60; // 小屏幕
+      } else {
+        baseFontSize = 30; // 超小屏幕
+      }
+
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
+      let adjustedFontSize = baseFontSize;
+
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 0.9; // 3位数字缩小40%
+      }
+
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 20);
+
+      return {
+        fontSize: `${adjustedFontSize}px`,
+      };
+    },
     handleDataUpdated(data) {
       const newData = data;
       this.data = newData.newTableDta || [];
@@ -191,11 +240,11 @@ export default {
 }
 .viewbox {
   width: 100%;
-  //   height: 60%;
+  height: calc(100% - 35px);
   // background-color: burlywood;
   display: flex;
   flex-direction: column;
-  // justify-content: center;
+  justify-content: space-between;
   align-items: center;
 }
 .depletebox {
@@ -227,6 +276,7 @@ export default {
   // border-bottom: 4px solid rgb(209, 204, 226);
 }
 .checkView {
+  height: 30px;
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -236,10 +286,11 @@ export default {
 }
 .calbox {
   color: #fff;
+  font-weight: bold;
   font-size: 16px;
 }
 .groupbox {
-  font-size: 12px;
+  font-size: 14px;
   color: #19e6ff;
 }
 .rankingtext {

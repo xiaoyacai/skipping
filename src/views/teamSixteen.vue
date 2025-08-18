@@ -1,5 +1,10 @@
 <template>
-  <MatchList :peopleNum="16" @data-updated="handleDataUpdated" :athleteList="athleteList">
+  <MatchList
+    :peopleNum="16"
+    @data-updated="handleDataUpdated"
+    :athleteList="athleteList"
+    @update-athlete-list="handleUpdateAthleteList"
+  >
     <template #views>
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
@@ -13,16 +18,23 @@
             <div class="statusbox">
               <div class="signbox">{{ index + 1 }}</div>
 
-              <div class="tipsbox1" v-if="item.status == 1"></div>
-              <div class="tipsbox2" v-else></div>
+              <div class="tipsbox2" v-if="item.device_online === 0 "></div>
+              <div class="tipsbox1" v-else></div>
             </div>
             <div class="consumebox">{{ item.cal }}</div>
             <div class="viewbox">
-              <div class="numbox">{{ item.jump_times }}</div>
+              <div
+                class="numbox"
+                :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+              >{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
             </div>
             <div class="checkView">
-              <div>{{ item.group_name }}</div>
+              <div
+                class="group-name"
+                :ref="`groupName_${item.groups_id}`"
+                :style="{ fontSize: item.groupNameFontSize + 'px' }"
+              >{{ item.group_name }}</div>
 
               <el-checkbox :label="item.groups_id" :key="item.groups_id"></el-checkbox>
             </div>
@@ -49,11 +61,83 @@ export default {
   },
 
   methods: {
+    // 新增：处理 athleteList 更新
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checkList = [];
+    },
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 140; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 100; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 80; // 小屏幕
+      } else {
+        baseFontSize = 60; // 超小屏幕
+      }
+
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
+      let adjustedFontSize = baseFontSize;
+
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.5; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 0.7; // 3位数字缩小40%
+      }
+
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 60);
+
+      return {
+        fontSize: `${adjustedFontSize}px`,
+      };
+    },
+    // 更新组名字体大小
+    updateGroupNameFontSize() {
+      this.$nextTick(() => {
+        this.data.forEach(item => {
+          const element = this.$refs[`groupName_${item.groups_id}`];
+          if (element && element[0]) {
+            const elementDOM = element[0];
+            const parentWidth = elementDOM.parentElement.offsetWidth * 0.8; // 留出checkbox空间
+            const parentHeight = 40; // 假设最大高度为20px
+
+            // 设置初始样式
+            elementDOM.style.fontSize = "20px";
+            elementDOM.style.whiteSpace = "normal";
+            elementDOM.style.wordBreak = "break-all";
+            // 检查是否超出宽度或高度
+            let fontSize = 20;
+            while ((elementDOM.scrollWidth > parentWidth || elementDOM.scrollHeight > parentHeight) && fontSize > 12) {
+              fontSize -= 1;
+              elementDOM.style.fontSize = fontSize + "px";
+            }
+
+            // 确保最小字体大小
+            fontSize = Math.max(fontSize, 12);
+            this.$set(item, "groupNameFontSize", fontSize);
+          }
+        });
+      });
+    },
     handleDataUpdated(data) {
       const newData = data;
       this.data = newData.newTableDta || [];
       // 数据加载完成后，隐藏loading
       this.loading = false;
+
+      // 更新字体大小
+      this.updateGroupNameFontSize();
       //  console.log(this.data)
     },
     handleCheckedCitiesChange() {
@@ -233,6 +317,7 @@ export default {
   // border-bottom: 4px solid rgb(209, 204, 226);
 }
 .checkView {
+  height: 50px;
   width: 80%;
   display: flex;
   justify-content: space-between;
@@ -240,6 +325,7 @@ export default {
   color: #19e6ff;
   margin: 0 auto;
 }
+
 .rankingtext {
   font-size: 36px;
   transform: translateY(5px);
