@@ -113,7 +113,7 @@ export default {
           cal: 0,
           groups_id: 0,
           group_name: "",
-          name: "",
+          name: this.language !== 1 ? "No Date" : "无数据",
           jump_time: 0,
         },
         {
@@ -122,7 +122,7 @@ export default {
           cal: 0,
           groups_id: 0,
           group_name: "",
-          name: "",
+          name: this.language !== 1 ? "No Date" : "无数据",
           jump_time: 0,
         },
       ],

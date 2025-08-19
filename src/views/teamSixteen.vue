@@ -54,13 +54,36 @@ export default {
   data() {
     return {
       time: 0,
-      data: [],
+      data: this.createEmptyData(), // 初始化空数据
       athleteList: [],
       checkList: [],
     };
   },
 
   methods: {
+    // 创建空数据的方法
+    createEmptyData() {
+      const emptyData = [];
+      for (let i = 0; i < 16; i++) {
+        emptyData.push({
+          groups_id: i + 1,
+          name: this.language !== 1 ? "No Date" : "无数据",
+          group_name: "",
+          jump_time: "00:00.00",
+          cal: 0,
+          status: "",
+          device_online: 0,
+          jump_times: 0,
+          project: "",
+          number: 0,
+          list: [],
+          isEmpty: true,
+          ranking: 0,
+          rankingClass: "",
+        });
+      }
+      return emptyData;
+    },
     // 新增：处理 athleteList 更新
     handleUpdateAthleteList(newAthleteList) {
       // 清空 athleteList
@@ -283,12 +306,13 @@ export default {
 }
 .viewbox {
   width: 100%;
-
+  height: 60%;
   // background-color: burlywood;
   display: flex;
   flex-direction: column;
   // justify-content: center;
   align-items: center;
+  justify-content: center;
 }
 
 .numbox {
@@ -298,7 +322,7 @@ export default {
   align-items: center;
   -webkit-text-stroke: 1px rgb(247, 93, 3);
   text-stroke: 1px rgb(247, 93, 3);
-  line-height: 1;
+  line-height: 130px;
   /* 其他样式 */
   background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
   color: transparent;

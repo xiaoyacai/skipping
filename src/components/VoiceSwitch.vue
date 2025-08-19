@@ -2,13 +2,13 @@
   <div class="setbox">
     <audio
       ref="audioRef"
-      :src="language == 1 ? audioSrc2 : audioSrc"
+      :src="$store.state.language === 1 ? audioSrc2 : audioSrc"
       @ended="onEnded"
       @play="onPlay"
       preload="auto"
     ></audio>
     <div>
-      <span v-if="language == 1">Voice Announcements</span>
+      <span class="voiceText" v-if="$store.state.language === 1 ">Voice Announcements</span>
       <span v-else class="voiceText">语音播报</span>
       <div class="play-icon-wrapper" @click="playAudio">
         <!-- 播放图标（静止小喇叭） -->

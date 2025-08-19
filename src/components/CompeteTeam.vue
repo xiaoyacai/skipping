@@ -9,10 +9,11 @@
             <el-select
               popper-class="competeEight-page-dropdown"
               v-model="groupValue"
-              placeholder="请选择"
+              :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
               style="margin-right: 18px"
               @change="changeGroup"
               filterable
+              :no-data-text="language == 1 ? 'No Data' : '暂无数据'"
             >
               <el-option
                 v-for="item in groupList"
@@ -22,9 +23,10 @@
               ></el-option>
             </el-select>
             <el-select
+              :no-data-text="language == 1 ? 'No Data' : '暂无数据'"
               popper-class="competeEight-page-dropdown"
               v-model="numberValue"
-              placeholder="请选择"
+              :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
               @change="changeNumber"
               filterable
             >
@@ -38,23 +40,23 @@
           </div>
           <div style="display: flex">
             <div class="buttonbox" @click="getExportResults">
-              <span v-if="language == 1">Export Ranking</span>
+              <span v-if="language == 1" class="export">Export Ranking</span>
               <span v-else>导出名次表</span>
             </div>
             <div class="buttonbox" @click="getImportMark">
-              <span v-if="language == 1">Export Information</span>
+              <span v-if="language == 1" class="export">Export Information</span>
               <span v-else>导出信息</span>
             </div>
             <div class="uploadbox">
               <el-upload class="custom-upload" action="#" :on-change="change" :auto-upload="false">
                 <div class="buttonbox">
-                  <span v-if="language == 1">Import Information</span>
+                  <span v-if="language == 1" class="export">Import Information</span>
                   <span v-else>导入信息</span>
                 </div>
               </el-upload>
             </div>
             <div class="buttonbox" @click="goTo">
-              <span v-if="language == 1">Enter Competition</span>
+              <span v-if="language == 1" class="export">Enter Competition</span>
               <span v-else>进入比赛</span>
             </div>
           </div>
@@ -77,6 +79,7 @@
             :row-class-name="tableRowClassName"
             @row-click="handleRowClick"
             :selectable="selectableMethod"
+            :empty-text="language == 1 ? 'No Data' : '暂无数据'"
           >
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column label="场次" prop="number" align="center">
@@ -697,6 +700,10 @@ export default {
 }
 </style>
 <style scoped>
+.export {
+  font-size: 14px;
+
+}
 .el-select-dropdown__item.selected {
   background-color: #233561 !important;
 }
@@ -917,28 +924,31 @@ export default {
 }
 
 .buttonbox {
-  width: 130px;
+  min-width: 130px;
   height: 50px;
   line-height: 46px;
   color: white;
   font-size: 18px;
   text-align: center;
+  padding: 0 10px;
   font-weight: bold;
   background: url("../assets/installicon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   margin-top: 7px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .uploadbox {
-  width: 130px;
+  min-width: 130px;
   height: 50px;
   line-height: 46px;
   color: white;
   font-size: 18px;
   text-align: center;
   font-weight: bold;
+  box-sizing: border-box;
 }
 ::v-deep.el-table td.el-table__cell {
   border-bottom: 1px solid #ebeef527 !important;

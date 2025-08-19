@@ -178,13 +178,13 @@
                 </el-select>
               </div>
               <div class="setbox">
-                <div class="tipsbox" v-if="$store.state.language != 1">对战人数</div>
+                <div class="tipsbox" v-if="$store.state.language !== 1">对战人数</div>
                 <div class="tipsbox" v-if="$store.state.language == 1">Number of fighters</div>
                 <el-select
                   popper-class="install-page-dropdown"
                   v-model="numberVal"
                   @change="battleFunAndEnsure"
-                  placeholder="请选择"
+                  :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
                 >
                   <el-option
                     v-for="item in numberOptions"
@@ -246,8 +246,9 @@
                   <div v-else class="tipsbox">位置1</div>
                   <div v-for="(item, index) in twoposition1" :key="index">
                     <el-select
+                      :no-data-text="$store.state.language === 1 ? 'No Data' : '暂无数据'"
                       v-model="item.mac"
-                      placeholder
+                      :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
                       filterable
                       clearable
                       @change="handleTwoChange1AndEnsure2($event, index)"
@@ -267,8 +268,9 @@
                   <div v-else class="tipsbox">位置2</div>
                   <div v-for="(item, index) in twoposition2" :key="index">
                     <el-select
+                      :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
+                      :no-data-text="$store.state.language === 1 ? 'No Data' : '暂无数据'"
                       v-model="item.mac"
-                      placeholder
                       filterable
                       clearable
                       @change="handleTwoChange2AndEnsure2($event, index)"
@@ -292,8 +294,9 @@
                   <div class="tipsbox">{{ group.label }}</div>
                   <div v-for="(item, index) in group.list" :key="index">
                     <el-select
+                      :no-data-text="$store.state.language === 1 ? 'No Data' : '暂无数据'"
                       v-model="item.mac"
-                      placeholder="请选择"
+                      :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
                       filterable
                       clearable
                       @change="group.handler($event, index, group.group)"
@@ -318,11 +321,12 @@
                     <div class="tipsbar">
                       <div
                         class="tipsbox"
-                      >{{ $store.state.language == 1 ? "location" : "位置" }}{{ item.position }}</div>
+                      >{{ $store.state.language === 1 ? "location" : "位置" }}{{ item.position }}</div>
                     </div>
                     <el-select
+                      :no-data-text="$store.state.language === 1 ? 'No Data' : '暂无数据'"
+                      :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
                       v-model="item.mac"
-                      placeholder
                       filterable
                       clearable
                       @change="handleTwoChange1AndEnsure2($event, index)"
@@ -390,7 +394,7 @@ export default {
         },
       ],
       modeVal: 1,
-      CompetitionName: "默认比赛名称",
+      CompetitionName: "",
       num: "100",
       minutes: "1",
       seconds: "30",
@@ -485,91 +489,13 @@ export default {
           label: "4",
         },
       ],
-      numberOptions: [
-        {
-          value: "2",
-          label: "2",
-        },
-        {
-          value: "4",
-          label: "4",
-        },
-        {
-          value: "8",
-          label: "8",
-        },
-        {
-          value: "16",
-          label: "16",
-        },
-        {
-          value: "32",
-          label: "32",
-        },
-        {
-          value: "60",
-          label: "60",
-        },
-      ],
+      numberOptions: [],
 
       numberVal: "2",
-      // 选手设备管理部分-----------
-      contestantList: [
-        {
-          contestant: "选手1",
-          num: "",
-        },
-        {
-          contestant: "选手2",
-          num: "",
-        },
-        {
-          contestant: "选手3",
-          num: "",
-        },
-        {
-          contestant: "选手4",
-          num: "",
-        },
-        {
-          contestant: "选手5",
-          num: "",
-        },
-        {
-          contestant: "选手6",
-          num: "",
-        },
-      ],
-      // 2人团体赛
-      twopositionList: [
-        {
-          id: "1",
-          position1: "",
-          position2: "",
-          position3: "",
-          position4: "",
-          position5: "",
-          position6: "",
-        },
-        {
-          id: "2",
-          position1: "",
-          position2: "",
-          position3: "",
-          position4: "",
-          position5: "",
-          position6: "",
-        },
-      ],
 
-      // twoposition1: {
-      //   position1: "",
-      //   position2: "",
-      //   position3: "",
-      //   position4: "",
-      //   position5: "",
-      //   position6: "",
-      // },
+      // 2人团体赛
+      twopositionList: [],
+
       twoposition1: [
         {
           mac: "",
@@ -765,36 +691,10 @@ export default {
       ],
 
       //多人pk列表------------------------------------
-      multipleList: [
-        {
-          position: 1,
-          name: "位置1",
-          mac: "",
-          batteryLevel: 4,
-          isCharging: false,
-          showTooltip: false,
-        },
-        {
-          position: 2,
-          name: "位置2",
-          mac: "",
-          batteryLevel: 4,
-          isCharging: false,
-          showTooltip: false,
-        },
-      ],
+      multipleList: [],
 
       // 设备列表mac
-      macList: [
-        {
-          id: "default1",
-          mac: "",
-        },
-        {
-          id: "default2",
-          mac: "",
-        },
-      ],
+      macList: [],
       isSaving: false,
       saveSuccess: false,
       loading: true,
@@ -1946,7 +1846,7 @@ span {
 .smallMultiple {
   width: calc(25% - 10px);
   min-width: 0;
-  margin-bottom: 12px;
+
   box-sizing: border-box;
 }
 
@@ -2031,53 +1931,42 @@ span {
   flex-direction: column;
   align-items: center;
   /* 水平居中内容 */
-  height: 100%;
+  height: 100vh;
   font-size: 18px !important;
   color: white;
   position: relative;
-  overflow-x: hidden;
-  overflow-y: hidden;
+  overflow: hidden;
 }
 
 .programBox {
-  max-height: calc(50vh - 150px);
+  max-height: calc(50vh - 200px);
 
   /* 或 max-height: 300px; 按需调整 */
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
-  /* Firefox */
-  -ms-overflow-style: none;
-  /* IE 10+ */
 }
 
 .programBox::-webkit-scrollbar {
   display: block;
-  /* 修改：显示滚动条 */
   width: 8px;
-  /* 添加：设置滚动条宽度 */
 }
 
 .programBox::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.1);
-  /* 添加：滚动条轨道样式 */
   border-radius: 4px;
 }
 
 .programBox::-webkit-scrollbar-thumb {
   background: #475d9b;
-  /* 添加：滚动条滑块样式 */
   border-radius: 4px;
 }
 
 .programBox::-webkit-scrollbar-thumb:hover {
   background: #213775;
-  /* 添加：滚动条滑块悬停样式 */
 }
-
 .titlebox {
   width: 100%;
-
+  height: 120px;
   display: flex;
   // justify-content: space-between;
   box-sizing: border-box;
@@ -2085,6 +1974,7 @@ span {
   background: url("../assets/installTitle.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
+  flex-shrink: 0;
 }
 
 .logbox {
@@ -2279,7 +2169,7 @@ span {
   width: 100%;
   display: flex;
   gap: 12px;
-  margin-top: 10px;
+
   // justify-content: space-between;
   flex-wrap: wrap;
 }

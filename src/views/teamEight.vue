@@ -103,28 +103,12 @@ export default {
   },
   data() {
     return {
-      score: 123,
-      voicevalue: false,
-
       groupName: "",
-
-      matchList: [],
+      matchList: this.createEmptyData(), // 初始化空数据
       checkList: [],
+      wsUpdateTimer: null, // 添加防抖定时器
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
       jumpState: false,
-
-      src: "",
-      filename: "",
-      isPlay: false,
-      startFlag: true,
-      gametime: "",
-
-      button_name: "开始",
-      type: 0,
-      errorInfo: "",
-      Competition_status: "",
-      rowData: null,
-      routers: "/competeTeameight",
       // 添加防抖定时器
       fontAdjustTimer: null,
       // 记录已调整过的组名
@@ -161,6 +145,29 @@ export default {
   },
 
   methods: {
+    // 创建空数据的方法
+    createEmptyData() {
+      const emptyData = [];
+      for (let i = 0; i < 8; i++) {
+        emptyData.push({
+          groups_id: i + 1,
+          name: this.language !== 1 ? "No Date" : "无数据",
+          group_name: "",
+          jump_time: "00:00.00",
+          cal: 0,
+          status: "",
+          device_online: 0,
+          jump_times: 0,
+          project: "",
+          number: 0,
+          list: [],
+          isEmpty: true,
+          ranking: 0,
+          rankingClass: "",
+        });
+      }
+      return emptyData;
+    },
     handleUpdateAthleteList() {
       // 清空 athleteList
       this.athleteList = [];
@@ -251,26 +258,44 @@ export default {
     },
 
     // 处理接收到的消息 - 已合并 getSocketData 的逻辑
+
     handleWebsocketMessage(event) {
-      const data = event.detail.data;
-      //  console.log("接收到后端消息：", data);
+      // 清除之前的定时器
+      if (this.wsUpdateTimer) {
+        clearTimeout(this.wsUpdateTimer);
+      } // 防抖处理，避免频繁更新
+      this.wsUpdateTimer = setTimeout(() => {
+        const data = event.detail.data;
 
-      if (data.data) {
-        let arr = data.data.slice(); // 复制一份
+        //console.log("接收到后端消息：", data);
 
-        // 处理数据：格式化cal和jump_time字段
+        this.wsMessage = JSON.stringify(data);
+
+        // 检查数据有效性
+        if (!data || !data.data) {
+          return; // 如果没有有效数据，不处理
+        }
+
+        let arr = data.data.map(item => ({ ...item, isEmpty: false }));
+
+        // 只取前8条数据
+        arr = arr.slice(0, 8);
         arr = arr.map(item => {
           // 处理cal字段：保留两位小数
           if (item.cal !== undefined && item.cal !== null) {
             item.cal = parseFloat(item.cal).toFixed(2);
           }
+
           // 处理jump_time字段：毫秒转换为分:秒:毫秒格式
-          if (item.jump_time !== undefined && item.jump_time !== null) {
-            const totalMilliseconds = item.jump_time;
+          if (item.jump_time !== undefined && item.jump_time !== null && item.jump_time !== 0) {
+            const totalMilliseconds = parseInt(item.jump_time);
             const minutes = Math.floor(totalMilliseconds / (1000 * 60));
             const seconds = Math.floor((totalMilliseconds % (1000 * 60)) / 1000);
             const milliseconds = Math.floor((totalMilliseconds % 1000) / 10); // 取毫秒的前两位
+
             item.jump_time = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${milliseconds.toString().padStart(2, "0")}`;
+          } else {
+            item.jump_time = "00:00.00";
           }
           // 新增：根据 ranking 设置 class
           let ranking = Number(item.ranking);
@@ -284,29 +309,37 @@ export default {
           } else if (ranking >= 4) {
             item.rankingClass = "ranking4";
           }
-
           return item;
         });
 
-        while (arr.length < 8) {
-          arr.push({
-            groups_id: arr.length + 1,
-            name: this.language == 1 ? "No Date" : "无数据",
-            group_name: "",
-            jump_time: "00:00.00",
-            cal: "0.00",
-            device_online: 0,
-            status: "finished",
-            jump_times: 0,
-          });
+        // 只有在数据确实不足8条时才补充空数据
+        if (arr.length < 8) {
+          while (arr.length < 8) {
+            const idx = arr.length;
+            arr.push({
+              groups_id: idx + 1,
+              name: this.language == 1 ? "No Date" : "无数据",
+              group_name: "",
+              jump_time: "00:00.00",
+              cal: 0,
+              status: "",
+              device_online: 0,
+              jump_times: 0,
+              project: "",
+              number: 0,
+              list: [],
+              isEmpty: true,
+            });
+          }
         }
+
         this.matchList = arr;
 
         // 数据更新后调整字体大小
         this.$nextTick(() => {
           this.adjustGroupNameFontSize();
         });
-      }
+      }, 100); // 100ms 防抖延迟
     },
 
     goTomusic() {
@@ -444,7 +477,7 @@ export default {
   width: 83%;
   height: 76%;
   // height: 600px;
-  margin: 50px auto 20px;
+  margin: 50px auto 0px;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;

@@ -42,8 +42,8 @@ export default {
   data() {
     return {
       wsMessage: "",
-
-      newTableDta: [],
+      wsUpdateTimer: null, // 添加防抖定时器
+      newTableDta: [], // 初始化空数据
       loading: true, // 用于控制加载状态
     };
   },
@@ -69,6 +69,30 @@ export default {
   },
 
   methods: {
+    // 创建空数据的方法
+    createEmptyData() {
+      const emptyData = [];
+      for (let i = 0; i < this.peopleNum; i++) {
+        emptyData.push({
+          groups_id: i + 1,
+          name: this.language !== 1 ? "No Date" : "无数据",
+          group_name: "",
+          jump_time: "00:00.00",
+          cal: 0,
+          status: "",
+          device_online: 0,
+          jump_times: 0,
+          project: "",
+          number: 0,
+          list: [],
+          isEmpty: true,
+          ranking: 0,
+          rankingClass: "",
+        });
+      }
+      return emptyData;
+    },
+
     // 修改：通过事件通知父组件清空 athleteList
     clearAthleteList() {
       // 触发事件通知父组件清空 athleteList
@@ -81,13 +105,22 @@ export default {
     },
     // 处理接收到的消息
     handleWebsocketMessage(event) {
-      const data = event.detail.data;
+      // 清除之前的定时器
+      if (this.wsUpdateTimer) {
+        clearTimeout(this.wsUpdateTimer);
+      } // 防抖处理，避免频繁更新
+      this.wsUpdateTimer = setTimeout(() => {
+        const data = event.detail.data;
 
-      //console.log("接收到后端消息：", data);
+        //console.log("接收到后端消息：", data);
 
-      this.wsMessage = JSON.stringify(data);
+        this.wsMessage = JSON.stringify(data);
+        // 初始化数组，无论 data.data 是否存在
+        // 检查数据有效性
+        if (!data || !data.data) {
+          return; // 如果没有有效数据，不处理
+        }
 
-      if (data.data) {
         let arr = data.data.map(item => ({ ...item, isEmpty: false }));
 
         // 只取前4条数据
@@ -123,23 +156,26 @@ export default {
           }
           return item;
         });
-        // 如果数据少于4条，补充空数据
-        while (arr.length < this.peopleNum) {
-          const idx = arr.length;
-          arr.push({
-            groups_id: idx + 1,
-            name: this.language == 1 ? "No Date" : "无数据",
-            group_name: "",
-            jump_time: "00:00.00",
-            cal: 0,
-            status: "",
-            device_online: 0,
-            jump_times: 0,
-            project: "",
-            number: 0,
-            list: [],
-            isEmpty: true,
-          });
+
+        // 如果数据少于，补充空数据
+        if (arr.length < this.peopleNum) {
+          while (arr.length < this.peopleNum) {
+            const idx = arr.length;
+            arr.push({
+              groups_id: idx + 1,
+              name: this.language == 1 ? "No Date" : "无数据",
+              group_name: "",
+              jump_time: "00:00.00",
+              cal: 0,
+              status: "",
+              device_online: 0,
+              jump_times: 0,
+              project: "",
+              number: 0,
+              list: [],
+              isEmpty: true,
+            });
+          }
         }
         this.newTableDta = arr;
 
@@ -147,9 +183,10 @@ export default {
         // this.$nextTick(() => {
         //   this.adjustGroupNameFontSize();
         // });
-      }
-      // 触发事件，让父组件可以监听到数据更新
-      this.$emit("data-updated", { newTableDta: this.newTableDta });
+
+        // 触发事件，让父组件可以监听到数据更新
+        this.$emit("data-updated", { newTableDta: this.newTableDta });
+      }, 100); // 100ms 防抖延迟
     },
   },
 };

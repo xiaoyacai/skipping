@@ -58,7 +58,7 @@ export default {
   methods: {
     async getInfo() {
       let res = await getCompetition();
-      console.log(res, "获取比赛信息");
+     // console.log(res, "获取比赛信息");
 
       if (res.competition_set.type === 1) {
         if (res.competition_set.people_num === 2) {
@@ -85,7 +85,7 @@ export default {
     goTo() {
       this.initWebSocket();
       // window.addEventListener("onmessageWS", this.getSocketData);
-      console.log(this.routers, "路由");
+     // console.log(this.routers, "路由");
 
       try {
         if (this.routers) {

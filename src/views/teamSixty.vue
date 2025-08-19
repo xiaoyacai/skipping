@@ -46,7 +46,7 @@ export default {
 
   data() {
     return {
-      data: [],
+      data: this.createEmptyData(), // 初始化空数据
       checkList: [],
       time: 0,
       athleteList: [],
@@ -54,6 +54,29 @@ export default {
   },
 
   methods: {
+    // 创建空数据的方法
+    createEmptyData() {
+      const emptyData = [];
+      for (let i = 0; i < 60; i++) {
+        emptyData.push({
+          groups_id: i + 1,
+          name: this.language !== 1 ? "No Date" : "无数据",
+          group_name: "",
+          jump_time: "00:00.00",
+          cal: 0,
+          status: "",
+          device_online: 0,
+          jump_times: 0,
+          project: "",
+          number: 0,
+          list: [],
+          isEmpty: true,
+          ranking: 0,
+          rankingClass: "",
+        });
+      }
+      return emptyData;
+    },
     // 新增：处理 athleteList 更新
     handleUpdateAthleteList(newAthleteList) {
       // 清空 athleteList
@@ -65,12 +88,12 @@ export default {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
         console.log("athleteList 更新后:", this.athleteList);
-        this.time = this.data[0].jump_time;
       });
     },
     handleDataUpdated(data) {
       const newData = data;
       this.data = newData.newTableDta || [];
+      this.time = this.data[0].jump_time;
       // 数据加载完成后，隐藏loading
       this.loading = false;
       //  console.log(this.data)
