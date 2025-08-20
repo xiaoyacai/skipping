@@ -1,11 +1,10 @@
 <template>
   <div class="main">
+    <TeamHeader />
+
     <Loading v-if="loading" />
     <div class="mainbox" v-else>
-      <TeamHeader />
-
       <VoiceSwitch />
-
       <CommonDialog />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
@@ -21,8 +20,6 @@
 
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-                <!-- <div class="tipsbox1" v-if="item.status == 1"></div>
-                <div class="tipsbox2" v-else></div>-->
               </div>
               <div class="rankingbox">
                 <div :class="item.rankingClass">

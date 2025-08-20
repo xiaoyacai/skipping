@@ -1,9 +1,9 @@
 <template>
-  <div>
+  <div class="header">
     <div class="logbox" :style="{ filter: isOnline == false ? 'grayscale(100%)' : '' }"></div>
     <div class="teambox1">{{ teamNo }}</div>
     <div class="titlebox">
-      <div class="headbox">{{ title }}</div>
+      <div class="headbox">{{ displayTitle }}</div>
     </div>
     <div class="teambox2">{{ groupNames }}</div>
     <div class="listbox">
@@ -21,8 +21,8 @@ export default {
   data() {
     return {
       teamNo: "",
-      title: "",
       groupNames: "",
+      localTitle: "",
       isOnline: false, // 默认离线
     };
   },
@@ -31,6 +31,16 @@ export default {
       type: Boolean,
       default: true,
     },
+    title: {
+      type: String,
+      default: "",
+    },
+  },
+  computed: {
+    displayTitle() {
+      // 优先显示父组件传入的title，否则显示本地标题
+      return this.title || this.localTitle;
+    },
   },
   mounted() {
     // 使用全局事件监听，避免重复设置 websocket.onmessage
@@ -38,7 +48,7 @@ export default {
       try {
         const data = event.detail.data;
         if (data.competition_set?.name && data.competition_set.name !== this.title) {
-          this.title = data.competition_set.name;
+          this.localTitle = data.competition_set.name;
         }
 
         if (data.competitions?.number && data.competitions.number !== this.teamNo) {
@@ -97,6 +107,9 @@ export default {
 </script>
 
 <style scoped>
+.header {
+  width: 100%;
+}
 /* 你可以将原有样式复制到这里，或保留在父组件 */
 .logbox {
   width: 220px;

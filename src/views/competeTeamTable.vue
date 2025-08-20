@@ -1,9 +1,6 @@
 <template>
   <div class="main">
-    <Loading v-if="loading" :language="$store?.state?.language || 0" />
-    <div v-else>
-      <CompeteTeam :getGrouplist="getGrouplist" />
-    </div>
+    <CompeteTeam :getGrouplist="getGrouplist" />
   </div>
 </template>
 

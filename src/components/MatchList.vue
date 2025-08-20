@@ -76,7 +76,7 @@ export default {
         emptyData.push({
           groups_id: i + 1,
           name: this.language !== 1 ? "No Date" : "无数据",
-          group_name: "",
+          group_name: "脚后跟脚后跟脚后跟回家",
           jump_time: "00:00.00",
           cal: 0,
           status: "",

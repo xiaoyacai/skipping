@@ -10,7 +10,9 @@
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in matchList" :key="index">
             <div class="timebox">00:00:00</div>
+
             <div class="substancebox">
+              <div class="cla">0.00</div>
               <!-- <div class="markbox"></div> -->
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
@@ -349,14 +351,22 @@ export default {
 
 .substancebox {
   flex: 1;
-  background: url("../assets/PC-4rendi02.png");
+  background: url("../assets/four-icon1.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   padding-top: 50px;
   box-sizing: border-box;
   position: relative;
 }
-
+.cla {
+  width: 100%;
+  text-align: center;
+  position: absolute;
+  top: 10px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #cbb4e7;
+}
 .markbox {
   position: absolute;
   top: 20px;

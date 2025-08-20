@@ -1,6 +1,6 @@
 <template>
   <div>
-    <TeamHeader :goTeam="goTeam" />
+    <TeamHeader :goTeam="goTeam" :title="$store.state.language !== 1 ?'比赛场次' :'Competition Rounds'" />
     <Loading v-if="loading" />
     <template v-else>
       <div class="contentbox">
@@ -702,7 +702,6 @@ export default {
 <style scoped>
 .export {
   font-size: 14px;
-
 }
 .el-select-dropdown__item.selected {
   background-color: #233561 !important;

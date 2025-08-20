@@ -1,27 +1,19 @@
 <template>
   <div class="main" :key="refreshTimestamp">
+    <TeamHeader :title="$store.state.language !== 1 ? '比赛设置' : 'Competition Settings'" />
     <!-- 加载遮罩层 -->
     <Loading v-if="loading" />
 
     <div class="mainbox">
-      <div class="logbox"></div>
-      <div class="titlebox">
-        <div class="headbox"></div>
-      </div>
       <div class="showbox" v-show="!loading">
-        <div class="listbox">
-          <div class="icon-button" @click="jumpByList">
-            <img src="../assets/PC-fang01.png" alt="保存" class="icon-img" />
-            <img src="../assets/PC-fang02.png" alt="保存" class="icon-img-hover" />
-          </div>
-        </div>
-
         <div class="isInstall">
           <span v-if="isSaving">
-            <i class="el-icon-loading"></i> 正在保存...
+            <i class="el-icon-loading"></i>
+            {{ $store.state.language !== 1 ? '正在保存...' : 'Saving...' }}
           </span>
           <span v-else-if="saveSuccess">
-            <i class="el-icon-success success-green"></i> 保存成功
+            <i class="el-icon-success success-green"></i>
+            {{ $store.state.language !== 1 ? '保存成功' : 'Saved successfully'}}
           </span>
           <span v-else>
             <!-- 可选：未保存 -->
@@ -31,7 +23,7 @@
           <!-- 比赛 -->
           <div class="installbox">
             <div class="managetitle">
-              <div v-if="$store.state.language != 1">比赛设置</div>
+              <div v-if="$store.state.language !== 1">比赛设置</div>
               <div v-if="$store.state.language == 1">Game Settings</div>
             </div>
             <div class="install">
@@ -353,11 +345,13 @@
 
 <script>
 import Loading from "../components/Loading.vue";
-import BatteryIcon from "../components/BatteryIcon.vue";
+import TeamHeader from "../components/TeamHeader.vue";
+
 import { mapState, mapMutations } from "vuex";
 import { getDevices, setCompetition, setDisconect, getCompetition, setCompetition2 } from "../api/index";
 export default {
-  components: { BatteryIcon },
+  name: "Install",
+  components: { Loading, TeamHeader },
   data() {
     return {
       visibleChangeTimer: null,
@@ -746,9 +740,7 @@ export default {
     this.loading = true;
     this.initData();
   },
-  components: {
-    Loading,
-  },
+
   beforeDestroy() {
     // 清除定时器，避免内存泄漏
     if (this.deviceTimer) {
@@ -1939,9 +1931,7 @@ span {
 }
 
 .programBox {
-  max-height: calc(50vh - 200px);
-
-  /* 或 max-height: 300px; 按需调整 */
+  max-height: calc(50vh - 150px);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -1963,86 +1953,6 @@ span {
 
 .programBox::-webkit-scrollbar-thumb:hover {
   background: #213775;
-}
-.titlebox {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  // justify-content: space-between;
-  box-sizing: border-box;
-  padding: 0 40px;
-  background: url("../assets/installTitle.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  flex-shrink: 0;
-}
-
-.logbox {
-  width: 220px;
-  height: 60px;
-  display: flex;
-  float: right;
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: url("../assets/PC-logo.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.headbox {
-  width: 550px;
-  height: 70px;
-  background: url("../assets/installHead.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // background-color: aqua;
-  margin: 10px auto 0;
-}
-
-.listbox {
-  width: 160px;
-  height: 55px;
-  display: flex;
-  justify-content: space-between;
-  float: right;
-  position: absolute;
-  top: 30px;
-  right: 2%;
-}
-
-.list1 {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon1.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.list1:hover {
-  width: 60px;
-  height: 45px;
-  background: url("../assets/PC-icon2.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  cursor: pointer;
-}
-
-.list2 {
-  width: 80px;
-  height: 45px;
-  background: url("../assets/PC-icon6.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  transition: transform 0.3s ease;
-}
-
-.list2:hover {
-  background-position: new-position;
-  background: url("../assets/PC-icon5.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  cursor: pointer;
 }
 
 .isInstall {
@@ -2066,7 +1976,7 @@ span {
 }
 
 .communication-content {
-  margin: 40px 0 0;
+  margin: 20px 0 0;
   width: 100%;
 }
 
@@ -2105,6 +2015,7 @@ span {
 .tipsbox {
   margin-left: 10px;
   font-size: 16px;
+  font-weight: bold;
 }
 
 .managetitle {
@@ -2113,6 +2024,7 @@ span {
   height: 50px;
   font-size: 24px;
   font-weight: 600;
+  margin: 0 0 10px;
 }
 
 .operatebox {
@@ -2184,15 +2096,6 @@ span {
   padding-top: 10px;
   box-sizing: border-box;
   padding: 10px 0 0 0 !important;
-}
-
-.buttonbox {
-  width: 100%;
-  background: url("../assets/PC-baocun01.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  // margin-top: 7px;
-  cursor: pointer;
 }
 </style>
 <style>

@@ -48,7 +48,7 @@
               <div class="bottombox">
                 <div>队伍名称</div>
                 <div>
-                  <el-checkbox v-model="checked1" @change="changeCheck1"></el-checkbox>
+                  <el-checkbox class="large-checkbox" v-model="checked1" @change="changeCheck1"></el-checkbox>
                 </div>
               </div>
             </div>
@@ -92,7 +92,7 @@
               <div class="bottombox">
                 <div>队伍名称</div>
                 <div>
-                  <el-checkbox v-model="checked2" @change="changeCheck2"></el-checkbox>
+                  <el-checkbox class="large-checkbox" v-model="checked2" @change="changeCheck2"></el-checkbox>
                 </div>
               </div>
             </div>
@@ -221,20 +221,20 @@ export default {
 };
 </script>
   
-  <style scoped>
-/* 定义开启状态时的边框颜色 */
-::v-deep .el-switch__core:not(.is-checked) {
-  border: 1px solid black !important; /* 关闭状态边框颜色 */
-}
 
-/* 定义关闭状态时的边框颜色 */
-.el-switch__core.is-checked {
-  border: 1px solid black !important; /* 开启状态边框颜色 */
-}
-</style>
   <style lang="scss" scoped>
 @import "../style/common.scss";
+::v-deep .large-checkbox .el-checkbox__inner {
+  width: 24px;
+  height: 24px;
+}
 
+::v-deep .large-checkbox .el-checkbox__inner::after {
+  height: 14px;
+  left: 8px;
+  top: 2px;
+  width: 6px;
+}
 .contentbox {
   width: 88%;
 
