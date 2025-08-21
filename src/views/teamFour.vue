@@ -197,7 +197,7 @@ export default {
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.6; // 4位以上数字缩小10%
       } else if (numberStr.length >= 3) {
-        adjustedFontSize = baseFontSize * 0.7; // 3位数字放大10%
+        adjustedFontSize = baseFontSize * 0.8; // 3位数字放大10%
       }
 
       // 确保字体大小不会太小
@@ -501,7 +501,7 @@ export default {
 .rankingbox {
   position: absolute;
   /* right: 10px; */
-  top: -2%;
+  top:3%;
   right: 2%;
   width: 160px;
   height: 150px;

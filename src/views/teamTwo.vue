@@ -12,6 +12,8 @@
           <div class="timebox">
             <div class="time">{{ data[0].jump_time }}</div>
           </div>
+          <div class="markbox" v-if="data[0] && data[0].ranking === 1"></div>
+          <div class="markbox2" v-if="data[1] && data[1].ranking === 1"></div>
           <div class="matchbox1">
             <div class="right">
               <div class="topbox">
@@ -168,7 +170,7 @@ export default {
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.6; // 4位以上数字缩小60%
       } else if (numberStr.length >= 3) {
-        adjustedFontSize = baseFontSize * 0.8; // 3位数字缩小40%
+        adjustedFontSize = baseFontSize * 0.85; // 3位数字缩小40%
       }
 
       // 确保字体大小不会太小
@@ -401,6 +403,28 @@ export default {
   margin-top: 6px;
 }
 
+.markbox {
+  position: absolute;
+  top: -160px;
+  left: 0px;
+  width: 520px;
+  // width:100%;
+  height: 180px;
+  background: url("../assets/PC-icon32.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.markbox2 {
+  position: absolute;
+  top: -160px;
+  right: 0px;
+  width: 520px;
+  // width:100%;
+  height: 180px;
+  background: url("../assets/PC-icon32.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
 .num {
   width: 80%;
 

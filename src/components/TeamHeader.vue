@@ -8,7 +8,7 @@
     <div class="teambox2">{{ groupNames }}</div>
     <div class="listbox">
       <div v-show="goTeam" class="list1" @click="goExcel"></div>
-      <div class="list2" @click="goInstall"></div>
+      <div v-show="goinstall" class="list2" @click="goInstall"></div>
     </div>
   </div>
 </template>
@@ -28,6 +28,10 @@ export default {
   },
   props: {
     goTeam: {
+      type: Boolean,
+      default: true,
+    },
+    goinstall: {
       type: Boolean,
       default: true,
     },

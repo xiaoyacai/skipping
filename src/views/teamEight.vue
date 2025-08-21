@@ -591,8 +591,8 @@ export default {
 .rankingbox {
   position: absolute;
   /* right: 10px; */
-  top: 15%;
-  right: 5%;
+  top: 60%;
+  left: 5%;
   width: 120px;
   height: 110px;
   line-height: 80px;

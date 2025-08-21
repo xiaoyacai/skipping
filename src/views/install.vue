@@ -1,6 +1,9 @@
 <template>
   <div class="main" :key="refreshTimestamp">
-    <TeamHeader :title="$store.state.language !== 1 ? '比赛设置' : 'Competition Settings'" />
+    <TeamHeader
+      :goinstall="goinstall"
+      :title="$store.state.language !== 1 ? '比赛设置' : 'Competition Settings'"
+    />
     <!-- 加载遮罩层 -->
     <Loading v-if="loading" />
 
@@ -354,6 +357,7 @@ export default {
   components: { Loading, TeamHeader },
   data() {
     return {
+      goinstall: false,
       visibleChangeTimer: null,
       currentSelectIndex: null, // 用于跟踪当前操作的选择框索引
       // 添加一个时间戳来强制刷新
@@ -366,7 +370,7 @@ export default {
       },
       // 信道选择
       selectedChannel: "",
-      channelOptions: [2, 3, 4, 5, 7, 8, 9, 10, 12, 13],
+      channelOptions: [2, 3, 4, 5, 7, 8, 9, 10, 12],
       modeOprions: [
         {
           value: 1,
@@ -779,7 +783,7 @@ export default {
     async getDevices() {
       let res = await getDevices();
 
-      // console.log(res,'设备---')
+     // console.log(res, "设备---");
       let arr = [];
       for (let i = 0; i < res.data.length; i++) {
         let obj = { id: "", mac: "" };
