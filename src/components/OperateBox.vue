@@ -279,6 +279,7 @@ export default {
       }
       // 特殊处理：点击复位按钮时停止音频（而不是暂停）
       if (type === "reset") {
+        this.$emit("clear-athlete-list");
         if (this.$refs.audioElement && this.isPlay) {
           this.$refs.audioElement.pause();
           this.$refs.audioElement.currentTime = 0; // 重置到开头

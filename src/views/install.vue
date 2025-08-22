@@ -783,7 +783,7 @@ export default {
     async getDevices() {
       let res = await getDevices();
 
-     // console.log(res, "设备---");
+     console.log(res, "设备---");
       let arr = [];
       for (let i = 0; i < res.data.length; i++) {
         let obj = { id: "", mac: "" };
