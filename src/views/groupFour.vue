@@ -216,34 +216,53 @@ export default {
       ],
       // 选择的组
       checkList: [],
-      // 选择组的单人
-      selectList: [],
-      selectList2: [],
-      selectList3: [],
-      selectList4: [],
-      // diyi
-      audioStyle: {
-        width: "100%", // 宽度
-        height: "45px", // 高度
-        backgroundColor: "transparent", // 背景颜色
-        border: "none", // 边框
-        borderRadius: "5px", // 边框圆角
-        padding: "5px", // 内边距
-        boxSizing: "border-box", // 盒模型
-        cursor: "pointer", // 鼠标样式
-      },
-      src: "",
-      isPlay: false,
-      filename: "",
-      index: 0,
+      athleteList: [],
+      peopleNum: 16,
     };
   },
-  mounted() {
-    this.getAssign();
-  },
+  mounted() {},
   methods: {
-    handleCheckedCitiesChange(val) {
-      console.log(val);
+    handleDataUpdated() {
+      // 处理数据更新的逻辑
+    },
+
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checkList = [];
+    },
+
+    // 如果这个方法在 mounted 中被调用，需要实现它
+    getList() {
+      // 获取列表数据的逻辑
+      console.log("Getting list data");
+    },
+
+    select1(item) {
+      // 选择第一个队伍选手的逻辑
+      item.selected = !item.selected;
+    },
+
+    select2(item) {
+      // 选择第二个队伍选手的逻辑
+      item.selected = !item.selected;
+    },
+
+    changeCheck1(value) {
+      // 处理第一个队伍复选框变化
+      console.log("Checkbox 1 changed:", value);
+    },
+
+    changeCheck2(value) {
+      // 处理第二个队伍复选框变化
+      console.log("Checkbox 2 changed:", value);
+    },
+    handleCheckedCitiesChange() {
+      this.$nextTick(() => {
+        this.athleteList = (this.checkList || []).map(item => Number(item));
+        console.log("athleteList 更新后:", this.athleteList);
+      });
     },
   },
 };

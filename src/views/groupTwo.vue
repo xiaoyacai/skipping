@@ -35,11 +35,7 @@
                       : ''
                   "
                 >
-                  <div
-                    class="group"
-                    @click="select1(item)"
-                    :class="item.selected ? 'activePlayer' : ''"
-                  >
+                  <div class="group" :class="item.selected ? 'activePlayer' : ''">
                     <div class="player">{{ item.name }}</div>
                     <div class="player">{{ item.name }}</div>
                   </div>
@@ -48,7 +44,11 @@
               <div class="bottombox">
                 <div>队伍名称</div>
                 <div>
-                  <el-checkbox class="large-checkbox" v-model="checked1" @change="changeCheck1"></el-checkbox>
+                  <el-checkbox
+                    class="large-checkbox"
+                    v-model="checked1"
+                    @change="(val) => handleCheckedChange(val, 2)"
+                  ></el-checkbox>
                 </div>
               </div>
             </div>
@@ -79,11 +79,7 @@
                       : ''
                   "
                 >
-                  <div
-                    class="group"
-                    @click="select2(item)"
-                    :class="item.selected ? 'activePlayer' : ''"
-                  >
+                  <div class="group" :class="item.selected ? 'activePlayer' : ''">
                     <div class="player">{{ item.name }}</div>
                     <div class="player">{{ item.name }}</div>
                   </div>
@@ -92,7 +88,11 @@
               <div class="bottombox">
                 <div>队伍名称</div>
                 <div>
-                  <el-checkbox class="large-checkbox" v-model="checked2" @change="changeCheck2"></el-checkbox>
+                  <el-checkbox
+                    class="large-checkbox"
+                    v-model="checked2"
+                    @change="(val) => handleCheckedChange(val, 4)"
+                  ></el-checkbox>
                 </div>
               </div>
             </div>
@@ -111,6 +111,8 @@ export default {
   },
   data() {
     return {
+      athleteList: [],
+      peopleNum: 12,
       voicevalue: true,
       // 第一个
       group1: {
@@ -190,34 +192,35 @@ export default {
         status: 0,
       },
       checked2: false,
-      selectList1: [],
-      selectList2: [],
-      audioStyle: {
-        width: "100%", // 宽度
-        height: "45px", // 高度
-        backgroundColor: "transparent", // 背景颜色
-        border: "none", // 边框
-        borderRadius: "5px", // 边框圆角
-        padding: "5px", // 内边距
-        boxSizing: "border-box", // 盒模型
-        cursor: "pointer", // 鼠标样式
-      },
-      src: "",
-      filename: "",
-      isPlay: false,
-      startFlag: true,
-      gametime: "",
-      groupname: "",
-      button_name: "开始",
-      type: 0,
-      errorInfo: "",
-      Competition_status: "",
     };
   },
-  mounted() {
-    this.getList();
+  mounted() {},
+  methods: {
+    handleDataUpdated(newData) {},
+    // 处理选择框变化
+    handleCheckedChange(checked, groupId) {
+      if (checked) {
+        // 如果选中，将 groupId 添加到 athleteList 中（避免重复添加）
+        if (!this.athleteList.includes(groupId)) {
+          this.athleteList.push(groupId);
+        }
+      } else {
+        // 如果取消选中，从 athleteList 中移除 groupId
+        const index = this.athleteList.indexOf(groupId);
+        if (index > -1) {
+          this.athleteList.splice(index, 1);
+        }
+      }
+      console.log("athleteList 更新后:", this.athleteList);
+    },
+    handleUpdateAthleteList(newAthleteList) {
+      // 清空 athleteList
+      this.athleteList = newAthleteList;
+      // 同时清空 checkbox 状态
+      this.checked1 = false;
+      this.checked2 = false;
+    },
   },
-  methods: {},
 };
 </script>
   
