@@ -20,12 +20,11 @@
               <div class="calnox">{{ item.cal }}</div>
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-
                 <div class="tipsbox1" v-if="item.device_online === 1"></div>
                 <div class="tipsbox2" v-else></div>
               </div>
             </div>
-            <div class="viewbox">
+            <div class="viewbox" @click="toggleCheckbox(item.groups_id)">
               <div class="numbox">{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
               <div class="groupbox">{{ item.group_name }}</div>
@@ -76,6 +75,18 @@ export default {
         });
       }
       return emptyData;
+    }, // 新增方法：点击matchbox时切换对应的checkbox状态
+    toggleCheckbox(groupId) {
+      const index = this.checkList.indexOf(groupId);
+      if (index > -1) {
+        // 如果已经选中，则取消选中
+        this.checkList.splice(index, 1);
+      } else {
+        // 如果未选中，则选中
+        this.checkList.push(groupId);
+      }
+      // 触发change事件更新athleteList
+      this.handleCheckedCitiesChange();
     },
     // 新增：处理 athleteList 更新
     handleUpdateAthleteList(newAthleteList) {
@@ -119,6 +130,34 @@ export default {
 </style>
     <style lang="scss" scoped>
 @import "../style/common.scss";
+::v-deep .el-checkbox__inner {
+  width: 20px !important;
+  /* 调大宽度 */
+  height: 20px !important;
+  /* 调大高度 */
+  background-color: #aebbeb !important;
+  /* 未选中时的背景色 */
+
+  border: none !important;
+  /* 去掉边框 */
+  box-shadow: none !important;
+}
+
+::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: #3a21c7 !important;
+  /* 选中时的颜色（可自定义） */
+  border: none !important;
+}
+::v-deep .el-checkbox__inner::after {
+  border-color: #fff !important;
+  /* 对勾为白色 */
+  left: 7px !important;
+  /* 对勾位置适配大尺寸 */
+  top: 2px !important;
+  width: 6px !important;
+  height: 12px !important;
+}
+
 .timebox {
   width: 50%;
   height: 70px;
@@ -153,6 +192,7 @@ export default {
   margin: 0 auto 20px;
 }
 .matchbox {
+  cursor: pointer;
   position: relative;
   width: 170px;
   // height: 110px;
@@ -200,7 +240,7 @@ export default {
 .tipsbox1 {
   width: 15px;
   height: 15px;
-  background-color: rgb(0, 219, 239);
+  background-color: rgb(0, 255, 85);
   border-radius: 50%;
   // margin: auto 0;
   margin-top: 6px;
@@ -210,8 +250,6 @@ export default {
   height: 15px;
   background-color: #999;
   border-radius: 50%;
-  // margin: auto 0;
-  margin-top: 6px;
 }
 .consumebox {
   float: right;

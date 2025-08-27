@@ -26,7 +26,7 @@
                   <div class="rankingtext" v-if="item.ranking >= 4">{{ item.ranking }}</div>
                 </div>
               </div>
-              <div class="viewbox">
+              <div class="viewbox" @click="toggleCheckbox(item.groups_id)">
                 <div
                   class="numbox"
                   :style="getAdaptiveNumberBoxStyle(item.jump_times)"
@@ -137,6 +137,20 @@ export default {
     websocket.close();
   },
   methods: {
+    // 新增方法：点击matchbox时切换对应的checkbox状态
+    toggleCheckbox(groupId) {
+      const index = this.checkList.indexOf(groupId);
+      if (index > -1) {
+        // 如果已经选中，则取消选中
+        this.checkList.splice(index, 1);
+      } else {
+        // 如果未选中，则选中
+        this.checkList.push(groupId);
+      }
+      // 触发change事件更新athleteList
+      this.handleCheckedCitiesChange();
+    },
+
     // 创建空数据的方法
     createEmptyData() {
       const emptyData = [];
@@ -390,7 +404,7 @@ export default {
 }
 
 ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
-  background-color: rgb(132, 102, 212) !important;
+  background-color: rgb(160, 130, 243) !important;
   /* 选中时的颜色（可自定义） */
   border: none !important;
 }
@@ -501,7 +515,7 @@ export default {
 .rankingbox {
   position: absolute;
   /* right: 10px; */
-  top:3%;
+  top: 3%;
   right: 2%;
   width: 160px;
   height: 150px;
@@ -610,6 +624,7 @@ export default {
 }
 
 .viewbox {
+  cursor: pointer;
   width: 100%;
   height: 80%;
   display: flex;

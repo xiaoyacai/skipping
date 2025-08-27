@@ -112,7 +112,7 @@ export default {
   data() {
     return {
       athleteList: [],
-      peopleNum: 12,
+      peopleNum: 24,
       voicevalue: true,
       // 第一个
       group1: {
@@ -348,7 +348,7 @@ export default {
 .tipsbox1 {
   width: 18px;
   height: 18px;
-  background-color: rgb(0, 219, 239);
+  background-color: rgb(0, 255, 85);
   border-radius: 50%;
   margin: 0 auto;
   margin-top: 6px;

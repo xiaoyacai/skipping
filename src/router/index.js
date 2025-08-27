@@ -38,51 +38,14 @@ const routes = [
     name: "competeGrouptwo",
     component: () => import("../views/competeGrouptwo.vue"),
   },
-  // 2人比赛表格
-  {
-    path: "/competeTeamtwo",
-    name: "competeTeamtwo",
-    component: () => import("../views/competeTeamtwo.vue"),
-  },
-
+ 
   // 4人团体赛比赛表格
   {
     path: "/competeGroupfour",
     name: "competeGroupfour",
     component: () => import("../views/competeGroupfour.vue"),
   },
-  // 4人比赛表格
-  {
-    path: "/competeTeamfour",
-    name: "competeTeamfour",
-    component: () => import("../views/competeTeamfour.vue"),
-  },
-  // 8人比赛表格
-  {
-    path: "/competeTeameight",
-    name: "competeTeameight",
-    component: () => import("../views/competeTeameight.vue"),
-  },
 
-  // 16人比赛场次表格
-  {
-    path: "/competition",
-    name: "competition",
-    component: () => import("../views/competition.vue"),
-  },
-  // 32人比赛场次表格
-
-  {
-    path: "/competeTeamthirtytwo",
-    name: "competeTeamthirtytwo",
-    component: () => import("../views/competeTeamthirtytwo.vue"),
-  },
-  // 60人比赛表格
-  {
-    path: "/competeTeamsixty",
-    name: "competeTeamsixty",
-    component: () => import("../views/competeTeamsixty.vue"),
-  },
 
   // 两人团体赛(单个)
   {

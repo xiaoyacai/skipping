@@ -3,7 +3,7 @@
     <div class="logbox" :style="{ filter: isOnline == false ? 'grayscale(100%)' : '' }"></div>
     <div class="teambox1">{{ teamNo }}</div>
     <div class="titlebox">
-      <div class="headbox">{{ displayTitle }}</div>
+      <div class="headbox">{{ localTitle }}</div>
     </div>
     <div class="teambox2">{{ groupNames }}</div>
     <div class="listbox">
@@ -15,6 +15,7 @@
 
 <script>
 import websocket from "../utils/websocket";
+import { mapState } from "vuex";
 
 export default {
   name: "TeamHeader",
@@ -23,8 +24,12 @@ export default {
       teamNo: "",
       groupNames: "",
       localTitle: "",
-      isOnline: false, // 默认离线
+      lastOnlineStatus: false, // 记录上一次的在线状态
+      statusUpdateTimer: null, // 状态更新防抖定时器
     };
+  },
+  computed: {
+    ...mapState(["isOnline"]), // 从 Vuex 获取在线状态
   },
   props: {
     goTeam: {
@@ -40,13 +45,10 @@ export default {
       default: "",
     },
   },
-  computed: {
-    displayTitle() {
-      // 优先显示父组件传入的title，否则显示本地标题
-      return this.title || this.localTitle;
-    },
-  },
   mounted() {
+    // 初始化 lastOnlineStatus 为 Vuex 中的当前状态
+    this.lastOnlineStatus = this.isOnline;
+
     // 使用全局事件监听，避免重复设置 websocket.onmessage
     this.handleWebSocketMessage = event => {
       try {
@@ -64,13 +66,25 @@ export default {
         }
         // 根据 Authentication 状态设置在线状态
         if (data.type === "deviceStatus") {
-          if (data.Authentication === "offline") {
-            this.isOnline = false;
-          } else {
-            this.isOnline = true;
+          let newOnlineStatus = false;
+          if (data.Authentication !== "offline") {
+            newOnlineStatus = true;
           }
-          // 将在线状态存储到 Vuex 中
-          this.$store.dispatch("updateOnlineStatus", this.isOnline);
+
+          // 只有在状态真正发生变化时才更新，并添加防抖机制
+          if (this.lastOnlineStatus !== newOnlineStatus) {
+            // 清除之前的定时器
+            if (this.statusUpdateTimer) {
+              clearTimeout(this.statusUpdateTimer);
+            }
+
+            // 设置新的定时器，延迟更新状态
+            this.statusUpdateTimer = setTimeout(() => {
+              this.lastOnlineStatus = newOnlineStatus;
+              // 将在线状态存储到 Vuex 中
+              this.$store.dispatch("updateOnlineStatus", newOnlineStatus);
+            }, 300); // 300ms防抖延迟
+          }
         }
       } catch (e) {
         console.error("处理WebSocket消息时出错:", e);
@@ -85,6 +99,10 @@ export default {
     // 组件销毁时移除事件监听，避免内存泄漏
     if (this.handleWebSocketMessage) {
       window.removeEventListener("onmessageWS", this.handleWebSocketMessage);
+    }
+    // 清理定时器
+    if (this.statusUpdateTimer) {
+      clearTimeout(this.statusUpdateTimer);
     }
   },
   methods: {

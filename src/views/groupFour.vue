@@ -217,7 +217,7 @@ export default {
       // 选择的组
       checkList: [],
       athleteList: [],
-      peopleNum: 16,
+      peopleNum: 24,
     };
   },
   mounted() {},

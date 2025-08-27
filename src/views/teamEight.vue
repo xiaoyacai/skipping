@@ -22,7 +22,7 @@
                   <div class="rankingtext" v-if="item.ranking >= 4">{{ item.ranking }}</div>
                 </div>
               </div>
-              <div class="center_box">
+              <div class="center_box" @click="toggleCheckbox(item.groups_id)">
                 <div class="viewbox">
                   <div
                     class="numbox"
@@ -145,6 +145,19 @@ export default {
   },
 
   methods: {
+    // 新增方法：点击matchbox时切换对应的checkbox状态
+    toggleCheckbox(groupId) {
+      const index = this.checkList.indexOf(groupId);
+      if (index > -1) {
+        // 如果已经选中，则取消选中
+        this.checkList.splice(index, 1);
+      } else {
+        // 如果未选中，则选中
+        this.checkList.push(groupId);
+      }
+      // 触发change事件更新athleteList
+      this.handleCheckedCitiesChange();
+    },
     // 创建空数据的方法
     createEmptyData() {
       const emptyData = [];
@@ -390,11 +403,10 @@ export default {
 </style>
 <style scoped>
 ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
-  background-color: rgb(132, 102, 212) !important;
+  background-color: rgb(160, 130, 243) !important;
   /* 选中时的颜色（可自定义） */
   border: none !important;
 }
-
 ::v-deep .el-checkbox__inner::after {
   border-color: #fff !important;
   /* 对勾为白色 */
@@ -558,7 +570,7 @@ export default {
 .tipsbox1 {
   width: 15px;
   height: 15px;
-  background-color: rgb(0, 219, 239);
+  background-color: rgb(0, 255, 85);
   border-radius: 50%;
   margin: 0 auto;
   margin-top: 6px;
@@ -586,6 +598,7 @@ export default {
   width: 100%;
   top: 20%;
   height: calc(100% - 40%);
+  cursor: pointer;
 }
 
 .rankingbox {

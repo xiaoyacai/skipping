@@ -14,7 +14,7 @@
           </div>
           <div class="markbox" v-if="data[0] && data[0].ranking === 1"></div>
           <div class="markbox2" v-if="data[1] && data[1].ranking === 1"></div>
-          <div class="matchbox1">
+          <div class="matchbox1" >
             <div class="right">
               <div class="topbox">
                 <div>
@@ -241,13 +241,13 @@ export default {
 
 /* 或者更具体的选择框样式 */
 .large-checkbox ::v-deep .el-checkbox__inner {
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
 }
 
 .large-checkbox ::v-deep .el-checkbox__inner::after {
-  height: 20px;
-  width: 10px;
+  height: 16px;
+  width: 8px;
   left: 8px;
   top: 0px;
 }
@@ -388,7 +388,7 @@ export default {
 .tipsbox1 {
   width: 18px;
   height: 18px;
-  background-color: rgb(0, 219, 239);
+  background-color: rgb(0, 255, 85);
   border-radius: 50%;
   margin: 0 auto;
   margin-top: 6px;

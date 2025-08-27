@@ -146,3 +146,6 @@
   /* 向上移动文字 */
   transform: translateY(5px);
 }
+.rankingbox {
+  pointer-events: none;
+}
