@@ -305,6 +305,7 @@ export default {
         message.idlist = this.athleteList;
       } else if (type === "start") {
         message.Compulsory = 0;
+        message.idlist = this.athleteList;
       }
 
       const msg = JSON.stringify(message);

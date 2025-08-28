@@ -231,6 +231,7 @@ export default {
       this.athleteList = newAthleteList;
       // 同时清空 checkbox 状态
       this.checkList = [];
+      this.$store.dispatch("setSelectAllStatus", false);
     },
 
     // 如果这个方法在 mounted 中被调用，需要实现它

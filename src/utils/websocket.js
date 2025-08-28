@@ -26,22 +26,22 @@ var timeoutnum = null; // 重连定时器，用于延迟重连
  * 3. 处理不支持 WebSocket 的情况，显示错误提示
  */
 const initWebSocket = async () => {
- // console.log("开始初始化 WebSocket 连接...");
+  // console.log("开始初始化 WebSocket 连接...");
 
   if ("WebSocket" in window) {
     const wsUrl = process.env.VUE_APP_WS_URL || "ws://localhost:8091/";
-  //  console.log("尝试连接到 WebSocket 地址:", wsUrl);
+    //  console.log("尝试连接到 WebSocket 地址:", wsUrl);
 
     try {
       socket = new WebSocket(wsUrl);
-     // console.log("WebSocket 实例创建成功:", socket);
+      // console.log("WebSocket 实例创建成功:", socket);
 
       socket.onerror = webSocketOnError; // 错误处理
       socket.onmessage = webSocketOnMessage; // 消息接收
       socket.onclose = closeWebsocket; // 连接关闭
       socket.onopen = openWebsocket; // 连接成功
 
-    //  console.log("WebSocket 事件处理器已设置");
+      //  console.log("WebSocket 事件处理器已设置");
     } catch (error) {
       console.error("创建 WebSocket 连接时发生错误:", error);
     }
@@ -59,7 +59,7 @@ const initWebSocket = async () => {
  * 启动心跳检测机制
  */
 const openWebsocket = e => {
- // console.log("WebSocket 连接已成功建立:", e);
+  // console.log("WebSocket 连接已成功建立:", e);
   start();
 };
 
@@ -79,11 +79,11 @@ const start = () => {
 
   // 设置心跳定时器
   timeoutObj = setTimeout(function () {
-   // console.log("心跳检测 - 当前连接状态:", socket ? socket.readyState : "未初始化");
+    // console.log("心跳检测 - 当前连接状态:", socket ? socket.readyState : "未初始化");
 
     // 如果连接正常
     if (socket && socket.readyState == 1) {
-    //  console.log("连接正常，可以发送心跳包");
+      //  console.log("连接正常，可以发送心跳包");
       // 可以在此处发送心跳包
       // socket.send("heartbeat");
     } else {
@@ -114,7 +114,7 @@ const reconnect = () => {
   //console.log("尝试重连...");
 
   if (lockReconnect) {
-  //  console.log("重连锁已锁定，取消重连");
+    //  console.log("重连锁已锁定，取消重连");
     return;
   }
 
@@ -126,11 +126,11 @@ const reconnect = () => {
 
   // 设置新的重连定时器
   timeoutnum = setTimeout(function () {
-   // console.log("执行重连...");
+    // console.log("执行重连...");
     // 初始化新的WebSocket连接
     initWebSocket();
     lockReconnect = false;
-  //  console.log("重连完成，释放重连锁");
+    //  console.log("重连完成，释放重连锁");
   }, 1000);
 };
 
@@ -155,7 +155,7 @@ const reset = () => {
  * @param {string} e - 要发送的消息内容
  */
 const sendWebsocket = e => {
- // console.log("发送 WebSocket 消息:", e);
+  // console.log("发送 WebSocket 消息:", e);
   if (socket && socket.readyState === 1) {
     socket.send(e);
   } else {
@@ -169,7 +169,7 @@ const sendWebsocket = e => {
  */
 const webSocketOnError = e => {
   console.error("WebSocket 发生错误:", e);
- // console.log("尝试重新初始化连接...");
+  // console.log("尝试重新初始化连接...");
   initWebSocket();
   reconnect();
 };
@@ -182,7 +182,7 @@ const webSocketOnError = e => {
  * @param {MessageEvent} e - WebSocket 消息事件
  */
 const webSocketOnMessage = e => {
- // console.log("WebSocket 接收到消息:", e.data);
+  // console.log("WebSocket 接收到消息:", e.data);
 
   // 判断是否登录
   //   if (getToken()) {
@@ -211,8 +211,8 @@ const webSocketOnMessage = e => {
  * 触发重连机制
  */
 const closeWebsocket = e => {
-//  console.log("WebSocket 连接已关闭:", e);
- // console.log("触发重连机制...");
+  //  console.log("WebSocket 连接已关闭:", e);
+  // console.log("触发重连机制...");
   reconnect();
 };
 
@@ -222,7 +222,7 @@ const closeWebsocket = e => {
  * 2. 输出连接关闭日志
  */
 const close = () => {
- // console.log("主动关闭 WebSocket 连接");
+  // console.log("主动关闭 WebSocket 连接");
   if (socket) {
     socket.close();
     console.log("WebSocket 连接已关闭:", socket);

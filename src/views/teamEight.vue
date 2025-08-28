@@ -2,7 +2,7 @@
   <div class="main">
     <div class="mainbox">
       <TeamHeader />
-      <VoiceSwitch />
+      <VoiceSwitch @checkbox-change="handleCheckboxChange" />
       <CommonDialog />
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
@@ -113,6 +113,8 @@ export default {
       fontAdjustTimer: null,
       // 记录已调整过的组名
       adjustedGroupNames: new Set(),
+      // 添加标志位，控制默认全选只执行一次
+      hasSetDefaultCheckAll: false,
     };
   },
 
@@ -129,6 +131,12 @@ export default {
 
     // 监听窗口大小变化
     window.addEventListener("resize", this.handleResize);
+
+    // 初始化时设置默认全选状态
+    this.$nextTick(() => {
+      // 等待DOM更新完成后设置默认全选
+      this.setDefaultCheckAll();
+    });
   },
   beforeDestroy() {
     // 清理定时器
@@ -145,8 +153,71 @@ export default {
   },
 
   methods: {
+    // 设置默认全选状态
+    setDefaultCheckAll() {
+      // 如果已经设置过默认全选，则不再设置
+      if (this.hasSetDefaultCheckAll) {
+        console.log("已设置过默认全选，跳过设置");
+        return;
+      }
+
+      console.log("尝试设置默认全选，当前数据:", this.matchList);
+
+      // 检查数据是否已经加载
+      if (!this.matchList || this.matchList.length === 0) {
+        console.log("数据尚未加载，跳过默认全选设置");
+        return;
+      }
+
+      // 过滤出非空数据项
+      const validItems = this.matchList.filter(item => !item.isEmpty);
+      console.log("有效数据项:", validItems);
+
+      // 如果没有有效数据，也跳过设置
+      if (validItems.length === 0) {
+        console.log("没有有效数据项，跳过默认全选设置");
+        return;
+      }
+
+      // 将所有有效项的groups_id添加到checkList中
+      this.checkList = validItems.map(item => item.groups_id);
+
+      // 更新athleteList
+      this.athleteList = [...this.checkList];
+
+      // 更新Vuex中的全选状态
+      if (validItems.length > 0) {
+        this.$store.dispatch("setSelectAllStatus", true);
+      }
+
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+
+      console.log("默认全选设置完成:", this.checkList);
+    },
+
+    //全选
+    handleCheckboxChange(value) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
+      if (value) {
+        // 如果是true，勾选所有checkbox并将groupID存入athleteList
+        this.checkList = this.matchList
+          .filter(item => !item.isEmpty) // 只选择非空数据
+          .map(item => item.groups_id);
+      } else {
+        // 如果是false，取消所有checkbox并清空athleteList
+        this.checkList = [];
+      }
+      // 更新athleteList
+      this.handleCheckedCitiesChange();
+    },
     // 新增方法：点击matchbox时切换对应的checkbox状态
     toggleCheckbox(groupId) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
       const index = this.checkList.indexOf(groupId);
       if (index > -1) {
         // 如果已经选中，则取消选中
@@ -186,6 +257,7 @@ export default {
       this.athleteList = [];
       // 同时清空 checkbox 状态
       this.checkList = [];
+      this.$store.dispatch("setSelectAllStatus", false);
     },
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
@@ -351,6 +423,8 @@ export default {
         // 数据更新后调整字体大小
         this.$nextTick(() => {
           this.adjustGroupNameFontSize();
+          // 设置默认全选状态
+          this.setDefaultCheckAll();
         });
       }, 100); // 100ms 防抖延迟
     },
@@ -384,6 +458,25 @@ export default {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
         console.log("athleteList 更新后:", this.athleteList);
+
+        // 检测athleteList的长度与data的长度是否不同
+        // 过滤掉空数据项，只计算有效数据的长度
+        const validDataLength = this.matchList.filter(item => !item.isEmpty).length;
+
+        // 如果所有有效数据都被选中，则设置全选状态为true
+        if (this.athleteList.length === validDataLength && validDataLength > 0) {
+          // 当所有有效数据都被选中时，设置Vuex状态为true
+          this.$store.dispatch("setSelectAllStatus", true);
+        } else {
+          // 当不是所有有效数据都被选中时，设置Vuex状态为false
+          this.$store.dispatch("setSelectAllStatus", false);
+        }
+
+        // 只有当athleteList有内容时才标记用户已经操作过选择状态
+        // 这样可以确保在首次加载时仍可以设置默认全选
+        if (this.athleteList.length > 0) {
+          this.hasSetDefaultCheckAll = true;
+        }
       });
     },
 

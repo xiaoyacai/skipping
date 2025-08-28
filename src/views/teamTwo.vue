@@ -4,6 +4,7 @@
     :peopleNum="peopleNum "
     :athleteList="athleteList"
     @update-athlete-list="handleUpdateAthleteList"
+    @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
       <!-- 内容 -->
@@ -14,7 +15,7 @@
           </div>
           <div class="markbox" v-if="data[0] && data[0].ranking === 1"></div>
           <div class="markbox2" v-if="data[1] && data[1].ranking === 1"></div>
-          <div class="matchbox1" >
+          <div class="matchbox1">
             <div class="right">
               <div class="topbox">
                 <div>
@@ -134,10 +135,102 @@ export default {
       athleteList: [],
       checked: false,
       checked2: false,
+      // 添加标志位，控制默认全选只执行一次
+      hasSetDefaultCheckAll: false,
     };
   },
   mounted() {},
   methods: {
+    // 设置默认全选状态
+    setDefaultCheckAll() {
+      // 如果已经设置过默认全选，则不再设置
+      if (this.hasSetDefaultCheckAll) {
+        console.log("已设置过默认全选，跳过设置");
+        return;
+      }
+
+      console.log("尝试设置默认全选，当前数据:", this.data);
+
+      // 检查数据是否已经加载
+      if (!this.data || this.data.length < 2) {
+        console.log("数据尚未加载，跳过默认全选设置");
+        return;
+      }
+
+      // 检查是否有有效数据（至少有一个非空数据）
+      const hasValidData = this.data.some(item => item.groups_id > 0);
+      if (!hasValidData) {
+        console.log("没有有效数据项，跳过默认全选设置");
+        return;
+      }
+
+      // 设置两个checkbox为选中状态
+      this.checked = true;
+      this.checked2 = true;
+
+      // 将两个groupId添加到athleteList中（避免重复添加）
+      const groupId1 = this.data[0].groups_id;
+      const groupId2 = this.data[1].groups_id;
+
+      // 清空并重新设置athleteList
+      this.athleteList = [];
+
+      if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+        this.athleteList.push(groupId1);
+      }
+      if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+        this.athleteList.push(groupId2);
+      }
+
+      // 更新Vuex中的全选状态
+      this.$store.dispatch("setSelectAllStatus", true);
+
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+
+      console.log("默认全选设置完成:", this.athleteList);
+    },
+
+    //全选
+    handleCheckboxChangeInParent(value) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
+      if (value) {
+        // 如果是true，则勾选当前页面的所有选择框
+        this.checked = true;
+        this.checked2 = true;
+
+        // 将两个groupId添加到athleteList中（避免重复添加）
+        const groupId1 = this.data[0].groups_id;
+        const groupId2 = this.data[1].groups_id;
+
+        // 清空并重新设置athleteList，确保数据一致性
+        this.athleteList = [];
+
+        if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+          this.athleteList.push(groupId1);
+        }
+        if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+          this.athleteList.push(groupId2);
+        }
+      } else {
+        // 如果是false，则取消勾选当前页面的所有选择框
+        this.checked = false;
+        this.checked2 = false;
+
+        // 清空athleteList
+        this.athleteList = [];
+      }
+
+      // 更新Vuex中的全选状态
+      if (this.athleteList.length === 2) {
+        this.$store.dispatch("setSelectAllStatus", true);
+      } else {
+        this.$store.dispatch("setSelectAllStatus", false);
+      }
+    },
+
     // 新增：处理 athleteList 更新
     handleUpdateAthleteList(newAthleteList) {
       // 清空 athleteList
@@ -145,6 +238,7 @@ export default {
       // 同时清空 checkbox 状态
       this.checked = false;
       this.checked2 = false;
+      this.$store.dispatch("setSelectAllStatus", false);
     },
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
@@ -213,6 +307,12 @@ export default {
       }
       // 数据加载完成后，隐藏loading
       this.loading = false;
+
+      // 数据更新后设置默认全选状态
+      this.$nextTick(() => {
+        console.log("数据更新完成，准备设置默认全选");
+        this.setDefaultCheckAll();
+      });
     },
 
     // 处理选择框变化
@@ -230,6 +330,30 @@ export default {
         }
       }
       console.log("athleteList 更新后:", this.athleteList);
+
+      // 检查是否所有项目都被选中，更新全选状态
+      // 在teamTwo.vue中，有效数据项数量为2
+      const validDataLength = 2;
+
+      // 如果所有有效数据都被选中，则设置全选状态为true
+      if (this.athleteList.length === validDataLength) {
+        // 当所有有效数据都被选中时，设置Vuex状态为true
+        this.$store.dispatch("setSelectAllStatus", true);
+        // 同步更新checkbox状态
+        this.checked = this.data[0] && this.athleteList.includes(this.data[0].groups_id);
+        this.checked2 = this.data[1] && this.athleteList.includes(this.data[1].groups_id);
+      } else {
+        // 当不是所有有效数据都被选中时，设置Vuex状态为false
+        this.$store.dispatch("setSelectAllStatus", false);
+        // 同步更新checkbox状态
+        this.checked = this.data[0] && this.athleteList.includes(this.data[0].groups_id);
+        this.checked2 = this.data[1] && this.athleteList.includes(this.data[1].groups_id);
+      }
+
+      // 标记用户已经操作过选择状态
+      if (this.athleteList.length > 0) {
+        this.hasSetDefaultCheckAll = true;
+      }
     },
   },
 };

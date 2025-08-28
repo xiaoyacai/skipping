@@ -2,7 +2,7 @@
 <template>
   <div class="main">
     <TeamHeader />
-    <VoiceSwitch />
+    <VoiceSwitch @checkbox-change="handleCheckboxChange"  />
     <CommonDialog />
     <slot name="views"></slot>
     <OperateBox :athleteList="athleteList" @clear-athlete-list="clearAthleteList" />
@@ -17,6 +17,7 @@ import OperateBox from "./OperateBox.vue";
 import CommonDialog from "./CommonDialog.vue";
 import websocket from "../utils/websocket";
 import { mapState } from "vuex";
+import { chain } from "lodash";
 export default {
   name: "MatchList",
   components: {
@@ -30,6 +31,7 @@ export default {
     ...mapState(["language"]),
   },
   props: {
+
     peopleNum: {
       type: Number,
       default: 2, // 默认值为2
@@ -45,6 +47,7 @@ export default {
       wsUpdateTimer: null, // 添加防抖定时器
       newTableDta: [], // 初始化空数据
       loading: true, // 用于控制加载状态
+      choose: false, // 添加全选状态属性
     };
   },
   mounted() {
@@ -69,28 +72,17 @@ export default {
   },
 
   methods: {
-    // 创建空数据的方法
-    createEmptyData() {
-      const emptyData = [];
-      for (let i = 0; i < this.peopleNum; i++) {
-        emptyData.push({
-          groups_id: i + 1,
-          name: this.language !== 1 ? "No Date" : "无数据",
-          group_name: "",
-          jump_time: "00:00.00",
-          cal: 0,
-          status: "",
-          device_online: 0,
-          jump_times: 0,
-          project: "",
-          number: 0,
-          list: [],
-          isEmpty: true,
-          ranking: 0,
-          rankingClass: "",
-        });
-      }
-      return emptyData;
+    handleCheckboxChange(checked) {
+      // 更新choose属性，同步全选checkbox的状态
+      this.choose = checked;
+      // 通知父组件checkbox状态已改变
+      this.$emit("checkbox-change", checked);
+    },
+    
+    // 处理全选状态变更
+    handleSelectAllChanged(status) {
+      // 更新choose属性，控制全选checkbox的状态
+      this.choose = status;
     },
 
     // 修改：通过事件通知父组件清空 athleteList

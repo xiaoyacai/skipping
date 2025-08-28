@@ -66,11 +66,21 @@
         </svg>
       </div>
     </div>
+    <div class="choose">
+      <span v-if="$store.state.language === 1 ">Select athletes</span>
+      <span v-else>选择运动员 :</span>
+      <el-checkbox class="check-box" v-model="selectAllStatus" @change="handleChange"></el-checkbox>
+    </div>
   </div>
 </template>
 
 <script>
+import { mapState, mapMutations } from "vuex";
 export default {
+  computed: {
+    ...mapState(["selectAllStatus"]),
+  },
+
   data() {
     return {
       language: 0, // 0: 中文, 1: 英文
@@ -79,7 +89,10 @@ export default {
       isPlaying: false,
     };
   },
+
   methods: {
+    ...mapMutations(["SET_SELECT_ALL_STATUS"]),
+
     onPlay() {
       this.isPlaying = true;
     },
@@ -105,14 +118,39 @@ export default {
     onEnded() {
       this.isPlaying = false;
     },
+
+    handleChange(value) {
+      // 更新Vuex状态
+      this.SET_SELECT_ALL_STATUS(value);
+      // 将checkbox状态传递给父组件
+      this.$emit("checkbox-change", value);
+    },
   },
 };
 </script>
 
 <!-- 样式部分保持不变 -->
 <style scoped>
+.check-box ::v-deep .el-checkbox__inner {
+  background-color: #fff !important;
+  border-color: #dcdfe6 !important;
+  width: 25px !important;
+  height: 25px !important;
+  margin-top: 3px !important;
+}
+.check-box ::v-deep .el-checkbox__inner::after {
+  width: 7px !important; /* 增大宽度 */
+  height: 15px !important; /* 增大高度 */
+  left: 9px !important; /* 调整水平位置 */
+  top: 2px !important; /* 调整垂直位置 */
+}
+.check-box ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: #409EFF !important; /* 选中时的背景色 */
+  border-color: #409EFF !important;
+}
 .setbox {
-  width: 86%;
+  width: 90%;
+  align-items: center;
   display: flex;
   justify-content: space-between;
   box-sizing: border-box;
@@ -120,9 +158,17 @@ export default {
   position: absolute;
   font-weight: 500;
   font-size: 24px;
-  top: 10%;
+  top: 9%;
 }
-
+.choose {
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+.choose span {
+  line-height: 20px;
+  margin-right: 10px;
+}
 .voiceText {
   margin-right: 10px;
   color: #fff;
@@ -187,3 +233,4 @@ export default {
   }
 }
 </style>
+

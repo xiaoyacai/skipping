@@ -3,7 +3,7 @@
     <div class="logbox" :style="{ filter: isOnline == false ? 'grayscale(100%)' : '' }"></div>
     <div class="teambox1">{{ teamNo }}</div>
     <div class="titlebox">
-      <div class="headbox">{{ localTitle }}</div>
+      <div class="headbox">{{ localTitle || title }}</div>
     </div>
     <div class="teambox2">{{ groupNames }}</div>
     <div class="listbox">
@@ -45,7 +45,21 @@ export default {
       default: "",
     },
   },
+  watch: {
+    // 监听title属性变化，及时更新localTitle
+    title: {
+      handler(newTitle) {
+        if (!this.localTitle && newTitle) {
+          this.localTitle = newTitle;
+        }
+      },
+      immediate: true
+    }
+  },
   mounted() {
+    // 初始化标题，优先使用localTitle，如果没有则使用props传入的title
+    this.localTitle = this.title || "";
+    
     // 初始化 lastOnlineStatus 为 Vuex 中的当前状态
     this.lastOnlineStatus = this.isOnline;
 
@@ -53,6 +67,7 @@ export default {
     this.handleWebSocketMessage = event => {
       try {
         const data = event.detail.data;
+        // 如果WebSocket传来新的标题，则更新localTitle
         if (data.competition_set?.name && data.competition_set.name !== this.title) {
           this.localTitle = data.competition_set.name;
         }

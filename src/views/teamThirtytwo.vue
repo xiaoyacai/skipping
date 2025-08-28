@@ -4,6 +4,7 @@
     @data-updated="handleDataUpdated"
     :athleteList="athleteList"
     @update-athlete-list="handleUpdateAthleteList"
+    @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
       <div class="timebox">{{ time }}</div>
@@ -52,10 +53,56 @@ export default {
       data: this.createEmptyData(), // 初始化空数据
       athleteList: [],
       checkList: [],
+      // 添加标志位，控制默认全选只执行一次
+      hasSetDefaultCheckAll: false,
     };
   },
 
   methods: {
+    // 设置默认全选状态
+    setDefaultCheckAll() {
+      // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
+      if (this.hasSetDefaultCheckAll || this.athleteList.length > 0) {
+        return;
+      }
+
+      // 过滤出非空数据项
+      const validItems = this.data.filter(item => !item.isEmpty);
+
+      // 将所有有效项的groups_id添加到checkList中
+      this.checkList = validItems.map(item => item.groups_id);
+
+      // 更新athleteList
+      this.athleteList = [...this.checkList];
+
+      // 更新Vuex中的全选状态
+      if (validItems.length > 0) {
+        this.$store.dispatch("setSelectAllStatus", true);
+      }
+
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+
+      console.log("默认全选设置完成:", this.checkList);
+    },
+
+    //全选
+    handleCheckboxChangeInParent(value) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
+      if (value) {
+        // 如果是true，勾选所有checkbox并将groupID存入athleteList
+        this.checkList = this.data
+          .filter(item => !item.isEmpty) // 只选择非空数据
+          .map(item => item.groups_id);
+      } else {
+        // 如果是false，取消所有checkbox并清空athleteList
+        this.checkList = [];
+      }
+      // 更新athleteList
+      this.handleCheckedCitiesChange();
+    },
     // 创建空数据的方法
     createEmptyData() {
       const emptyData = [];
@@ -85,6 +132,7 @@ export default {
       this.athleteList = newAthleteList;
       // 同时清空 checkbox 状态
       this.checkList = [];
+      this.$store.dispatch("setSelectAllStatus", false);
     },
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
@@ -127,15 +175,39 @@ export default {
       this.loading = false;
       //  console.log(this.data);
       this.time = this.data[0].jump_time;
+
+      // 数据更新后设置默认全选状态
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+      });
     },
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
         console.log("athleteList 更新后:", this.athleteList);
+
+        // 检测athleteList的长度与data的长度是否不同
+        // 过滤掉空数据项，只计算有效数据的长度
+        const validDataLength = this.data.filter(item => !item.isEmpty).length;
+
+        // 如果所有有效数据都被选中，则设置全选状态为true
+        if (this.athleteList.length === validDataLength && validDataLength > 0) {
+          // 当所有有效数据都被选中时，设置Vuex状态为true
+          this.$store.dispatch("setSelectAllStatus", true);
+        } else {
+          // 当不是所有有效数据都被选中时，设置Vuex状态为false
+          this.$store.dispatch("setSelectAllStatus", false);
+        }
+
+        // 标记用户已经操作过选择状态
+        this.hasSetDefaultCheckAll = true;
       });
     },
     // 新增方法：点击matchbox时切换对应的checkbox状态
     toggleCheckbox(groupId) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
       const index = this.checkList.indexOf(groupId);
       if (index > -1) {
         // 如果已经选中，则取消选中

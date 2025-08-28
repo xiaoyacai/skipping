@@ -16,6 +16,7 @@ export default new Vuex.Store({
     competeTeamSelectedNumber: "",
     isOnline: false, // 设备在线状态
     competitionParams: null,
+    selectAllStatus: true, // 新添加的状态值，默认为true
 
   },
   mutations: {
@@ -51,6 +52,9 @@ export default new Vuex.Store({
     SET_COMPETITION_PARAMS(state, params) {
       state.competitionParams = params;
     },
+    SET_SELECT_ALL_STATUS(state, status) { // 完善mutation实现
+      state.selectAllStatus = status;
+    },
 
   },
   actions: {
@@ -60,11 +64,15 @@ export default new Vuex.Store({
     setCompetitionParams({ commit }, params) {
       commit("SET_COMPETITION_PARAMS", params);
     },
+    setSelectAllStatus({ commit }, status) { // 完善action实现
+      commit("SET_SELECT_ALL_STATUS", status);
+    },
 
 
   },
   getters: {
     isOnline: state => state.isOnline,
+    selectAllStatus: state => state.selectAllStatus, // 新添加的getter
   },
 
   modules: {},

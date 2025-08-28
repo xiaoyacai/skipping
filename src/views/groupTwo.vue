@@ -219,6 +219,7 @@ export default {
       // 同时清空 checkbox 状态
       this.checked1 = false;
       this.checked2 = false;
+      this.$store.dispatch("setSelectAllStatus", false);
     },
   },
 };
