@@ -552,8 +552,9 @@ export default {
 
         // 检查目标路由是否有效
         if (!targetRoute) {
-          throw new Error("无法确定目标路由");
-        }
+          const errorMsg = this.language == 1 ? "Unable to determine target route" : "无法确定目标路由";
+          throw new Error(errorMsg);
+        } 
         // 检查目标路由是否与当前路由相同
         if (this.$route.path === targetRoute) {
           this.loading = false;

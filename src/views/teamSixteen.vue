@@ -75,25 +75,25 @@ export default {
     setDefaultCheckAll() {
       // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
       if (this.hasSetDefaultCheckAll) {
-        console.log("已设置过默认全选或用户已有操作，跳过设置");
+      //  console.log("已设置过默认全选或用户已有操作，跳过设置");
         return;
       }
 
-      console.log("尝试设置默认全选，当前数据:", this.data);
+    ///  console.log("尝试设置默认全选，当前数据:", this.data);
 
       // 检查数据是否已经加载
       if (!this.data || this.data.length === 0) {
-        console.log("数据尚未加载，跳过默认全选设置");
+       // console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 过滤出非空数据项
       const validItems = this.data.filter(item => !item.isEmpty);
-      console.log("有效数据项:", validItems);
+     // console.log("有效数据项:", validItems);
 
       // 如果没有有效数据，也跳过设置
       if (validItems.length === 0) {
-        console.log("没有有效数据项，跳过默认全选设置");
+     //   console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
@@ -109,7 +109,7 @@ export default {
       }
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
-      console.log("默认全选设置完成:", this.checkList);
+    //  console.log("默认全选设置完成:", this.checkList);
     },
     //全选
     handleCheckboxChangeInParent(value) {

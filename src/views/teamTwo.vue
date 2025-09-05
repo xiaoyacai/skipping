@@ -38,17 +38,7 @@
                   @change="(val) => handleCheckedChange(val, data[0].groups_id)"
                 ></el-checkbox>
 
-                <marquee
-                  class="marqueebox1"
-                  behavior="scroll"
-                  direction="left"
-                  scrollamount="4"
-                  width="200px"
-                >
-                  {{
-                  data[0].group_name }}
-                </marquee>
-                <div></div>
+                <ScrollText class="marqueebox1" :text="data[0].group_name" :speed="50" />
               </div>
             </div>
             <div class="left">{{ data[0].name }}</div>
@@ -74,16 +64,7 @@
                 <div class="tipsbox">{{ data[1].cal }}</div>
               </div>
               <div class="bottombox">
-                <marquee
-                  class="marqueebox2"
-                  behavior="scroll"
-                  direction="left"
-                  scrollamount="4"
-                  width="200px"
-                >
-                  {{
-                  data[1].group_name }}
-                </marquee>
+                <ScrollText class="marqueebox2" :text="data[1].group_name" :speed="50" />
                 <div>
                   <el-checkbox
                     class="large-checkbox"
@@ -102,9 +83,11 @@
 
 <script>
 import MatchList from "../components/MatchList.vue";
+import ScrollText from "../components/ScrollText.vue";
 export default {
   components: {
     MatchList,
+    ScrollText,
   },
   data() {
     return {
@@ -145,22 +128,22 @@ export default {
     setDefaultCheckAll() {
       // 如果已经设置过默认全选，则不再设置
       if (this.hasSetDefaultCheckAll) {
-        console.log("已设置过默认全选，跳过设置");
+        //   console.log("已设置过默认全选，跳过设置");
         return;
       }
 
-      console.log("尝试设置默认全选，当前数据:", this.data);
+      //  console.log("尝试设置默认全选，当前数据:", this.data);
 
       // 检查数据是否已经加载
       if (!this.data || this.data.length < 2) {
-        console.log("数据尚未加载，跳过默认全选设置");
+        //  console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 检查是否有有效数据（至少有一个非空数据）
       const hasValidData = this.data.some(item => item.groups_id > 0);
       if (!hasValidData) {
-        console.log("没有有效数据项，跳过默认全选设置");
+        //   console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
@@ -188,7 +171,7 @@ export default {
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
 
-      console.log("默认全选设置完成:", this.athleteList);
+      //     console.log("默认全选设置完成:", this.athleteList);
     },
 
     //全选
@@ -310,7 +293,7 @@ export default {
 
       // 数据更新后设置默认全选状态
       this.$nextTick(() => {
-        console.log("数据更新完成，准备设置默认全选");
+        //   console.log("数据更新完成，准备设置默认全选");
         this.setDefaultCheckAll();
       });
     },

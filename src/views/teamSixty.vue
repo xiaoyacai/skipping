@@ -44,11 +44,11 @@ export default {
     MatchList,
   },
   mounted() {
-    console.log("teamSixty.vue 组件挂载");
+ //   console.log("teamSixty.vue 组件挂载");
     // 初始化时设置默认全选状态
     this.$nextTick(() => {
       // 等待DOM更新完成后设置默认全选
-      console.log("组件挂载完成，尝试设置默认全选");
+    //  console.log("组件挂载完成，尝试设置默认全选");
       this.setDefaultCheckAll();
     });
   },
@@ -95,7 +95,7 @@ export default {
       }
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
-      console.log("默认全选设置完成:", this.checkList);
+ //     console.log("默认全选设置完成:", this.checkList);
     },
     //全选
     handleCheckboxChangeInParent(value) {
@@ -193,7 +193,7 @@ export default {
 
       // 数据更新后设置默认全选状态
       this.$nextTick(() => {
-        console.log("数据更新完成，准备设置默认全选");
+     //   console.log("数据更新完成，准备设置默认全选");
         this.setDefaultCheckAll();
       });
     },

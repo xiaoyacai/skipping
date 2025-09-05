@@ -9,7 +9,7 @@
     ></audio>
     <div>
       <span class="voiceText" v-if="$store.state.language === 1 ">Voice Announcements</span>
-      <span v-else class="voiceText">语音播报</span>
+      <span v-else class="voiceText">语音播报 :</span>
       <div class="play-icon-wrapper" @click="playAudio">
         <!-- 播放图标（静止小喇叭） -->
         <svg
@@ -145,8 +145,8 @@ export default {
   top: 2px !important; /* 调整垂直位置 */
 }
 .check-box ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
-  background-color: #409EFF !important; /* 选中时的背景色 */
-  border-color: #409EFF !important;
+  background-color: #e0b219 !important; /* 选中时的背景色 */
+  border-color: #40a0ff00 !important;
 }
 .setbox {
   width: 90%;
@@ -170,7 +170,7 @@ export default {
   margin-right: 10px;
 }
 .voiceText {
-  margin-right: 10px;
+
   color: #fff;
 }
 

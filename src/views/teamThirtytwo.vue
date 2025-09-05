@@ -83,7 +83,7 @@ export default {
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
 
-      console.log("默认全选设置完成:", this.checkList);
+      // console.log("默认全选设置完成:", this.checkList);
     },
 
     //全选
@@ -158,7 +158,7 @@ export default {
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
       } else if (numberStr.length >= 3) {
-        adjustedFontSize = baseFontSize * 0.9; // 3位数字缩小40%
+        adjustedFontSize = baseFontSize * 1; // 3位数字缩小40%
       }
 
       // 确保字体大小不会太小
@@ -324,7 +324,7 @@ export default {
   background: url("../assets/PC-thirtytwoIcon.png");
   // border: 1px solid #999;
   // margin-top: 10px;
-  padding: 5px 15px;
+  padding: 5px 15px 10px;
   box-sizing: border-box;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -385,6 +385,7 @@ export default {
 .depletebox {
 }
 .numbox {
+  height: 80%;
   // flex: 1;
   display: flex;
   justify-content: center;
