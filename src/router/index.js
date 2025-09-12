@@ -38,14 +38,13 @@ const routes = [
     name: "competeGrouptwo",
     component: () => import("../views/competeGrouptwo.vue"),
   },
- 
+
   // 4人团体赛比赛表格
   {
     path: "/competeGroupfour",
     name: "competeGroupfour",
     component: () => import("../views/competeGroupfour.vue"),
   },
-
 
   // 两人团体赛(单个)
   {
@@ -70,6 +69,12 @@ const routes = [
     path: "/teamSixteen",
     name: "teamSixteen",
     component: () => import("../views/teamSixteen.vue"),
+  },
+  // 16人团体赛大屏显示
+  {
+    path: "/teamSixteenBigScreen",
+    name: "teamSixteenBigScreen",
+    component: () => import("../views/TeamSixteenBigScreen.vue"),
   },
   // 32人团体赛(单个)
   {

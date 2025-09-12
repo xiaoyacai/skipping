@@ -2,7 +2,7 @@
 <template>
   <div class="main">
     <TeamHeader />
-    <VoiceSwitch @checkbox-change="handleCheckboxChange"  />
+    <VoiceSwitch @checkbox-change="handleCheckboxChange" />
     <CommonDialog />
     <slot name="views"></slot>
     <OperateBox :athleteList="athleteList" @clear-athlete-list="clearAthleteList" />
@@ -17,7 +17,7 @@ import OperateBox from "./OperateBox.vue";
 import CommonDialog from "./CommonDialog.vue";
 import websocket from "../utils/websocket";
 import { mapState } from "vuex";
-import { chain } from "lodash";
+
 export default {
   name: "MatchList",
   components: {
@@ -31,7 +31,6 @@ export default {
     ...mapState(["language"]),
   },
   props: {
-
     peopleNum: {
       type: Number,
       default: 2, // 默认值为2
@@ -78,7 +77,7 @@ export default {
       // 通知父组件checkbox状态已改变
       this.$emit("checkbox-change", checked);
     },
-    
+
     // 处理全选状态变更
     handleSelectAllChanged(status) {
       // 更新choose属性，控制全选checkbox的状态

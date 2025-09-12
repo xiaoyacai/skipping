@@ -7,6 +7,9 @@
     @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
+      <div class="fullscreen-button-container">
+        <button class="fullscreen-button" @click="showOnBigScreen">在大屏展示</button>
+      </div>
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in data" :key="index">
@@ -46,7 +49,7 @@
   </MatchList>
 </template>
   
-  <script>
+<script>
 import MatchList from "../components/MatchList.vue";
 export default {
   components: {
@@ -60,6 +63,8 @@ export default {
       checkList: [],
       // 添加标志位，控制默认全选只执行一次
       hasSetDefaultCheckAll: false,
+      // 大屏窗口引用
+      bigScreenWindow: null,
     };
   },
   mounted() {
@@ -68,6 +73,19 @@ export default {
       // 等待DOM更新完成后设置默认全选
       this.setDefaultCheckAll();
     });
+
+    // 监听来自大屏窗口的请求
+    window.addEventListener("message", this.handleMessage);
+  },
+
+  beforeDestroy() {
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 关闭大屏窗口
+    if (this.bigScreenWindow && !this.bigScreenWindow.closed) {
+      this.bigScreenWindow.close();
+    }
   },
 
   methods: {
@@ -75,25 +93,25 @@ export default {
     setDefaultCheckAll() {
       // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
       if (this.hasSetDefaultCheckAll) {
-      //  console.log("已设置过默认全选或用户已有操作，跳过设置");
+        //  console.log("已设置过默认全选或用户已有操作，跳过设置");
         return;
       }
 
-    ///  console.log("尝试设置默认全选，当前数据:", this.data);
+      ///  console.log("尝试设置默认全选，当前数据:", this.data);
 
       // 检查数据是否已经加载
       if (!this.data || this.data.length === 0) {
-       // console.log("数据尚未加载，跳过默认全选设置");
+        // console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 过滤出非空数据项
       const validItems = this.data.filter(item => !item.isEmpty);
-     // console.log("有效数据项:", validItems);
+      // console.log("有效数据项:", validItems);
 
       // 如果没有有效数据，也跳过设置
       if (validItems.length === 0) {
-     //   console.log("没有有效数据项，跳过默认全选设置");
+        //   console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
@@ -109,7 +127,7 @@ export default {
       }
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
-    //  console.log("默认全选设置完成:", this.checkList);
+      //  console.log("默认全选设置完成:", this.checkList);
     },
     //全选
     handleCheckboxChangeInParent(value) {
@@ -248,6 +266,9 @@ export default {
       // 数据更新后设置默认全选状态
       this.setDefaultCheckAll();
       //  console.log(this.data)
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
@@ -274,10 +295,70 @@ export default {
         }
       });
     },
+
+    // 在大屏上展示内容
+    showOnBigScreen() {
+      // 如果大屏窗口已经打开，则聚焦到该窗口
+      if (this.bigScreenWindow && !this.bigScreenWindow.closed) {
+        this.bigScreenWindow.focus();
+        this.updateBigScreenData();
+        return;
+      }
+
+      // 打开新的大屏窗口
+      const routeData = this.$router.resolve({ name: "teamSixteenBigScreen" });
+      this.bigScreenWindow = window.open(routeData.href, "_blank", "fullscreen=yes");
+
+      // 等待窗口加载完成后发送初始数据
+      setTimeout(() => {
+        this.updateBigScreenData();
+      }, 1000);
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      if (this.bigScreenWindow && !this.bigScreenWindow.closed) {
+        this.bigScreenWindow.postMessage(
+          {
+            type: "UPDATE_TEAM_SIXTEEN_DATA",
+            data: this.data,
+          },
+          "*",
+        );
+      }
+    },
+
+    // 处理来自其他窗口的消息
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_TEAM_SIXTEEN_DATA") {
+        this.updateBigScreenData();
+      }
+    },
   },
 };
 </script>
-  <style scoped>
+<style scoped>
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
+
 .el-checkbox .el-checkbox__inner {
   width: 18px;
   height: 18px;
