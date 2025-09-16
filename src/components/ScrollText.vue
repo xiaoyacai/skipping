@@ -57,9 +57,11 @@ export default {
 .scroll-text {
   display: inline-block;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 30px;
-  color: #ffffff;
+  color: #19e6ff;
+  /* 亮蓝色 */
+  font-weight: 500;
 }
 </style>
   

@@ -77,6 +77,7 @@ export default {
       audioName: "",
       activeButton: [0, 1, 0, 0, 0, 0],
       confirmDialogVisible: true,
+      restList: [],
     };
   },
 
@@ -104,6 +105,14 @@ export default {
           if (data.competitions && data.competitions.number) {
             this.$store.commit("SET_COMPETE_TEAM_SELECTED_NUMBER", data.competitions.number);
           }
+
+          // 如果data.data存在且为数组，提取所有groups_id并发送给后端
+          if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+            // 提取所有groups_id
+            const groupsIdList = data.data.map(item => item.groups_id).filter(id => id !== undefined);
+            this.restList = groupsIdList;
+          }
+
           break;
         case "result":
           if (data.result === "error") {
@@ -143,6 +152,7 @@ export default {
                     const confirmMessage = {
                       type: "start",
                       Compulsory: 1,
+                      idlist: this.athleteList,
                     };
                     const msg = JSON.stringify(confirmMessage);
 
@@ -277,20 +287,26 @@ export default {
       if (this.activeButton[index] === 0) {
         return;
       }
+
+      // 先声明message对象
+      const message = { type };
+
       // 特殊处理：点击复位按钮时停止音频（而不是暂停）
       if (type === "reset") {
-        this.$emit("clear-athlete-list");
         if (this.$refs.audioElement && this.isPlay) {
           this.$refs.audioElement.pause();
           this.$refs.audioElement.currentTime = 0; // 重置到开头
           this.isPlay = false;
         }
+
+        //发送restList数组给后端;
+        if (this.restList && this.restList.length > 0) {
+          message.idlist = this.restList;
+        }
       }
-      const message = { type };
+
       // 特殊处理：点击确认按钮时播放确认音频
       if (type === "confirm") {
-        // 触发事件通知父组件清空 athleteList
-        this.$emit("clear-athlete-list");
         this.playConfirmAudio();
       }
       if (type === "add" || type === "minus") {

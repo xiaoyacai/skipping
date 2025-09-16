@@ -3,7 +3,7 @@
     :peopleNum="60"
     @data-updated="handleDataUpdated"
     :athleteList="athleteList"
-    @update-athlete-list="handleUpdateAthleteList"
+   
     @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
@@ -150,14 +150,7 @@ export default {
       // 触发change事件更新athleteList
       this.handleCheckedCitiesChange();
     },
-    // 新增：处理 athleteList 更新
-    handleUpdateAthleteList(newAthleteList) {
-      // 清空 athleteList
-      this.athleteList = newAthleteList;
-      // 同时清空 checkbox 状态
-      this.checkList = [];
-      this.$store.dispatch("setSelectAllStatus", false);
-    },
+    
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));

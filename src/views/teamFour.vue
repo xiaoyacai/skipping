@@ -64,7 +64,7 @@
         </el-checkbox-group>
       </div>
 
-      <OperateBox :athleteList="athleteList" @clear-athlete-list="handleUpdateAthleteList" />
+      <OperateBox :athleteList="athleteList" />
     </div>
   </div>
 </template>
@@ -149,22 +149,22 @@ export default {
         // console.log("已设置过默认全选，跳过设置");
         return;
       }
-      
-     // console.log("尝试设置默认全选，当前数据:", this.newTableDta);
+
+      // console.log("尝试设置默认全选，当前数据:", this.newTableDta);
 
       // 检查数据是否已经加载
       if (!this.newTableDta || this.newTableDta.length === 0) {
-      //  console.log("数据尚未加载，跳过默认全选设置");
+        //  console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 过滤出非空数据项
       const validItems = this.newTableDta.filter(item => !item.isEmpty);
-    //  console.log("有效数据项:", validItems);
+      //  console.log("有效数据项:", validItems);
 
       // 如果没有有效数据，也跳过设置
       if (validItems.length === 0) {
-      //  console.log("没有有效数据项，跳过默认全选设置");
+        //  console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
@@ -180,7 +180,7 @@ export default {
       }
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
-   //   console.log("默认全选设置完成:", this.checkList);
+      //   console.log("默认全选设置完成:", this.checkList);
     },
     //全选
     handleCheckboxChange(value) {
@@ -237,12 +237,7 @@ export default {
       }
       return emptyData;
     },
-    handleUpdateAthleteList() {
-      // 清空 athleteList
-      this.athleteList = [];
-      // 同时清空 checkbox 状态
-      this.checkList = [];this.$store.dispatch("setSelectAllStatus", false);
-    },
+
     // 添加动态字体大小方法
     getDynamicFontSize,
 
@@ -278,7 +273,7 @@ export default {
       }
 
       // 确保字体大小不会太小
-      adjustedFontSize = Math.max(adjustedFontSize, 20);
+      adjustedFontSize = Math.max(adjustedFontSize, 60);
 
       return {
         fontSize: `${adjustedFontSize}px`,
@@ -437,7 +432,7 @@ export default {
           // 当不是所有有效数据都被选中时，设置Vuex状态为false
           this.$store.dispatch("setSelectAllStatus", false);
         }
-        
+
         // 只有当athleteList有内容时才标记用户已经操作过选择状态
         // 这样可以确保在首次加载时仍可以设置默认全选
         if (this.athleteList.length > 0) {

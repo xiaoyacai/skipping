@@ -114,7 +114,7 @@ export default {
 
         let arr = data.data.map(item => ({ ...item, isEmpty: false }));
 
-        // 只取前4条数据
+        // 只取前几条数据
         arr = arr.slice(0, this.peopleNum);
         arr = arr.map(item => {
           // 处理cal字段：保留两位小数

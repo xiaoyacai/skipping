@@ -3,7 +3,6 @@
     @data-updated="handleDataUpdated"
     :peopleNum="peopleNum "
     :athleteList="athleteList"
-    @update-athlete-list="handleUpdateAthleteList"
     @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
@@ -15,7 +14,7 @@
           </div>
           <div class="markbox" v-if="data[0] && data[0].ranking === 1"></div>
           <div class="markbox2" v-if="data[1] && data[1].ranking === 1"></div>
-          <div class="matchbox1">
+          <div class="matchbox1" @click="(e) => toggleCheckbox(1, e)">
             <div class="right">
               <div class="topbox">
                 <div>
@@ -46,7 +45,7 @@
           <div class="vsbox">
             <div class="tipbox"></div>
           </div>
-          <div class="matchbox2">
+          <div class="matchbox2" @click="(e) => toggleCheckbox(2, e)">
             <div class="left1">{{ data[1].name }}</div>
             <div class="right">
               <div class="topbox1">
@@ -214,15 +213,6 @@ export default {
       }
     },
 
-    // 新增：处理 athleteList 更新
-    handleUpdateAthleteList(newAthleteList) {
-      // 清空 athleteList
-      this.athleteList = newAthleteList;
-      // 同时清空 checkbox 状态
-      this.checked = false;
-      this.checked2 = false;
-      this.$store.dispatch("setSelectAllStatus", false);
-    },
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
@@ -338,6 +328,18 @@ export default {
         this.hasSetDefaultCheckAll = true;
       }
     },
+    toggleCheckbox(groupNumber, e) {
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+      if (e.target.closest(".large-checkbox")) return; // 点击的是checkbox，不做处理
+      if (groupNumber === 1) {
+        this.checked = !this.checked;
+        this.handleCheckedChange(this.checked, this.data[0].groups_id);
+      } else if (groupNumber === 2) {
+        this.checked2 = !this.checked2;
+        this.handleCheckedChange(this.checked2, this.data[1].groups_id);
+      }
+    },
   },
 };
 </script>
@@ -419,6 +421,7 @@ export default {
 }
 
 .matchbox1 {
+  cursor: pointer;
   // width: 580px;
   width: 620px;
   height: 560px;
@@ -434,6 +437,7 @@ export default {
 }
 
 .matchbox2 {
+  cursor: pointer;
   // width: 580px;
   width: 620px;
   height: 560px;

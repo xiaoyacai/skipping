@@ -32,19 +32,7 @@ const routes = [
     name: "competeTeamTbale",
     component: () => import("../views/competeTeamTable.vue"),
   },
-  // 2人团体赛比赛表格
-  {
-    path: "/competeGrouptwo",
-    name: "competeGrouptwo",
-    component: () => import("../views/competeGrouptwo.vue"),
-  },
-
-  // 4人团体赛比赛表格
-  {
-    path: "/competeGroupfour",
-    name: "competeGroupfour",
-    component: () => import("../views/competeGroupfour.vue"),
-  },
+ 
 
   // 两人团体赛(单个)
   {

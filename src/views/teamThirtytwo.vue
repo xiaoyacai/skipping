@@ -3,7 +3,6 @@
     :peopleNum="32"
     @data-updated="handleDataUpdated"
     :athleteList="athleteList"
-    @update-athlete-list="handleUpdateAthleteList"
     @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
@@ -126,14 +125,7 @@ export default {
       }
       return emptyData;
     },
-    // 新增：处理 athleteList 更新
-    handleUpdateAthleteList(newAthleteList) {
-      // 清空 athleteList
-      this.athleteList = newAthleteList;
-      // 同时清空 checkbox 状态
-      this.checkList = [];
-      this.$store.dispatch("setSelectAllStatus", false);
-    },
+
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度

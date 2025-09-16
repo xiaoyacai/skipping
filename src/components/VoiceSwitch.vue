@@ -75,10 +75,17 @@
 </template>
 
 <script>
-import { mapState, mapMutations } from "vuex";
+import { mapState, mapMutations, mapGetters } from "vuex";
 export default {
   computed: {
-    ...mapState(["selectAllStatus"]),
+    selectAllStatus: {
+      get() {
+        return this.$store.state.selectAllStatus;
+      },
+      set(value) {
+        this.SET_SELECT_ALL_STATUS(value);
+      }
+    }
   },
 
   data() {

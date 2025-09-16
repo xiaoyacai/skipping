@@ -3,31 +3,37 @@
     @data-updated="handleDataUpdated"
     :peopleNum="peopleNum "
     :athleteList="athleteList"
-    @update-athlete-list="handleUpdateAthleteList"
+    @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
       <div class="contentbox">
         <div class="content">
           <div class="timebox">
-            <div class="time">00:00:00</div>
+            <div class="time">{{ data && data.length > 0 ? data[0].jump_time : '' }}</div>
           </div>
           <div class="matchbox1">
-            <div class="markbox"></div>
-            <div class="right1">
+            <div class="markbox" v-if="data && data.length > 0 && data[0].ranking === 1"></div>
+            <div class="right1" @click="(e) => toggleCheckbox(1, e)">
               <div class="topbox1">
                 <div>
                   <div class="signbox">1</div>
-                  <div class="tipsbox1" v-if="group1.status == 1"></div>
-                  <div class="tipsbox2" v-else></div>
+                  <!-- <div
+                    class="tipsbox1"
+                    v-if="  data && data.length > 0 && data[0].device_online == 1"
+                  ></div>
+                  <div class="tipsbox2" v-else></div>-->
                 </div>
-                <div>
-                  <div class="numbox">1000</div>
+                <div class="numbox_container">
+                  <div
+                    class="numbox"
+                    :style="getAdaptiveNumberBoxStyle(data[0].jump_times)"
+                  >{{ data && data.length > 0 ? data[0].jump_times : '' }}</div>
                 </div>
               </div>
               <div class="groupbox">
                 <div
                   class="box"
-                  v-for="(item, index) in group1.player"
+                  v-for="(item, index) in data && data.length > 0 ? data[0].members : []"
                   :key="index"
                   :class="
                     index == 0 || index == 1 || index == 4 || index == 5
@@ -35,19 +41,19 @@
                       : ''
                   "
                 >
-                  <div class="group" :class="item.selected ? 'activePlayer' : ''">
-                    <div class="player">{{ item.name }}</div>
-                    <div class="player">{{ item.name }}</div>
+                  <div class="group">
+                    <div>{{ data && data.length > 0 ? item.name : '' }}</div>
+                    <p>{{ data && data.length > 0 ? item.jump_times : '' }}</p>
                   </div>
                 </div>
               </div>
               <div class="bottombox">
-                <div>队伍名称</div>
+                <div>{{ data && data.length > 0 ?data[0].name:""}}</div>
                 <div>
                   <el-checkbox
                     class="large-checkbox"
                     v-model="checked1"
-                    @change="(val) => handleCheckedChange(val, 2)"
+                    @change="(val) => handleCheckedChange(val, data[0].groups_id)"
                   ></el-checkbox>
                 </div>
               </div>
@@ -57,21 +63,28 @@
             <div class="tipbox"></div>
           </div>
           <div class="matchbox2">
-            <div class="right2">
+            <div class="markbox2" v-if="data && data.length > 0 && data[1].ranking === 1"></div>
+            <div class="right2" @click="(e) => toggleCheckbox(2, e)">
               <div class="topbox2">
-                <div>
-                  <div class="numbox1">120</div>
+                <div class="numbox_container">
+                  <div
+                    class="numbox"
+                    :style="getAdaptiveNumberBoxStyle( data[1].jump_times)"
+                  >{{ data && data.length > 0 ? data[1].jump_times : '' }}</div>
                 </div>
                 <div>
                   <div class="signbox">2</div>
-                  <div class="tipsbox1" v-if="group2.status == 1"></div>
-                  <div class="tipsbox2" v-else></div>
+                  <!-- <div
+                    class="tipsbox1"
+                    v-if="  data && data.length > 1 && data[1].device_online == 1"
+                  ></div>
+                  <div class="tipsbox2" v-else></div>-->
                 </div>
               </div>
               <div class="groupbox">
                 <div
                   class="box"
-                  v-for="(item, index) in group2.player"
+                  v-for="(item, index) in data && data.length > 1 ? data[1].members : []"
                   :key="index"
                   :class="
                     index == 0 || index == 1 || index == 4 || index == 5
@@ -79,21 +92,20 @@
                       : ''
                   "
                 >
-                  <div class="group" :class="item.selected ? 'activePlayer' : ''">
-                    <div class="player">{{ item.name }}</div>
-                    <div class="player">{{ item.name }}</div>
+                  <div class="group">
+                    <div>{{ data && data.length > 1 ? item.name : '' }}</div>
+                    <p>{{ data && data.length > 1 ? item.jump_times : '' }}</p>
                   </div>
                 </div>
               </div>
               <div class="bottombox">
-                <div>队伍名称</div>
-                <div>
-                  <el-checkbox
-                    class="large-checkbox"
-                    v-model="checked2"
-                    @change="(val) => handleCheckedChange(val, 4)"
-                  ></el-checkbox>
-                </div>
+                <div>{{ data && data.length > 1 ? data[1].name : '' }}</div>
+
+                <el-checkbox
+                  class="large-checkbox"
+                  v-model="checked2"
+                  @change="(val) => handleCheckedChange(val, data[1].groups_id)"
+                ></el-checkbox>
               </div>
             </div>
           </div>
@@ -104,6 +116,7 @@
 </template>
   
   <script>
+import { mapGetters } from "vuex";
 import MatchList from "../components/MatchList.vue";
 export default {
   components: {
@@ -112,91 +125,118 @@ export default {
   data() {
     return {
       athleteList: [],
-      peopleNum: 24,
+      peopleNum: 2,
       voicevalue: true,
-      // 第一个
-      group1: {
-        id: 1,
-        name: "队伍1",
-        player: [
-          {
-            id: 101,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 102,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 103,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 104,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 105,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 106,
-            name: "选手1",
-            selected: false,
-          },
-        ],
-        status: 1,
-      },
+      data: [
+        { jump_time: "", jump_times: "" },
+        { jump_time: "", jump_times: "" },
+      ],
+
       checked1: false,
-      // 第二个
-      group2: {
-        id: 2,
-        name: "队伍2",
-        player: [
-          {
-            id: 201,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 202,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 203,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 204,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 205,
-            name: "选手1",
-            selected: false,
-          },
-          {
-            id: 206,
-            name: "选手1",
-            selected: false,
-          },
-        ],
-        status: 0,
-      },
       checked2: false,
+      initialAthleteListLength: 0, // 记录初始全选状态下的athleteList长度
+      hasSetDefaultCheckAll: false, // 标记是否已经设置过默认全选
     };
   },
   mounted() {},
+  computed: {
+    // 获取Vuex中的selectAllStatus状态
+    ...mapGetters(["selectAllStatus"]),
+  },
   methods: {
-    handleDataUpdated(newData) {},
+    // 设置默认全选状态
+    setDefaultCheckAll() {
+      // 如果已经设置过默认全选，则不再设置
+      if (this.hasSetDefaultCheckAll) {
+        //   console.log("已设置过默认全选，跳过设置");
+        return;
+      }
+
+      //  console.log("尝试设置默认全选，当前数据:", this.data);
+
+      // 检查数据是否已经加载
+      if (!this.data || this.data.length < 2) {
+        //  console.log("数据尚未加载，跳过默认全选设置");
+        return;
+      }
+
+      // 检查是否有有效数据（至少有一个非空数据）
+      const hasValidData = this.data.some(item => item.groups_id > 0);
+      if (!hasValidData) {
+        //   console.log("没有有效数据项，跳过默认全选设置");
+        return;
+      }
+
+      // 设置两个checkbox为选中状态
+      this.checked1 = true;
+      this.checked2 = true;
+
+      // 将两个groupId添加到athleteList中（避免重复添加）
+      const groupId1 = this.data[0].groups_id;
+      const groupId2 = this.data[1].groups_id;
+
+      // 清空并重新设置athleteList
+      this.athleteList = [];
+
+      if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+        this.athleteList.push(groupId1);
+      }
+      if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+        this.athleteList.push(groupId2);
+      }
+
+      // 记录初始全选状态下的athleteList长度
+      this.initialAthleteListLength = this.athleteList.length;
+
+      // 更新Vuex中的全选状态
+      this.$store.dispatch("setSelectAllStatus", true);
+
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+
+      //     console.log("默认全选设置完成:", this.athleteList);
+    },
+
+    //表格数据
+    handleDataUpdated(data) {
+      const newData = data;
+      this.data = newData.newTableDta || [];
+
+      // 处理members字段，确保每个项目都有6个members元素
+      this.data.forEach(item => {
+        if (!item.members) {
+          // 如果没有members字段，创建包含6个默认对象的数组
+          item.members = Array.from({ length: 6 }, () => ({
+            name: "  ",
+            jump_times: null,
+          }));
+        } else if (item.members.length < 6) {
+          // 如果members字段存在但不足6个元素，则补充空数据
+          const missingCount = 6 - item.members.length;
+          const emptyMembers = Array.from({ length: missingCount }, () => ({
+            name: " ",
+            jump_times: null,
+          }));
+          item.members = [...item.members, ...emptyMembers];
+        } else if (item.members.length > 6) {
+          // 如果members字段超过6个元素，则截取前6个
+          item.members = item.members.slice(0, 6);
+        }
+      });
+
+      // 数据加载完成后，隐藏loading
+      this.loading = false;
+
+      //  数据更新后设置默认全选状态;
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+      });
+
+      // // 更新字体大小
+      // this.updateGroupNameFontSize();
+      // // 同时更新大屏窗口中的数据
+      // this.updateBigScreenData();
+    },
     // 处理选择框变化
     handleCheckedChange(checked, groupId) {
       if (checked) {
@@ -211,22 +251,138 @@ export default {
           this.athleteList.splice(index, 1);
         }
       }
-      console.log("athleteList 更新后:", this.athleteList);
+      // console.log("athleteList 更新后:", this.athleteList);
+
+      // 检查是否所有项目都被选中，更新全选状态
+      // 在teamTwo.vue中，有效数据项数量为2
+      const validDataLength = 2;
+
+      // 如果所有有效数据都被选中，则设置全选状态为true
+      if (this.athleteList.length === validDataLength) {
+        // 当所有有效数据都被选中时，设置Vuex状态为true
+        this.$store.dispatch("setSelectAllStatus", true);
+        // 同步更新checkbox状态
+        this.checked1 = this.data[0] && this.athleteList.includes(this.data[0].groups_id);
+        this.checked2 = this.data[1] && this.athleteList.includes(this.data[1].groups_id);
+      } else {
+        // 当不是所有有效数据都被选中时，设置Vuex状态为false
+        this.$store.dispatch("setSelectAllStatus", false);
+        // 同步更新checkbox状态
+        this.checked1 = this.data[0] && this.athleteList.includes(this.data[0].groups_id);
+        this.checked2 = this.data[1] && this.athleteList.includes(this.data[1].groups_id);
+      }
+
+      // 标记用户已经操作过选择状态
+      if (this.athleteList.length > 0) {
+        this.hasSetDefaultCheckAll = true;
+      }
     },
-    handleUpdateAthleteList(newAthleteList) {
-      // 清空 athleteList
-      this.athleteList = newAthleteList;
-      // 同时清空 checkbox 状态
-      this.checked1 = false;
-      this.checked2 = false;
-      this.$store.dispatch("setSelectAllStatus", false);
+    //全选
+    handleCheckboxChangeInParent(value) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
+
+      if (value) {
+        // 如果是true，则勾选当前页面的所有选择框
+        this.checked1 = true;
+        this.checked2 = true;
+
+        // 将两个groupId添加到athleteList中（避免重复添加）
+        const groupId1 = this.data[0].groups_id;
+        const groupId2 = this.data[1].groups_id;
+
+        // 清空并重新设置athleteList，确保数据一致性
+        this.athleteList = [];
+
+        if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+          this.athleteList.push(groupId1);
+        }
+        if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+          this.athleteList.push(groupId2);
+        }
+      } else {
+        // 如果是false，则取消勾选当前页面的所有选择框
+        this.checked1 = false;
+        this.checked2 = false;
+
+        // 清空athleteList
+        this.athleteList = [];
+      }
+
+      // 更新Vuex中的全选状态
+      if (this.athleteList.length === 2) {
+        this.$store.dispatch("setSelectAllStatus", true);
+      } else {
+        this.$store.dispatch("setSelectAllStatus", false);
+      }
+    },
+    // 点击right1或right2区域切换对应checkbox状态
+    toggleCheckbox(groupNumber, e) {
+      // 设置标志位，表示已经设置过默认全选
+      this.hasSetDefaultCheckAll = true;
+      if (e.target.closest(".large-checkbox")) return;
+      if (groupNumber === 1) {
+        this.checked1 = !this.checked1;
+        this.handleCheckedChange(this.checked1, this.data[0].groups_id);
+      } else if (groupNumber === 2) {
+        this.checked2 = !this.checked2;
+        this.handleCheckedChange(this.checked2, this.data[1].groups_id);
+      }
+    }, // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 200; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 180; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 150; // 小屏幕
+      } else {
+        baseFontSize = 80; // 超小屏幕
+      }
+
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
+      let adjustedFontSize = baseFontSize;
+
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 1; // 3位数字缩小40%
+      }
+
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 80);
+
+      return {
+        fontSize: `${adjustedFontSize}px`,
+      };
     },
   },
 };
 </script>
   
 
-  <style lang="scss" scoped>
+<style lang="scss" scoped>
+.loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  color: white;
+  z-index: 9999;
+}
+
 @import "../style/common.scss";
 ::v-deep .large-checkbox .el-checkbox__inner {
   width: 24px;
@@ -300,7 +456,17 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
-
+.markbox2 {
+  position: absolute;
+  top: -160px;
+  right: 0px;
+  width: 520px;
+  // width:100%;
+  height: 180px;
+  background: url("../assets/PC-icon32.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
 .matchbox2 {
   width: 620px;
   height: 560px;
@@ -362,26 +528,8 @@ export default {
   margin: 0 auto;
   margin-top: 6px;
 }
+
 .numbox {
-  display: flex;
-  //   justify-content: center;
-  //   align-items: center;
-  -webkit-text-stroke: 2px rgb(247, 93, 3);
-  text-stroke: 2px rgb(247, 93, 3);
-  /* 其他样式 */
-  background: linear-gradient(to right, rgb(238, 229, 28), rgb(230, 173, 30));
-  // background-image:-webkit-linear-gradient(bottom,rgb(240,233,31), rgb(235,175,30),rgb(228,210,41));
-  color: transparent;
-  -webkit-background-clip: text;
-  // color: rgb(236, 17, 17);
-  font-size: 100px;
-  // font-weight: bold;
-  font-weight: 900;
-  line-height: 220px;
-  margin-left: 50px;
-  font-family: Arial, Helvetica, sans-serif;
-}
-.numbox1 {
   display: flex;
   //   justify-content: center;
   //   align-items: center;
@@ -393,10 +541,12 @@ export default {
   color: transparent;
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
-  font-size: 100px;
+
   font-weight: 900;
-  line-height: 220px;
-  margin-right: 50px;
+  line-height: 1;
+  margin: 0 auto;
+  text-align: center;
+
   font-family: Arial, Helvetica, sans-serif;
 }
 .topbox2 {
@@ -408,7 +558,12 @@ export default {
   box-sizing: border-box;
   padding-right: 20px;
 }
-
+.numbox_container {
+  width: 80%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 .vsbox {
   flex: 1;
   height: 560px;
@@ -449,8 +604,14 @@ export default {
   display: flex;
   justify-content: space-between;
 }
-.player {
-  height: 100%;
+.group div {
+  font-size: 20px;
+  font-weight: 600;
+}
+.group p {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffc402;
 }
 .singleplayer {
   background-color: rgb(231 182 109 / 57%);
@@ -474,7 +635,7 @@ export default {
   margin: 0 auto;
   height: 70px;
   line-height: 70px;
-  font-size: 24px;
+  font-size: 20px;
   justify-content: space-between;
   // background-color: #ff512f;
   //   height: 60px;

@@ -61,7 +61,7 @@
           </div>
         </el-checkbox-group>
       </div>
-      <OperateBox :athleteList="athleteList" @clear-athlete-list="handleUpdateAthleteList" />
+      <OperateBox :athleteList="athleteList"  />
     </div>
   </div>
 </template>
@@ -252,13 +252,7 @@ export default {
       }
       return emptyData;
     },
-    handleUpdateAthleteList() {
-      // 清空 athleteList
-      this.athleteList = [];
-      // 同时清空 checkbox 状态
-      this.checkList = [];
-      this.$store.dispatch("setSelectAllStatus", false);
-    },
+
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度

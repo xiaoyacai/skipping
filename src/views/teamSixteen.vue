@@ -3,13 +3,12 @@
     :peopleNum="16"
     @data-updated="handleDataUpdated"
     :athleteList="athleteList"
-    @update-athlete-list="handleUpdateAthleteList"
     @checkbox-change="handleCheckboxChangeInParent"
   >
     <template #views>
-      <div class="fullscreen-button-container">
+      <!-- <div class="fullscreen-button-container">
         <button class="fullscreen-button" @click="showOnBigScreen">在大屏展示</button>
-      </div>
+      </div>-->
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in data" :key="index">
@@ -185,14 +184,7 @@ export default {
       // 触发change事件更新athleteList
       this.handleCheckedCitiesChange();
     },
-    // 新增：处理 athleteList 更新
-    handleUpdateAthleteList(newAthleteList) {
-      // 清空 athleteList
-      this.athleteList = newAthleteList;
-      // 同时清空 checkbox 状态
-      this.checkList = [];
-      this.$store.dispatch("setSelectAllStatus", false);
-    },
+
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
