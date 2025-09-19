@@ -1,9 +1,5 @@
 <template>
-  <div
-    class="bigscreen-container"
-    :class="{ 'fullscreen': autoFullscreen }"
-    ref="bigscreenContainer"
-  >
+  <div class="bigscreen-container" ref="bigscreenContainer">
     <TeamHeader :goTeam="false" :goinstall="false" />
 
     <slot></slot>
@@ -23,11 +19,6 @@ export default {
       type: Boolean,
       default: true,
     },
-    // 控制是否显示关闭按钮
-    showCloseButton: {
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     return {
@@ -36,9 +27,12 @@ export default {
     };
   },
   mounted() {
+    // console.log("BigScreen组件已挂载");
+    // console.log("slot内容:", this.$slots.default);
+
     // 进入全屏模式
     if (this.autoFullscreen) {
-      this.enterFullscreen();
+      this.attemptAutoFullscreen();
     }
 
     // 监听窗口大小变化
@@ -46,10 +40,16 @@ export default {
 
     // 初始化WebSocket连接
     this.initWebSocket();
+
+    // 添加键盘事件监听
+    window.addEventListener("keydown", this.handleKeyDown);
   },
   beforeDestroy() {
     // 移除事件监听
     window.removeEventListener("resize", this.handleResize);
+
+    // 移除键盘事件监听
+    window.removeEventListener("keydown", this.handleKeyDown);
 
     // 移除WebSocket消息监听
     if (this.handleWebSocketMessage) {
@@ -98,37 +98,47 @@ export default {
       }
     },
 
-    // 进入全屏模式
-    enterFullscreen() {
-      const element = this.$refs.bigscreenContainer;
-
-      // 首先尝试标准全屏API
-      if (element.requestFullscreen) {
-        element.requestFullscreen().catch(err => {
-          console.warn("无法进入全屏模式:", err);
-        });
-      } else if (element.mozRequestFullScreen) {
-        // Firefox
-        element.mozRequestFullScreen();
-      } else if (element.webkitRequestFullscreen) {
-        // Chrome, Safari and Opera
-        element.webkitRequestFullscreen();
-      } else if (element.msRequestFullscreen) {
-        // IE/Edge
-        element.msRequestFullscreen();
-      }
+    // 尝试自动进入全屏模式
+    attemptAutoFullscreen() {
+      // 延迟执行以确保页面完全加载
+      setTimeout(() => {
+        this.enterFullscreen();
+      }, 1000);
     },
 
-    // 退出全屏模式
-    exitFullscreen() {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if (document.mozCancelFullScreen) {
-        document.mozCancelFullScreen();
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
+    // 进入全屏模式
+    enterFullscreen() {
+      const element = document.documentElement;
+
+      try {
+        // 尝试标准全屏API
+        if (element.requestFullscreen) {
+          element.requestFullscreen().catch(err => {
+            console.warn("标准全屏API失败:", err);
+          });
+        }
+        // Firefox
+        else if (element.mozRequestFullScreen) {
+          element.mozRequestFullScreen().catch(err => {
+            console.warn("Firefox全屏API失败:", err);
+          });
+        }
+        // Chrome, Safari and Opera
+        else if (element.webkitRequestFullscreen) {
+          element.webkitRequestFullscreen().catch(err => {
+            console.warn("Webkit全屏API失败:", err);
+          });
+        }
+        // IE/Edge
+        else if (element.msRequestFullscreen) {
+          element.msRequestFullscreen().catch(err => {
+            console.warn("IE/Edge全屏API失败:", err);
+          });
+        } else {
+          console.warn("浏览器不支持全屏API");
+        }
+      } catch (error) {
+        console.warn("自动全屏失败:", error);
       }
     },
 
@@ -141,9 +151,81 @@ export default {
       });
     },
 
-    // 关闭大屏
-    close() {
-      this.$emit("close");
+    // 处理键盘事件
+    handleKeyDown(event) {
+      // F11 切换全屏
+      if (event.key === "F11") {
+        event.preventDefault();
+        this.toggleFullscreen();
+      }
+      // ESC 退出全屏
+      else if (event.key === "Escape") {
+        if (document.fullscreenElement) {
+          this.exitFullscreen();
+        }
+      }
+    },
+
+    // 切换全屏模式
+    toggleFullscreen() {
+      if (document.fullscreenElement) {
+        this.exitFullscreen();
+      } else {
+        this.enterFullscreen();
+      }
+    },
+
+    // 进入全屏模式
+    enterFullscreen() {
+      const element = document.documentElement;
+
+      try {
+        // 尝试标准全屏API
+        if (element.requestFullscreen) {
+          element.requestFullscreen().catch(err => {
+            console.warn("标准全屏API失败:", err);
+          });
+        }
+        // Firefox
+        else if (element.mozRequestFullScreen) {
+          element.mozRequestFullScreen().catch(err => {
+            console.warn("Firefox全屏API失败:", err);
+          });
+        }
+        // Chrome, Safari and Opera
+        else if (element.webkitRequestFullscreen) {
+          element.webkitRequestFullscreen().catch(err => {
+            console.warn("Webkit全屏API失败:", err);
+          });
+        }
+        // IE/Edge
+        else if (element.msRequestFullscreen) {
+          element.msRequestFullscreen().catch(err => {
+            console.warn("IE/Edge全屏API失败:", err);
+          });
+        } else {
+          console.warn("浏览器不支持全屏API");
+        }
+      } catch (error) {
+        console.warn("自动全屏失败:", error);
+      }
+    },
+
+    // 退出全屏模式
+    exitFullscreen() {
+      try {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      } catch (error) {
+        console.warn("退出全屏失败:", error);
+      }
     },
   },
 };
@@ -157,14 +239,7 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   overflow: hidden;
-}
-
-.bigscreen-container.fullscreen {
-  width: 100vw;
-  height: 100vh;
-  background: url("../assets/PC-beijing.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  position: relative;
 }
 
 .content-wrapper {

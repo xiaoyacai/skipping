@@ -4,6 +4,7 @@
     :peopleNum="peopleNum "
     :athleteList="athleteList"
     @checkbox-change="handleCheckboxChangeInParent"
+    @next-group="nextGroup"
   >
     <template #views>
       <div class="contentbox">
@@ -118,6 +119,8 @@
   <script>
 import { mapGetters } from "vuex";
 import MatchList from "../components/MatchList.vue";
+import bigScreenManager from "../utils/bigScreenManager";
+
 export default {
   components: {
     MatchList,
@@ -138,12 +141,78 @@ export default {
       hasSetDefaultCheckAll: false, // 标记是否已经设置过默认全选
     };
   },
-  mounted() {},
+  mounted() {
+    // 监听来自大屏窗口的请求 (浏览器环境)
+    window.addEventListener("message", this.handleMessage);
+
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        this.showOnBigScreen();
+      }, 500);
+    });
+  },
   computed: {
     // 获取Vuex中的selectAllStatus状态
     ...mapGetters(["selectAllStatus"]),
   },
+  beforeDestroy() {
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 注意：不再在组件销毁时关闭大屏窗口
+    // 大屏窗口的生命周期由全局管理器控制
+  },
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "groupTwoBigScreen");
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_GROUP_TWO_DATA",
+          data: this.data,
+        },
+        "UPDATE_GROUP_TWO_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_GROUP_TWO_DATA") {
+        this.updateBigScreenData();
+      }
+    },
+    // 处理来自操作框的下一步事件
+    // 处理来自操作框的下一步事件
+    nextGroup() {
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 使用新数组替换原数组，确保触发响应式更新
+      this.checkList = [];
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          this.handleCheckedCitiesChange();
+
+          // 强制更新组件
+          this.$forceUpdate();
+        });
+      });
+    },
     // 设置默认全选状态
     setDefaultCheckAll() {
       // 如果已经设置过默认全选，则不再设置
@@ -232,10 +301,8 @@ export default {
         this.setDefaultCheckAll();
       });
 
-      // // 更新字体大小
-      // this.updateGroupNameFontSize();
-      // // 同时更新大屏窗口中的数据
-      // this.updateBigScreenData();
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     // 处理选择框变化
     handleCheckedChange(checked, groupId) {
@@ -276,6 +343,9 @@ export default {
       if (this.athleteList.length > 0) {
         this.hasSetDefaultCheckAll = true;
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     //全选
     handleCheckboxChangeInParent(value) {
@@ -315,6 +385,9 @@ export default {
       } else {
         this.$store.dispatch("setSelectAllStatus", false);
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     // 点击right1或right2区域切换对应checkbox状态
     toggleCheckbox(groupNumber, e) {
@@ -328,6 +401,9 @@ export default {
         this.checked2 = !this.checked2;
         this.handleCheckedChange(this.checked2, this.data[1].groups_id);
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     }, // 获取自适应数字框样式（根据屏幕大小和数字长度）
     getAdaptiveNumberBoxStyle(jumpTimes) {
       // 获取屏幕宽度
@@ -368,6 +444,26 @@ export default {
   
 
 <style lang="scss" scoped>
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
+
 .loading {
   position: fixed;
   top: 0;
@@ -384,6 +480,7 @@ export default {
 }
 
 @import "../style/common.scss";
+
 ::v-deep .large-checkbox .el-checkbox__inner {
   width: 24px;
   height: 24px;

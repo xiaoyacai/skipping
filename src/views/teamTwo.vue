@@ -1,12 +1,12 @@
 <template>
   <MatchList
     @data-updated="handleDataUpdated"
-    :peopleNum="peopleNum "
+    :peopleNum="peopleNum"
     :athleteList="athleteList"
     @checkbox-change="handleCheckboxChangeInParent"
+    @next-group="nextGroup"
   >
     <template #views>
-      <!-- 内容 -->
       <div class="contentbox">
         <div class="content">
           <div class="timebox">
@@ -83,6 +83,8 @@
 <script>
 import MatchList from "../components/MatchList.vue";
 import ScrollText from "../components/ScrollText.vue";
+import bigScreenManager from "../utils/bigScreenManager";
+
 export default {
   components: {
     MatchList,
@@ -121,28 +123,117 @@ export default {
       hasSetDefaultCheckAll: false,
     };
   },
-  mounted() {},
+  mounted() {
+    // 监听来自大屏窗口的请求 (浏览器环境)
+    window.addEventListener("message", this.handleMessage);
+
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        // 在Electron环境中获取显示器信息
+        if (window.electronAPI) {
+          window.electronAPI
+            .getDisplayInfo()
+            .then(displayInfo => {
+              //console.log('显示器信息:', displayInfo);
+            })
+            .catch(err => {
+              console.error("获取显示器信息失败:", err);
+            });
+        }
+
+        this.showOnBigScreen();
+      }, 500);
+    });
+  },
+  beforeDestroy() {
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 注意：不再在组件销毁时关闭大屏窗口
+    // 大屏窗口的生命周期由全局管理器控制
+  },
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      //console.log("开始调用showOnBigScreen方法");
+
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "teamTwoBigScreen");
+
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      //console.log("updateBigScreenData被调用，当前数据:", this.data);
+
+      // 通过全局大屏管理器发送数据到大屏窗口
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_TEAM_TWO_DATA",
+          data: this.data,
+        },
+        "UPDATE_TEAM_TWO_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      //console.log("teamTwo.vue接收到消息:", event.data);
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_TEAM_TWO_DATA") {
+        //console.log("大屏窗口请求数据，发送当前数据");
+        this.updateBigScreenData();
+      }
+    },
+    nextGroup() {
+      //console.log("下一步");
+
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 清空当前选择，强制重新设置
+      // 对于teamTwo，我们需要重置checked和checked2状态
+      this.checked = false;
+      this.checked2 = false;
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        //console.log("准备设置默认全选");
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          // 对于teamTwo，我们需要手动触发更新
+          this.handleCheckedChange(this.checked, this.data[0].groups_id);
+          this.handleCheckedChange(this.checked2, this.data[1].groups_id);
+          //console.log("nextGroup中触发change事件完成");
+        });
+      });
+    },
     // 设置默认全选状态
     setDefaultCheckAll() {
       // 如果已经设置过默认全选，则不再设置
       if (this.hasSetDefaultCheckAll) {
-        //   console.log("已设置过默认全选，跳过设置");
+        //   //console.log("已设置过默认全选，跳过设置");
         return;
       }
 
-      //  console.log("尝试设置默认全选，当前数据:", this.data);
+      //  //console.log("尝试设置默认全选，当前数据:", this.data);
 
       // 检查数据是否已经加载
       if (!this.data || this.data.length < 2) {
-        //  console.log("数据尚未加载，跳过默认全选设置");
+        //  //console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 检查是否有有效数据（至少有一个非空数据）
       const hasValidData = this.data.some(item => item.groups_id > 0);
       if (!hasValidData) {
-        //   console.log("没有有效数据项，跳过默认全选设置");
+        //   //console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
@@ -170,7 +261,7 @@ export default {
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
 
-      //     console.log("默认全选设置完成:", this.athleteList);
+      //     //console.log("默认全选设置完成:", this.athleteList);
     },
 
     //全选
@@ -283,9 +374,12 @@ export default {
 
       // 数据更新后设置默认全选状态
       this.$nextTick(() => {
-        //   console.log("数据更新完成，准备设置默认全选");
+        //   //console.log("数据更新完成，准备设置默认全选");
         this.setDefaultCheckAll();
       });
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
 
     // 处理选择框变化
@@ -302,7 +396,7 @@ export default {
           this.athleteList.splice(index, 1);
         }
       }
-      console.log("athleteList 更新后:", this.athleteList);
+      //console.log("athleteList 更新后:", this.athleteList);
 
       // 检查是否所有项目都被选中，更新全选状态
       // 在teamTwo.vue中，有效数据项数量为2
@@ -327,6 +421,9 @@ export default {
       if (this.athleteList.length > 0) {
         this.hasSetDefaultCheckAll = true;
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     toggleCheckbox(groupNumber, e) {
       // 设置标志位，表示已经设置过默认全选
@@ -339,6 +436,9 @@ export default {
         this.checked2 = !this.checked2;
         this.handleCheckedChange(this.checked2, this.data[1].groups_id);
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
   },
 };
@@ -347,6 +447,26 @@ export default {
 
 <style lang="scss" scoped>
 @import "../style/common.scss";
+
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
 
 /* 或者更具体的选择框样式 */
 .large-checkbox ::v-deep .el-checkbox__inner {

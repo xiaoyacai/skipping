@@ -3,11 +3,12 @@
     :peopleNum="60"
     @data-updated="handleDataUpdated"
     :athleteList="athleteList"
-   
     @checkbox-change="handleCheckboxChangeInParent"
+    @next-group="nextGroup"
   >
     <template #views>
       <div class="timebox">{{ time }}</div>
+
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
           <div class="matchbox" v-for="(item, index) in data" :key="index">
@@ -17,16 +18,19 @@
               </div>
             </div>
             <div class="checkView">
-              <el-checkbox :label="item.groups_id" :key="item.groups_id"></el-checkbox>
-              <div class="calnox">{{ item.cal }}</div>
+              <el-checkbox :label="item.groups_id" :key="item.groups_id" @click.stop></el-checkbox>
+              <div class="calbox">{{ item.cal }}</div>
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-                <div class="tipsbox1" v-if="item.device_online === 1"></div>
+                <div class="tipsbox1" v-if="item.device_online === 1 "></div>
                 <div class="tipsbox2" v-else></div>
               </div>
             </div>
             <div class="viewbox" @click="toggleCheckbox(item.groups_id)">
-              <div class="numbox">{{ item.jump_times }}</div>
+              <div
+                class="numbox"
+                :style="getAdaptiveNumberBoxStyle(item.jump_times)"
+              >{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
               <div class="groupbox">{{ item.group_name }}</div>
             </div>
@@ -39,49 +43,95 @@
     
     <script>
 import MatchList from "../components/MatchList.vue";
+import bigScreenManager from "../utils/bigScreenManager";
+
 export default {
   components: {
     MatchList,
   },
-  mounted() {
- //   console.log("teamSixty.vue 组件挂载");
-    // 初始化时设置默认全选状态
-    this.$nextTick(() => {
-      // 等待DOM更新完成后设置默认全选
-    //  console.log("组件挂载完成，尝试设置默认全选");
-      this.setDefaultCheckAll();
-    });
-  },
   data() {
     return {
-      data: this.createEmptyData(), // 初始化空数据
-      checkList: [],
       time: 0,
-      athleteList: [], // 添加标志位，控制默认全选只执行一次
+      data: this.createEmptyData(), // 初始化空数据
+      athleteList: [],
+      checkList: [],
+      // 添加标志位，控制默认全选只执行一次
       hasSetDefaultCheckAll: false,
     };
   },
+  mounted() {
+    // 监听来自大屏窗口的请求 (浏览器环境)
+    window.addEventListener("message", this.handleMessage);
 
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        this.showOnBigScreen();
+      }, 500);
+    });
+  },
+  beforeDestroy() {
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+  },
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "teamSixtyBigScreen");
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_TEAM_SIXTY_DATA",
+          data: this.data,
+        },
+        "UPDATE_TEAM_SIXTY_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_TEAM_SIXTY_DATA") {
+        this.updateBigScreenData();
+      }
+    },
+    // 处理来自操作框的下一步事件
+    nextGroup() {
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 使用新数组替换原数组，确保触发响应式更新
+      this.checkList = [];
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          this.handleCheckedCitiesChange();
+
+          // 强制更新组件
+          this.$forceUpdate();
+        });
+      });
+    },
     // 设置默认全选状态
     setDefaultCheckAll() {
       // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
-      if (this.hasSetDefaultCheckAll || this.athleteList.length > 0) {
-        return;
-      }
-
-      // 检查数据是否已经加载
-      if (!this.data || this.data.length === 0) {
+      if (this.hasSetDefaultCheckAll) {
         return;
       }
 
       // 过滤出非空数据项
       const validItems = this.data.filter(item => !item.isEmpty);
-
-      // 如果没有有效数据，也跳过设置
-      if (validItems.length === 0) {
-        return;
-      }
 
       // 将所有有效项的groups_id添加到checkList中
       this.checkList = validItems.map(item => item.groups_id);
@@ -93,14 +143,18 @@ export default {
       if (validItems.length > 0) {
         this.$store.dispatch("setSelectAllStatus", true);
       }
+
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
- //     console.log("默认全选设置完成:", this.checkList);
+
+      // //console.log("默认全选设置完成:", this.checkList);
     },
+
     //全选
     handleCheckboxChangeInParent(value) {
-      // 设置标志位，表示已经设置过默认全选
+      // 标记用户已经操作过选择状态
       this.hasSetDefaultCheckAll = true;
+
       if (value) {
         // 如果是true，勾选所有checkbox并将groupID存入athleteList
         this.checkList = this.data
@@ -112,6 +166,9 @@ export default {
       }
       // 更新athleteList
       this.handleCheckedCitiesChange();
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     // 创建空数据的方法
     createEmptyData() {
@@ -135,26 +192,62 @@ export default {
         });
       }
       return emptyData;
-    }, // 新增方法：点击matchbox时切换对应的checkbox状态
-    toggleCheckbox(groupId) {
-      // 标记用户已经操作过选择状态
-      this.hasSetDefaultCheckAll = true;
-      const index = this.checkList.indexOf(groupId);
-      if (index > -1) {
-        // 如果已经选中，则取消选中
-        this.checkList.splice(index, 1);
-      } else {
-        // 如果未选中，则选中
-        this.checkList.push(groupId);
-      }
-      // 触发change事件更新athleteList
-      this.handleCheckedCitiesChange();
     },
-    
+
+    // 获取自适应数字框样式（根据屏幕大小和数字长度）
+    getAdaptiveNumberBoxStyle(jumpTimes) {
+      // 获取屏幕宽度
+      const screenWidth = window.innerWidth;
+
+      // 根据屏幕宽度计算基础字体大小
+      let baseFontSize;
+      if (screenWidth >= 1920) {
+        baseFontSize = 64; // 大屏幕
+      } else if (screenWidth >= 1366) {
+        baseFontSize = 54; // 中等屏幕
+      } else if (screenWidth >= 1024) {
+        baseFontSize = 40; // 小屏幕
+      } else {
+        baseFontSize = 20; // 超小屏幕
+      }
+
+      // 根据数字长度调整字体大小
+      const numberStr = String(jumpTimes).replace(/\D/g, "");
+      let adjustedFontSize = baseFontSize;
+
+      if (numberStr.length >= 4) {
+        adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
+      } else if (numberStr.length >= 3) {
+        adjustedFontSize = baseFontSize * 1; // 3位数字缩小40%
+      }
+
+      // 确保字体大小不会太小
+      adjustedFontSize = Math.max(adjustedFontSize, 15);
+
+      return {
+        fontSize: `${adjustedFontSize}px`,
+      };
+    },
+    handleDataUpdated(data) {
+      const newData = data;
+      this.data = newData.newTableDta || [];
+      // 数据加载完成后，隐藏loading
+      this.loading = false;
+      //  //console.log(this.data);
+      this.time = this.data[0].jump_time;
+
+      // 数据更新后设置默认全选状态
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+      });
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
+    },
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
-        console.log("athleteList 更新后:", this.athleteList);
+        //console.log("athleteList 更新后:", this.athleteList);
 
         // 检测athleteList的长度与data的长度是否不同
         // 过滤掉空数据项，只计算有效数据的长度
@@ -171,24 +264,29 @@ export default {
 
         // 标记用户已经操作过选择状态
         this.hasSetDefaultCheckAll = true;
+
+        // 同时更新大屏窗口中的数据
+        this.updateBigScreenData();
       });
     },
-    handleDataUpdated(data) {
-      const newData = data;
-      this.data = newData.newTableDta || [];
-      // 确保在有数据的情况下设置时间
-      if (this.data.length > 0 && this.data[0].jump_time) {
-        this.time = this.data[0].jump_time;
-      }
-      // 数据加载完成后，隐藏loading
-      this.loading = false;
-      //  console.log(this.data)
+    // 新增方法：点击matchbox时切换对应的checkbox状态
+    toggleCheckbox(groupId) {
+      // 标记用户已经操作过选择状态
+      this.hasSetDefaultCheckAll = true;
 
-      // 数据更新后设置默认全选状态
-      this.$nextTick(() => {
-     //   console.log("数据更新完成，准备设置默认全选");
-        this.setDefaultCheckAll();
-      });
+      const index = this.checkList.indexOf(groupId);
+      if (index > -1) {
+        // 如果已经选中，则取消选中
+        this.checkList.splice(index, 1);
+      } else {
+        // 如果未选中，则选中
+        this.checkList.push(groupId);
+      }
+      // 触发change事件更新athleteList
+      this.handleCheckedCitiesChange();
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
   },
 };
@@ -196,6 +294,26 @@ export default {
     <style>
 </style>
     <style scoped>
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
+
 ::v-deep .el-checkbox-group {
   display: flex;
   justify-content: space-between;
@@ -203,6 +321,7 @@ export default {
   color: black !important;
   font-size: 16px;
 }
+
 ::v-deep .el-checkbox__label {
   padding: 0;
   width: 0;
@@ -256,7 +375,7 @@ export default {
   /* 数字字体 */
   letter-spacing: 5px;
   /* 数字间距 */
-  font-size: 48px;
+  font-size: 62px;
   color: #fff;
   font-weight: bold;
   z-index: 9;
@@ -340,7 +459,7 @@ export default {
 }
 .viewbox {
   width: 100%;
-  //   height: 60%;
+  max-height: calc(100% - 25px);
   // background-color: burlywood;
   display: flex;
   flex-direction: column;
@@ -362,7 +481,7 @@ export default {
   color: transparent;
   -webkit-background-clip: text;
   // color: rgb(236, 17, 17);
-  font-size: 54px;
+  font-size: 50px;
   line-height: 1;
   font-weight: bold;
 }
@@ -370,14 +489,14 @@ export default {
   width: 80%;
   // line-height: 40px;
   text-align: center;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: bold;
   color: rgb(221, 221, 231);
   //   background-color: blue;
   // border-bottom: 4px solid rgb(209, 204, 226);
 }
 .groupbox {
-  font-size: 12px;
+  font-size: 10px;
   color: #19e6ff;
 }
 .checkView {
@@ -385,7 +504,10 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  //   line-height: 40px;
+  height: 25px;
   margin: 0 auto;
+}
+.calbox {
+  color: #ffffff;
 }
 </style>

@@ -59,7 +59,7 @@ export default {
   font-size: 20px;
   font-weight: 600;
   line-height: 30px;
-  color: #19e6ff;
+  color: #ffffff;
   /* 亮蓝色 */
   font-weight: 500;
 }

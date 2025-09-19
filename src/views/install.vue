@@ -782,6 +782,7 @@ export default {
     // 获取设备下拉框
     async getDevices() {
       let res = await getDevices();
+      let competitionRes = await getCompetition();
 
       // console.log(res, "设备---");
       let arr = [];
@@ -795,6 +796,9 @@ export default {
       }
 
       this.macList = arr;
+
+      // 检查是否有新上线的设备需要恢复显示
+      await this.restoreDevicesFromCompetition(competitionRes);
 
       // 设备列表更新后，自动恢复之前选择的设备
       this.restoreSelectedDevices();
@@ -1798,23 +1802,66 @@ export default {
 
       // 检查是否重复选择设备
       if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [...this.twoposition1, ...this.twoposition2];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(i === index && item.groupid === 1)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
+        // 获取当前选择的设备MAC地址
+        const selectedDevice = this.macList.find(mac => mac.id === event);
+        if (selectedDevice) {
+          // 获取当前比赛设置中的所有设备信息
+          getCompetition().then(res => {
+            if (res && res.devices && Array.isArray(res.devices)) {
+              // 检查是否有相同MAC的设备已被选择
+              const isDuplicate = res.devices.some(device => 
+                device.mac === selectedDevice.mac && 
+                // 确保不是当前正在操作的设备
+                !(this.multipleList[index] && this.multipleList[index].mac === event)
+              );
+              
+              if (isDuplicate) {
+                this.$message({
+                  message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+                  type: "warning",
+                  customClass: "warning-message"
+                });
+                
+                // 清空当前选择
+                this.$nextTick(() => {
+                  if (this.multipleList[index]) {
+                    this.multipleList[index].mac = "";
+                  }
+                });
+                return; // 阻止继续执行
+              }
+            }
+          }).catch(error => {
+            console.error("获取比赛设置失败:", error);
           });
-          // 清空当前下拉框的值
-          this.twoposition1[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, index);
-          return;
+          
+          // 检查在当前multipleList中是否已有相同设备被选择
+          let isDuplicateInCurrent = false;
+          this.multipleList.forEach((item, itemIndex) => {
+            if (itemIndex !== index && item.mac) {
+              const existingDevice = this.macList.find(mac => mac.id === item.mac);
+              if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                isDuplicateInCurrent = true;
+              }
+            }
+          });
+          
+          // 如果发现重复选择，提示用户并清空选择
+          if (isDuplicateInCurrent) {
+            this.$message({
+              message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+              type: "warning",
+              customClass: "warning-message"
+            });
+            
+            // 清空当前选择
+            this.$nextTick(() => {
+              if (this.multipleList[index]) {
+                this.multipleList[index].mac = "";
+              }
+            });
+            return; // 阻止继续执行
+          }
         }
       }
 
@@ -2271,6 +2318,145 @@ export default {
           }
         }
       });
+    },
+
+    // 根据competition_get接口数据恢复设备显示
+    async restoreDevicesFromCompetition(competitionRes) {
+      try {
+        // 检查是否为多人对战模式
+        if (this.typeVal == 1 && competitionRes && competitionRes.devices) {
+          // 遍历competition中的所有设备
+          competitionRes.devices.forEach(device => {
+            // 检查设备是否在当前get_devices列表中
+            const deviceInGetDevices = this.macList.find(macItem => 
+              macItem.mac == device.mac
+            );
+            
+            if (deviceInGetDevices) {
+              // 查找对应的multipleList位置
+              const positionIndex = this.multipleList.findIndex(item => 
+                item.position === device.position && item.groupid === device.groupid
+              );
+              
+              // 如果找到了对应位置且该位置当前为空，则恢复设备显示
+              if (positionIndex !== -1 && !this.multipleList[positionIndex].mac) {
+                this.multipleList[positionIndex].mac = deviceInGetDevices.id;
+                // 同时更新Vuex中的存储
+                this.SET_SELECTED_DEVICE({ 
+                  index: positionIndex, 
+                  deviceId: deviceInGetDevices.id 
+                });
+              }
+            }
+          });
+        } else if (this.typeVal == 2 && this.numberVal == 2 && 
+                   competitionRes && competitionRes.devices) {
+          // 2人团体赛
+          competitionRes.devices.forEach(device => {
+            // 检查设备是否在当前get_devices列表中
+            const deviceInGetDevices = this.macList.find(macItem => 
+              macItem.mac == device.mac
+            );
+            
+            if (deviceInGetDevices) {
+              let positionItem = null;
+              let positionIndex = -1;
+              let globalIndex = -1;
+              
+              // 根据groupid确定位置
+              if (device.groupid === 1) {
+                positionIndex = this.twoposition1.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.twoposition1[positionIndex];
+                  globalIndex = positionIndex;
+                }
+              } else if (device.groupid === 2) {
+                positionIndex = this.twoposition2.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.twoposition2[positionIndex];
+                  globalIndex = this.twoposition1.length + positionIndex;
+                }
+              }
+              
+              // 如果找到了对应位置且该位置当前为空，则恢复设备显示
+              if (positionItem && !positionItem.mac) {
+                positionItem.mac = deviceInGetDevices.id;
+                // 同时更新Vuex中的存储
+                this.SET_SELECTED_DEVICE({ 
+                  index: globalIndex, 
+                  deviceId: deviceInGetDevices.id 
+                });
+              }
+            }
+          });
+        } else if (this.typeVal == 2 && this.numberVal == 4 && 
+                   competitionRes && competitionRes.devices) {
+          // 4人团体赛
+          competitionRes.devices.forEach(device => {
+            // 检查设备是否在当前get_devices列表中
+            const deviceInGetDevices = this.macList.find(macItem => 
+              macItem.mac == device.mac
+            );
+            
+            if (deviceInGetDevices) {
+              let positionItem = null;
+              let positionIndex = -1;
+              let globalIndex = -1;
+              
+              // 根据groupid确定位置
+              if (device.groupid === 1) {
+                positionIndex = this.fourposition1.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.fourposition1[positionIndex];
+                  globalIndex = positionIndex;
+                }
+              } else if (device.groupid === 2) {
+                positionIndex = this.fourposition2.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.fourposition2[positionIndex];
+                  globalIndex = 6 + positionIndex;
+                }
+              } else if (device.groupid === 3) {
+                positionIndex = this.fourposition3.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.fourposition3[positionIndex];
+                  globalIndex = 12 + positionIndex;
+                }
+              } else if (device.groupid === 4) {
+                positionIndex = this.fourposition4.findIndex(item => 
+                  item.position === device.position
+                );
+                if (positionIndex !== -1) {
+                  positionItem = this.fourposition4[positionIndex];
+                  globalIndex = 18 + positionIndex;
+                }
+              }
+              
+              // 如果找到了对应位置且该位置当前为空，则恢复设备显示
+              if (positionItem && !positionItem.mac) {
+                positionItem.mac = deviceInGetDevices.id;
+                // 同时更新Vuex中的存储
+                this.SET_SELECTED_DEVICE({ 
+                  index: globalIndex, 
+                  deviceId: deviceInGetDevices.id 
+                });
+              }
+            }
+          });
+        }
+      } catch (error) {
+        console.error("根据competition数据恢复设备显示失败:", error);
+      }
     },
   },
 };

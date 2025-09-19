@@ -12,7 +12,10 @@
     "electron:dev": "concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron .\"",
     "electron:build": "npm run build && electron .",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "build-pack": "npm run build && npm run pack",
+    "electron:serve": "concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron . --dev\"",
+    "electron:hot": "concurrently \"npm run serve\" \"wait-on http://localhost:8080 && electron . --dev --reload\""
   },
   "main": "background.js",
   "dependencies": {
@@ -28,6 +31,7 @@
     "postcss-px2rem": "^0.3.0",
     "v-infinite-scroll": "^1.0.4",
     "vue": "^2.6.11",
+    "vue-cli-plugin-electron-builder": "^2.1.1",
     "vue-count-to": "^1.0.13",
     "vue-infinite-scroll": "^2.0.2",
     "vue-router": "^3.2.0",
@@ -41,6 +45,7 @@
     "@vue/cli-service": "~4.5.15",
     "@vue/eslint-config-prettier": "^6.0.0",
     "babel-eslint": "^10.1.0",
+    "chokidar": "^3.6.0",
     "concurrently": "^8.2.2",
     "electron": "^37.2.3",
     "electron-builder": "^26.0.12",

@@ -1,6 +1,9 @@
 <template>
   <div>
-    <TeamHeader :goTeam="goTeam" :title="$store.state.language !== 1 ?'比赛场次' :'Competition Rounds'" />
+    <TeamHeader
+      :goTeam="goTeam"
+      :title="$store.state.language !== 1 ?'比赛场次' :'Competition Rounds'"
+    />
     <Loading v-if="loading" />
     <template v-else>
       <div class="contentbox">
@@ -289,8 +292,8 @@ export default {
       try {
         const res = await getExportResults();
 
-        console.log("res:", res);
-        console.log("res type:", Object.prototype.toString.call(res));
+        //console.log("res:", res);
+        //console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
           throw new Error("返回的不是 Blob 类型");
@@ -312,8 +315,8 @@ export default {
       try {
         const res = await getImportMark();
 
-        console.log("res:", res);
-        console.log("res type:", Object.prototype.toString.call(res));
+        //console.log("res:", res);
+        //console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
           throw new Error("返回的不是 Blob 类型");
@@ -332,22 +335,25 @@ export default {
     },
     //导入信息
     async change(file) {
-      let res = await leadingIn({
-        file: file.raw,
-      });
-      if (res.result == 1) {
-        this.$message({
-          message: res.message,
-          type: "success",
-          customClass: "warning-message",
+      try {
+        // 显示loading状态
+        this.loading = true;
+
+        let res = await leadingIn({
+          file: file.raw,
         });
-        this.AllgetList();
-      } else {
+      } catch (error) {
+        console.error("导入失败", error);
         this.$message({
-          message: res.message,
+          message: "导入失败，请重试",
           type: "error",
           customClass: "warning-message",
         });
+      } finally {
+        // 无论导入成功还是失败，都刷新表格
+        await this.AllgetList();
+        // 隐藏loading状态
+        this.loading = false;
       }
     },
     headerCellStyle({ row, column, rowIndex, columnIndex }) {
@@ -412,7 +418,7 @@ export default {
       }
     },
     clickpoint(row) {
-      console.log(row);
+      //console.log(row);
     },
     objectToArray(obj) {
       var arr = [];
@@ -554,7 +560,7 @@ export default {
         if (!targetRoute) {
           const errorMsg = this.language == 1 ? "Unable to determine target route" : "无法确定目标路由";
           throw new Error(errorMsg);
-        } 
+        }
         // 检查目标路由是否与当前路由相同
         if (this.$route.path === targetRoute) {
           this.loading = false;

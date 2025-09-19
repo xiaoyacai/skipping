@@ -64,7 +64,7 @@
         </el-checkbox-group>
       </div>
 
-      <OperateBox :athleteList="athleteList" />
+      <OperateBox :athleteList="athleteList" @next-group="handleNextGroup" />
     </div>
   </div>
 </template>
@@ -78,6 +78,7 @@ import websocket from "../utils/websocket";
 import CommonDialog from "../components/CommonDialog.vue";
 import { getDynamicFontSize, watchTextSize, createVueTextWatcher } from "../utils/fontSizeUtils";
 import { mapState } from "vuex";
+import bigScreenManager from "../utils/bigScreenManager";
 
 export default {
   components: {
@@ -94,7 +95,7 @@ export default {
     return {
       athleteList: [], // 用于存储处理后的索引，并传递给子组件
       // 选择的组
-      checkList: [],
+      checkList: [], // 确保这是一个响应式的数组
       wsUpdateTimer: null, // 添加防抖定时器
       newTableDta: this.createEmptyData(), // 初始化空数据
       loading: true,
@@ -116,16 +117,33 @@ export default {
     if (status !== 1 && status !== 0) {
       websocket.initWebSocket();
     }
+
     // 初始化时设置默认全选状态
     this.$nextTick(() => {
       // 等待DOM更新完成后设置默认全选
+      //console.log("组件挂载完成，准备设置默认全选");
+      // 强制重置标志位
+      this.hasSetDefaultCheckAll = false;
       this.setDefaultCheckAll();
+      //console.log("默认全选设置完成，当前checkList:", this.checkList);
     });
+
     // 监听自定义事件接收服务端消息
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
 
     // 监听窗口大小变化
     window.addEventListener("resize", this.handleResize);
+
+    // 监听来自大屏窗口的请求 (浏览器环境)
+    window.addEventListener("message", this.handleMessage);
+
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        this.showOnBigScreen();
+      }, 500);
+    });
   },
 
   beforeDestroy() {
@@ -140,47 +158,112 @@ export default {
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
+
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 注意：不再在组件销毁时关闭大屏窗口
+    // 大屏窗口的生命周期由全局管理器控制
   },
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "teamFourBigScreen");
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_TEAM_FOUR_DATA",
+          data: this.newTableDta,
+        },
+        "UPDATE_TEAM_FOUR_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_TEAM_FOUR_DATA") {
+        this.updateBigScreenData();
+      }
+    },
+    handleNextGroup() {
+      //console.log("下一步");
+
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 清空当前选择，强制重新设置
+      this.checkList.splice(0);
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        //console.log("准备设置默认全选");
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          this.handleCheckedCitiesChange();
+          //console.log("handleNextGroup中触发change事件完成");
+        });
+      });
+    },
     // 设置默认全选状态
     setDefaultCheckAll() {
-      // 如果已经设置过默认全选，则不再设置
-      if (this.hasSetDefaultCheckAll) {
-        // console.log("已设置过默认全选，跳过设置");
-        return;
-      }
-
-      // console.log("尝试设置默认全选，当前数据:", this.newTableDta);
+      // 强制执行设置，忽略标志位
+      //console.log("强制设置默认全选，当前数据:", this.newTableDta);
 
       // 检查数据是否已经加载
       if (!this.newTableDta || this.newTableDta.length === 0) {
-        //  console.log("数据尚未加载，跳过默认全选设置");
+        //console.log("数据尚未加载，跳过默认全选设置");
         return;
       }
 
       // 过滤出非空数据项
       const validItems = this.newTableDta.filter(item => !item.isEmpty);
-      //  console.log("有效数据项:", validItems);
+      //console.log("有效数据项:", validItems);
 
       // 如果没有有效数据，也跳过设置
       if (validItems.length === 0) {
-        //  console.log("没有有效数据项，跳过默认全选设置");
+        //console.log("没有有效数据项，跳过默认全选设置");
         return;
       }
 
-      // 将所有有效项的groups_id添加到checkList中
-      this.checkList = validItems.map(item => item.groups_id);
+      // 清空checkList并重新填充，确保触发响应式更新
+      this.checkList.splice(0, this.checkList.length);
+      validItems.forEach(item => {
+        this.checkList.push(item.groups_id);
+      });
+
+      //console.log("设置checkList:", this.checkList);
 
       // 更新athleteList
       this.athleteList = [...this.checkList];
+      //console.log("设置athleteList:", this.athleteList);
 
       // 更新Vuex中的全选状态
       if (validItems.length > 0) {
         this.$store.dispatch("setSelectAllStatus", true);
+        //console.log("已更新Vuex全选状态为true");
       }
+
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
-      //   console.log("默认全选设置完成:", this.checkList);
+      //console.log("默认全选设置完成:", this.checkList);
+
+      // 强制更新视图
+      this.$forceUpdate();
+
+      // 确保在DOM更新后触发change事件
+      this.$nextTick(() => {
+        this.handleCheckedCitiesChange();
+        //console.log("手动触发change事件完成");
+      });
     },
     //全选
     handleCheckboxChange(value) {
@@ -212,8 +295,10 @@ export default {
       }
       // 触发change事件更新athleteList
       this.handleCheckedCitiesChange();
-    },
 
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
+    },
     // 创建空数据的方法
     createEmptyData() {
       const emptyData = [];
@@ -339,7 +424,7 @@ export default {
       this.wsUpdateTimer = setTimeout(() => {
         const data = event.detail.data;
 
-        // console.log("接收到后端消息：", data.error);
+        // //console.log("接收到后端消息：", data.error);
 
         this.wsMessage = JSON.stringify(data);
 
@@ -412,25 +497,31 @@ export default {
           this.adjustGroupNameFontSize();
           this.setDefaultCheckAll();
         });
+
+        // 同时更新大屏窗口中的数据
+        this.updateBigScreenData();
       }, 100); // 100ms 防抖延迟
     },
 
     handleCheckedCitiesChange() {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
-        console.log("athleteList 更新后:", this.athleteList);
+        //console.log("athleteList 更新后:", this.athleteList);
 
         // 检测athleteList的长度与data的长度是否不同
         // 过滤掉空数据项，只计算有效数据的长度
         const validDataLength = this.newTableDta.filter(item => !item.isEmpty).length;
+        //console.log("有效数据长度:", validDataLength, "当前选中数量:", this.athleteList.length);
 
         // 如果所有有效数据都被选中，则设置全选状态为true
         if (this.athleteList.length === validDataLength && validDataLength > 0) {
           // 当所有有效数据都被选中时，设置Vuex状态为true
           this.$store.dispatch("setSelectAllStatus", true);
+          //console.log("所有有效数据已选中，设置全选状态为true");
         } else {
           // 当不是所有有效数据都被选中时，设置Vuex状态为false
           this.$store.dispatch("setSelectAllStatus", false);
+          //console.log("部分数据选中，设置全选状态为false");
         }
 
         // 只有当athleteList有内容时才标记用户已经操作过选择状态
@@ -438,6 +529,9 @@ export default {
         if (this.athleteList.length > 0) {
           this.hasSetDefaultCheckAll = true;
         }
+
+        // 同时更新大屏窗口中的数据
+        this.updateBigScreenData();
       });
     },
   },
@@ -446,6 +540,26 @@ export default {
 
 
 <style scoped>
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
+
 ::v-deep .el-checkbox-group {
   width: 100%;
   height: 100%;
@@ -744,7 +858,7 @@ export default {
 }
 
 .namebox {
-  // width: 86%;
+  // width:86%;
   width: 230px;
   height: 45%;
   margin: 0 auto;

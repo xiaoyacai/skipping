@@ -69,7 +69,8 @@ export default {
   data() {
     return {
       start: mp3,
-      isConfirm: "/audio/confirm.mp3",
+      // 使用正确的相对路径
+      isConfirm: "./audio/confirm.mp3",
       audioStatus: "",
       src: "",
       isPlay: false,
@@ -78,6 +79,8 @@ export default {
       activeButton: [0, 1, 0, 0, 0, 0],
       confirmDialogVisible: true,
       restList: [],
+      // 添加防止重复播放的标志
+      isPlayingCountdown: false,
     };
   },
 
@@ -85,6 +88,8 @@ export default {
     athleteList: { type: Array, default: () => [] },
   },
   mounted() {
+    // 确保只添加一次事件监听器
+    window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     window.addEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.initWebSocket();
 
@@ -115,6 +120,99 @@ export default {
 
           break;
         case "result":
+          if (data.name === "countdown_sound") {
+            // 防止重复播放
+            if (this.isPlayingCountdown) {
+              //console.log("倒计时音频正在播放中，跳过重复播放请求");
+              return;
+            }
+
+            // 设置播放标志
+            this.isPlayingCountdown = true;
+
+            // 定义支持的倒计时音频ID及其对应的中英文文件名
+            const soundMap = {
+              10: { cn: "10", en: "ten" },
+              20: { cn: "20", en: "twenty" },
+              30: { cn: "30", en: "thirty" },
+              40: { cn: "40", en: "forty" },
+              50: { cn: "50", en: "fifty" },
+              60: { cn: "60", en: "sixty" },
+            };
+
+            // 检查 soundid 是否在支持的范围内
+            if (soundMap[data.soundid]) {
+              // 根据语言环境选择对应的音频文件名
+              const language = this.$store.state.language == 1 ? "en" : "cn";
+              const fileName = soundMap[data.soundid][language];
+
+              // 在Electron环境中使用正确的相对路径
+              const audioPath = `./audio/${fileName}.mp3`;
+
+              // 创建新的 Audio 实例并播放对应语言的音频
+              const countdownAudio = new Audio(audioPath);
+
+              // 添加加载和播放事件监听
+              countdownAudio.addEventListener("loadstart", () => {
+                //console.log("开始加载倒计时音频:", audioPath, "当前语言:", language);
+              });
+
+              countdownAudio.addEventListener("loadeddata", () => {
+                //console.log("倒计时音频加载完成:", audioPath);
+              });
+
+              countdownAudio.addEventListener("error", e => {
+                console.error("倒计时音频加载错误:", audioPath, e);
+                // 播放完成后重置标志
+                this.isPlayingCountdown = false;
+              });
+
+              // 音频播放完成后重置标志
+              countdownAudio.addEventListener("ended", () => {
+                //console.log("倒计时音频播放完成:", audioPath);
+                this.isPlayingCountdown = false;
+              });
+
+              countdownAudio
+                .play()
+                .then(() => {
+                  //console.log("成功播放倒计时音频:", audioPath);
+                })
+                .catch(error => {
+                  console.error(`播放倒计时音频失败 (${audioPath}):`, error);
+                  this.isPlayingCountdown = false; // 出错时也重置标志
+
+                  // 尝试备用路径
+                  const fallbackPath = `/audio/${fileName}.mp3`;
+                  const fallbackAudio = new Audio(fallbackPath);
+                  //console.log("尝试备用路径:", fallbackPath);
+
+                  // 备用音频播放完成后也重置标志
+                  fallbackAudio.addEventListener("ended", () => {
+                    //console.log("备用倒计时音频播放完成:", fallbackPath);
+                    this.isPlayingCountdown = false;
+                  });
+
+                  fallbackAudio.addEventListener("error", () => {
+                    console.error("备用倒计时音频播放错误:", fallbackPath);
+                    this.isPlayingCountdown = false;
+                  });
+
+                  fallbackAudio
+                    .play()
+                    .then(() => {
+                      //console.log("成功播放倒计时音频(备用路径):", fallbackPath);
+                    })
+                    .catch(fallbackError => {
+                      console.error(`备用路径播放倒计时音频也失败 (${fallbackPath}):`, fallbackError);
+                      this.isPlayingCountdown = false;
+                    });
+                });
+            } else {
+              console.warn("不支持的soundid:", data.soundid);
+              this.isPlayingCountdown = false; // 重置标志
+            }
+          }
           if (data.result === "error") {
             const message = data.name ? data.info : data.info;
             const messageConfig = {
@@ -127,7 +225,13 @@ export default {
           if (data.result) {
             switch (data.result) {
               case "button":
-                this.activeButton = data.info;
+                // 确保 data.info 是一个有效的数组，否则使用默认值
+                if (Array.isArray(data.info) && data.info.length === 6) {
+                  this.activeButton = data.info;
+                } else {
+                  // 如果 data.info 无效或不是期望的数组，保持默认状态
+                  console.warn("Received invalid data.info for button result:", data.info);
+                }
                 if (data.name === "end") {
                   // 停止主音频
                   if (this.$refs.audioElement && this.isPlay) {
@@ -207,7 +311,7 @@ export default {
           for (let i = 0; i < res.data.data.length; i++) {
             if (res.data.data[i].status == 1) {
               this.src = res.data.url + res.data.data[i].filename;
-              // console.log(this.src, "音频地址");
+              // ////console.log(this.src, "音频地址");
               break;
             }
           }
@@ -258,7 +362,7 @@ export default {
           const onEnded = () => {
             // 播放结束后，继续播放主音频
             this.$refs.audioElement.play().catch(error => {
-              console.log("播放主音频失败:", error);
+              ////console.log("播放主音频失败:", error);
             });
             this.isPlay = true; // 更新播放状态
             // 清理事件监听器
@@ -320,10 +424,24 @@ export default {
         }
         message.idlist = this.athleteList;
       } else if (type === "start") {
-        message.Compulsory = 0;
-        message.idlist = this.athleteList;
+        if (!this.athleteList || this.athleteList.length === 0) {
+          this.$message({
+            message: this.$store.state.language == 1 ? "No athlete selected" : "未选择运动员",
+            type: "error",
+            duration: 2000,
+          });
+          return;
+        } else {
+          message.Compulsory = 0;
+          message.idlist = this.athleteList;
+        }
       }
-
+      if (type === "nextgroup") {
+        setTimeout(() => {
+          this.$emit("next-group");
+        }, 1000);
+        // 调用父组件的方法
+      }
       const msg = JSON.stringify(message);
 
       // 检查 websocket 是否可用
@@ -413,7 +531,7 @@ export default {
             await this.$refs.audioElement.play();
             this.isPlay = true;
           } catch (error) {
-            console.log("Failed to play audio:", error);
+            ////console.log("Failed to play audio:", error);
             this.isPlay = false;
           }
         }

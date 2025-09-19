@@ -4,6 +4,7 @@
     :peopleNum="peopleNum "
     :athleteList="athleteList"
     @checkbox-change="handleCheckboxChangeInParent"
+    @next-group="nextGroup"
   >
     <template #views>
       <div class="contentbox">
@@ -16,10 +17,16 @@
 
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-                <div class="tipsbox1" v-if="item.status == 1"></div>
-                <div class="tipsbox2" v-else></div>
+                <!-- <div class="tipsbox1" v-if="item.status == 1"></div>
+                <div class="tipsbox2" v-else></div>-->
               </div>
+
               <div class="viewbox" @click="toggleSelection(item.groups_id, $event)">
+                <div class="rankingbox">
+                  <div :class="item.rankingClass">
+                    <div class="rankingtext" v-if="item.ranking >= 4">{{ item.ranking }}</div>
+                  </div>
+                </div>
                 <div
                   class="numbox"
                   :style="getAdaptiveNumberBoxStyle(item.jump_times)"
@@ -51,7 +58,10 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex";
 import MatchList from "../components/MatchList.vue";
+import bigScreenManager from "../utils/bigScreenManager";
+
 export default {
   components: {
     MatchList,
@@ -59,7 +69,7 @@ export default {
   data() {
     return {
       voicevalue: true,
-      data: [],
+      data: this.createEmptyData(),
       // 选择的组
       checkList: [],
       athleteList: [],
@@ -78,8 +88,113 @@ export default {
       // 初次调整字体大小
       this.adjustGroupNameFontSize();
     });
+
+    // 监听来自大屏窗口的请求
+    window.addEventListener("message", this.handleMessage);
+
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        this.showOnBigScreen();
+      }, 500);
+    });
+  },
+  computed: {
+    // 获取Vuex中的selectAllStatus状态
+    ...mapGetters(["selectAllStatus"]),
+  },
+  beforeDestroy() {
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 注意：不再在组件销毁时关闭大屏窗口
+    // 大屏窗口的生命周期由全局管理器控制
   },
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "groupFourBigScreen");
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_GROUP_FOUR_DATA",
+          data: this.data,
+        },
+        "UPDATE_GROUP_FOUR_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_GROUP_FOUR_DATA") {
+        this.updateBigScreenData();
+      }
+    },
+    // 创建空数据的方法
+    createEmptyData() {
+      const emptyData = [];
+      for (let i = 0; i < 4; i++) {
+        emptyData.push({
+          groups_id: i + 1,
+
+          group_name: "",
+          jump_time: "00:00.00",
+          cal: 0,
+          status: "",
+          device_online: 0,
+          jump_times: 0,
+          project: "",
+          number: 0,
+          list: [],
+          members: [
+            { name: "", jump_times: null },
+            { name: "", jump_times: null },
+            { name: "", jump_times: null },
+            { name: "", jump_times: null },
+            { name: "", jump_times: null },
+            { name: "", jump_times: null },
+          ],
+          isEmpty: true,
+          ranking: 0,
+          rankingClass: "",
+        });
+      }
+      return emptyData;
+    },
+    // 跳转到大屏显示
+    goToBigScreen() {
+      // 打开新窗口并进入全屏模式
+      this.$router.push("/groupFourBigScreen");
+    },
+      // 处理来自操作框的下一步事件
+    nextGroup() {
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 使用新数组替换原数组，确保触发响应式更新
+      this.checkList = [];
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          this.handleCheckedCitiesChange();
+
+          // 强制更新组件
+          this.$forceUpdate();
+        });
+      });
+    },
     // 设置默认全选状态
     setDefaultCheckAll() {
       // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
@@ -120,6 +235,7 @@ export default {
       this.hasSetDefaultCheckAll = true;
       //  console.log("默认全选设置完成:", this.checkList);
     },
+
     //表格数据
     handleDataUpdated(data) {
       const newData = data;
@@ -152,6 +268,9 @@ export default {
         this.adjustGroupNameFontSize();
         this.setDefaultCheckAll();
       });
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     //全选
     handleCheckboxChangeInParent(value) {
@@ -169,6 +288,8 @@ export default {
       }
       // 更新athleteList
       this.handleCheckedCitiesChange();
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
 
     // 更新选中
@@ -189,6 +310,9 @@ export default {
         // 当不是所有有效数据都被选中时，设置Vuex状态为false
         this.$store.dispatch("setSelectAllStatus", false);
       }
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     // 点击viewbox区域切换选择状态
     toggleSelection(groupId, event) {
@@ -207,6 +331,8 @@ export default {
 
       // 触发change事件以更新athleteList
       this.handleCheckedCitiesChange();
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
 
     // 自定义字体大小调整方法，确保文字宽度不超过容器的指定百分比
@@ -248,7 +374,7 @@ export default {
       element.offsetHeight;
 
       // 添加调试信息
-    //  console.log(`Text: ${text}, Container width: ${containerWidth}, Max width: ${maxWidth}, Initial scrollWidth: ${element.scrollWidth}`);
+      //  console.log(`Text: ${text}, Container width: ${containerWidth}, Max width: ${maxWidth}, Initial scrollWidth: ${element.scrollWidth}`);
 
       // 如果文字宽度已经超过最大允许宽度，则逐步减小字体
       while (element.scrollWidth > maxWidth && fontSize > 10) {
@@ -260,10 +386,10 @@ export default {
         element.offsetHeight;
 
         // 添加调试信息
-   //     console.log(`Adjusted font size to ${fontSize}px, scrollWidth: ${element.scrollWidth}, maxWidth: ${maxWidth}`);
+        //     console.log(`Adjusted font size to ${fontSize}px, scrollWidth: ${element.scrollWidth}, maxWidth: ${maxWidth}`);
       }
 
-   //   console.log(`Final font size for "${text}": ${fontSize}px`);
+      //   console.log(`Final font size for "${text}": ${fontSize}px`);
     },
 
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
@@ -353,7 +479,7 @@ export default {
               }
             }
           });
-          
+
           // 标记已经执行过字体调整
           this.hasAdjustedFontSize = true;
           // console.log('字体调整完成，设置标志位为true');
@@ -541,7 +667,23 @@ export default {
   // justify-content: center;
   align-items: center;
 }
-
+.rankingbox {
+  position: absolute;
+  /* right: 10px; */
+  top: -5%;
+  right: 0;
+  width: 160px;
+  height: 150px;
+  line-height: 80px;
+  text-align: center;
+  // background-color: aqua;
+  border-radius: 50%;
+  z-index: 99;
+}
+.rankingtext {
+  font-size: 78px;
+  transform: translateY(20px);
+}
 .numbox {
   flex: 1;
   height: 40%;

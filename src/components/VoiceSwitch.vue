@@ -1,12 +1,6 @@
 <template>
   <div class="setbox">
-    <audio
-      ref="audioRef"
-      :src="$store.state.language === 1 ? audioSrc2 : audioSrc"
-      @ended="onEnded"
-      @play="onPlay"
-      preload="auto"
-    ></audio>
+    <audio ref="audioRef" :src="currentAudioSrc" @ended="onEnded" @play="onPlay" preload="auto"></audio>
     <div>
       <span class="voiceText" v-if="$store.state.language === 1 ">Voice Announcements</span>
       <span v-else class="voiceText">语音播报 :</span>
@@ -66,6 +60,10 @@
         </svg>
       </div>
     </div>
+
+    <!-- <div class="screen-icon" @click="handleScreenClick">
+        <i class="el-icon-monitor custom-icon"></i>
+    </div>-->
     <div class="choose">
       <span v-if="$store.state.language === 1 ">Select athletes</span>
       <span v-else>选择运动员 :</span>
@@ -84,30 +82,59 @@ export default {
       },
       set(value) {
         this.SET_SELECT_ALL_STATUS(value);
-      }
-    }
+      },
+    },
+    // 使用计算属性确保总是返回正确的路径
+    currentAudioSrc() {
+      const src = this.$store.state.language === 1 ? this.audioSrc2 : this.audioSrc;
+      //console.log("计算音频路径:", src);
+      return src;
+    },
   },
 
   data() {
     return {
       language: 0, // 0: 中文, 1: 英文
-      audioSrc: process.env.BASE_URL + "audio/ready.mp3",
-      audioSrc2: "/audio/readye_converted.mp3",
+      // 使用正确的相对路径
+      audioSrc: "./audio/ready.mp3",
+      audioSrc2: "./audio/readye_converted.mp3",
       isPlaying: false,
     };
   },
 
+  watch: {
+    // 监听语言状态变化，确保语言切换时组件能及时更新
+    "$store.state.language": {
+      handler(newLanguage) {
+        //console.log("VoiceSwitch语言状态变化:", newLanguage);
+        // 始终使用相对路径
+        this.audioSrc2 = "./audio/readye_converted.mp3";
+      },
+      immediate: true,
+    },
+  },
+
   methods: {
     ...mapMutations(["SET_SELECT_ALL_STATUS"]),
-
+    handleScreenClick() {
+      this.$emit("screen-click");
+    },
     onPlay() {
       this.isPlaying = true;
     },
 
     playAudio() {
+      //console.log("VoiceSwitch: current selectAllStatus:", this.selectAllStatus);
       if (this.isPlaying) return; // 正在播放时不执行
       const audio = this.$refs.audioRef;
       if (audio) {
+        // 打印将要播放的音频文件路径
+        const currentAudioSrc = audio.src;
+        //console.log("准备播放音频文件:", currentAudioSrc);
+        //console.log("当前语言环境:", this.$store.state.language);
+        //console.log("中文音频路径:", this.audioSrc);
+        //console.log("英文音频路径:", this.audioSrc2);
+
         // 防止加载中重复播放
         audio.pause();
         audio.currentTime = 0;
@@ -115,9 +142,11 @@ export default {
           .play()
           .then(() => {
             // onPlay 事件会在这里处理
+            //console.log("成功播放音频文件:", currentAudioSrc);
           })
           .catch(err => {
             console.error("播放失败:", err);
+            console.error("尝试播放的音频文件:", currentAudioSrc);
           });
       }
     },
@@ -127,6 +156,8 @@ export default {
     },
 
     handleChange(value) {
+      //console.log("VoiceSwitch: selectAllStatus changed to:", value);
+      //console.log("VoiceSwitch: current selectAllStatus from store:", this.selectAllStatus);
       // 更新Vuex状态
       this.SET_SELECT_ALL_STATUS(value);
       // 将checkbox状态传递给父组件
@@ -138,6 +169,10 @@ export default {
 
 <!-- 样式部分保持不变 -->
 <style scoped>
+.custom-icon {
+  color: #ffffff;
+  font-size: 36px;
+}
 .check-box ::v-deep .el-checkbox__inner {
   background-color: #fff !important;
   border-color: #dcdfe6 !important;
@@ -172,12 +207,20 @@ export default {
   align-items: center;
   color: #fff;
 }
+.screen {
+  width: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.screen-icon {
+  cursor: pointer;
+}
 .choose span {
   line-height: 20px;
   margin-right: 10px;
 }
 .voiceText {
-
   color: #fff;
 }
 

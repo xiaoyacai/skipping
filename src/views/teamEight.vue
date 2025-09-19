@@ -2,6 +2,7 @@
   <div class="main">
     <div class="mainbox">
       <TeamHeader />
+
       <VoiceSwitch @checkbox-change="handleCheckboxChange" />
       <CommonDialog />
       <div class="contentbox">
@@ -61,7 +62,7 @@
           </div>
         </el-checkbox-group>
       </div>
-      <OperateBox :athleteList="athleteList"  />
+      <OperateBox :athleteList="athleteList" @next-group="nextGroup" />
     </div>
   </div>
 </template>
@@ -74,6 +75,7 @@ import CommonDialog from "../components/CommonDialog.vue";
 import { watchTextSize } from "../utils/fontSizeUtils";
 import websocket from "../utils/websocket";
 import { mapState } from "vuex";
+import bigScreenManager from "../utils/bigScreenManager";
 export default {
   components: {
     VoiceSwitch,
@@ -137,6 +139,17 @@ export default {
       // 等待DOM更新完成后设置默认全选
       this.setDefaultCheckAll();
     });
+
+    // 监听来自大屏窗口的请求 (浏览器环境)
+    window.addEventListener("message", this.handleMessage);
+
+    // 页面加载完成后自动打开大屏显示
+    this.$nextTick(() => {
+      // 延迟一点时间确保页面完全加载
+      setTimeout(() => {
+        this.showOnBigScreen();
+      }, 500);
+    });
   },
   beforeDestroy() {
     // 清理定时器
@@ -150,9 +163,42 @@ export default {
     // 离开页面前取消监听 & 关闭连接
     window.removeEventListener("onmessageWS", this.handleWebsocketMessage);
     websocket.close();
+
+    // 清理事件监听器
+    window.removeEventListener("message", this.handleMessage);
+
+    // 注意：不再在组件销毁时关闭大屏窗口
+    // 大屏窗口的生命周期由全局管理器控制
   },
 
   methods: {
+    // 在大屏上展示内容
+    async showOnBigScreen() {
+      // 使用全局大屏管理器创建或显示大屏
+      await bigScreenManager.createOrShowScreen(this.$router, "teamEightBigScreen");
+      // 发送初始数据
+      this.updateBigScreenData();
+    },
+
+    // 更新大屏窗口中的数据
+    updateBigScreenData() {
+      bigScreenManager.sendDataToScreen(
+        {
+          type: "UPDATE_TEAM_EIGHT_DATA",
+          data: this.matchList,
+        },
+        "UPDATE_TEAM_EIGHT_DATA",
+      );
+    },
+
+    // 处理来自其他窗口的消息 (浏览器环境)
+    handleMessage(event) {
+      // 接收大屏窗口请求数据的消息
+      if (event.data.type === "REQUEST_TEAM_EIGHT_DATA") {
+        this.updateBigScreenData();
+      }
+    },
+
     // 设置默认全选状态
     setDefaultCheckAll() {
       // 如果已经设置过默认全选，则不再设置
@@ -228,6 +274,9 @@ export default {
       }
       // 触发change事件更新athleteList
       this.handleCheckedCitiesChange();
+
+      // 同时更新大屏窗口中的数据
+      this.updateBigScreenData();
     },
     // 创建空数据的方法
     createEmptyData() {
@@ -261,9 +310,9 @@ export default {
       // 根据屏幕宽度计算基础字体大小
       let baseFontSize;
       if (screenWidth >= 1920) {
-        baseFontSize = 140; // 大屏幕
+        baseFontSize = 154; // 大屏幕
       } else if (screenWidth >= 1366) {
-        baseFontSize = 100; // 中等屏幕
+        baseFontSize = 120; // 中等屏幕
       } else if (screenWidth >= 1024) {
         baseFontSize = 70; // 小屏幕
       } else {
@@ -277,7 +326,7 @@ export default {
       if (numberStr.length >= 4) {
         adjustedFontSize = baseFontSize * 0.8; // 4位以上数字缩小60%
       } else if (numberStr.length >= 3) {
-        adjustedFontSize = baseFontSize * 1.1; // 3位数字缩小40%
+        adjustedFontSize = baseFontSize * 1; // 3位数字缩小40%
       }
 
       // 确保字体大小不会太小
@@ -420,6 +469,9 @@ export default {
           // 设置默认全选状态
           this.setDefaultCheckAll();
         });
+
+        // 同时更新大屏窗口中的数据
+        this.updateBigScreenData();
       }, 100); // 100ms 防抖延迟
     },
 
@@ -471,16 +523,61 @@ export default {
         if (this.athleteList.length > 0) {
           this.hasSetDefaultCheckAll = true;
         }
+
+        // 同时更新大屏窗口中的数据
+        this.updateBigScreenData();
       });
     },
 
     closeSocket() {
       this.$websocket.close();
     },
+
+    // 处理来自操作框的下一步事件
+    nextGroup() {
+      // 强制重置标志位，确保每次都执行默认全选设置
+      this.hasSetDefaultCheckAll = false;
+
+      // 使用新数组替换原数组，确保触发响应式更新
+      this.checkList = [];
+
+      // 使用nextTick确保在DOM更新后执行
+      this.$nextTick(() => {
+        this.setDefaultCheckAll();
+
+        // 再次使用nextTick确保在DOM更新后触发change事件
+        this.$nextTick(() => {
+          this.handleCheckedCitiesChange();
+
+          // 强制更新组件
+          this.$forceUpdate();
+        });
+      });
+    },
   },
 };
 </script>
 <style scoped>
+.fullscreen-button-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.fullscreen-button {
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #409eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.fullscreen-button:hover {
+  background-color: #66b1ff;
+}
+
 .el-checkbox .el-checkbox__inner {
   width: 18px;
   height: 18px;
@@ -580,6 +677,7 @@ export default {
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .matchbox {

@@ -29,7 +29,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(["isOnline"]), // 从 Vuex 获取在线状态
+    ...mapState(["isOnline", "language"]), // 从 Vuex 获取在线状态和语言设置
   },
   props: {
     goTeam: {
@@ -54,6 +54,16 @@ export default {
         }
       },
       immediate: true
+    },
+    // 监听语言切换，更新标题显示
+    language: {
+      handler() {
+        // 当语言切换时，重置localTitle以便重新从props获取
+        this.localTitle = "";
+        this.$nextTick(() => {
+          this.localTitle = this.title || "";
+        });
+      }
     }
   },
   mounted() {

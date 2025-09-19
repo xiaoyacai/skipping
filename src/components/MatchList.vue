@@ -2,10 +2,14 @@
 <template>
   <div class="main">
     <TeamHeader />
-    <VoiceSwitch @checkbox-change="handleCheckboxChange" />
+    <VoiceSwitch @checkbox-change="handleCheckboxChange" @screen-click="screenClick" />
     <CommonDialog />
-    <slot name="views"></slot>
-    <OperateBox :athleteList="athleteList" @clear-athlete-list="clearAthleteList" />
+    <slot name="views" :onScreenClick="screenClick"></slot>
+    <OperateBox
+      :athleteList="athleteList"
+      @clear-athlete-list="clearAthleteList"
+      @next-group="handleNextGroup"
+    />
   </div>
 </template>
 
@@ -71,6 +75,10 @@ export default {
   },
 
   methods: {
+    screenClick() {
+      // 通知插槽组件执行方法
+      this.$emit("screen-click");
+    },
     handleCheckboxChange(checked) {
       // 更新choose属性，同步全选checkbox的状态
       this.choose = checked;
@@ -88,6 +96,9 @@ export default {
     clearAthleteList() {
       // 触发事件通知父组件清空 athleteList
       this.$emit("update-athlete-list", []);
+    },
+    handleNextGroup() {
+      this.$emit("next-group");
     },
     // 处理窗口大小变化
     handleResize() {
