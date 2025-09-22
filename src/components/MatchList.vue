@@ -33,6 +33,9 @@ export default {
   },
   computed: {
     ...mapState(["language"]),
+    noDataText() {
+      return this.language === 1 ? "No Data" : "无数据";
+    }
   },
   props: {
     peopleNum: {
@@ -165,7 +168,7 @@ export default {
             const idx = arr.length;
             arr.push({
               groups_id: idx + 1,
-              name: this.language == 1 ? "No Date" : "无数据",
+              name: this.$store.state.language === 1 ? "No Data" : "无数据",
               group_name: "",
               jump_time: "00:00.00",
               cal: 0,

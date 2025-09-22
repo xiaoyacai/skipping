@@ -215,8 +215,10 @@ export default {
     },
     // 设置默认全选状态
     setDefaultCheckAll() {
-      // 强制执行设置，忽略标志位
-      //console.log("强制设置默认全选，当前数据:", this.newTableDta);
+      // 如果已经设置过默认全选或者用户已经有操作过选择状态，则不再设置
+      if (this.hasSetDefaultCheckAll) {
+        return;
+      }
 
       // 检查数据是否已经加载
       if (!this.newTableDta || this.newTableDta.length === 0) {
@@ -305,7 +307,7 @@ export default {
       for (let i = 0; i < 4; i++) {
         emptyData.push({
           groups_id: i + 1,
-          name: this.language == 1 ? "No Date" : "无数据",
+          name: this.$store.state.language === 1 ? "No Data" : "无数据",
           group_name: "",
           jump_time: "00:00.00",
           cal: 0,
@@ -469,13 +471,13 @@ export default {
           return item;
         });
 
-        // 只有在数据确实不足8条时才补充空数据
+        // 只有在数据确实不足4条时才补充空数据
         if (arr.length < 4) {
           while (arr.length < 4) {
             const idx = arr.length;
             arr.push({
               groups_id: idx + 1,
-              name: this.language == 1 ? "No Date" : "无数据",
+              name: this.$store.state.language === 1 ? "No Data" : "无数据",
               group_name: "",
               jump_time: "00:00.00",
               cal: 0,
@@ -486,6 +488,8 @@ export default {
               number: 0,
               list: [],
               isEmpty: true,
+              ranking: 0,
+              rankingClass: "",
             });
           }
         }

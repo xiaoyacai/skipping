@@ -292,8 +292,8 @@ export default {
       try {
         const res = await getExportResults();
 
-        //console.log("res:", res);
-        //console.log("res type:", Object.prototype.toString.call(res));
+        ////console.log("res:", res);
+        ////console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
           throw new Error("返回的不是 Blob 类型");
@@ -315,8 +315,8 @@ export default {
       try {
         const res = await getImportMark();
 
-        //console.log("res:", res);
-        //console.log("res type:", Object.prototype.toString.call(res));
+        ////console.log("res:", res);
+        ////console.log("res type:", Object.prototype.toString.call(res));
 
         if (!(res instanceof Blob)) {
           throw new Error("返回的不是 Blob 类型");
@@ -418,7 +418,7 @@ export default {
       }
     },
     clickpoint(row) {
-      //console.log(row);
+      ////console.log(row);
     },
     objectToArray(obj) {
       var arr = [];
@@ -501,18 +501,46 @@ export default {
       this.$router.push("/install");
     },
     async goTo() {
+      //console.log("[CompeteTeam] goTo method called, selectList:", this.selectList);
+
       if (this.selectList.length === 0) {
-        const errorMsg = this.language == 1 ? "Please select a group to enter the competition" : "请选择一个小组进入比赛";
+        const errorMsg = this.$store.state.language == 1 ? "Please select a group to enter the competition" : "请选择一个小组进入比赛";
         this.$message.error(errorMsg);
+        //console.log("[CompeteTeam] No group selected, showing error message");
         return;
       }
 
       this.loading = true;
+      //console.log("[CompeteTeam] Loading set to true");
+
       try {
         // 先确定目标路由
+        //console.log("[CompeteTeam] Calling getCompetition API");
         let res = await getCompetition();
+        //console.log("[CompeteTeam] getCompetition response:", res);
+
+        if (!res || !res.competition_set) {
+          throw new Error("Invalid competition data");
+        }
+
         const competitionType = res.competition_set.type;
         const peopleNum = res.competition_set.people_num;
+        //console.log("[CompeteTeam] Competition type:", competitionType, "People num:", peopleNum);
+
+        // 检查 competitionType 和 peopleNum 是否有效
+        if (competitionType === null || competitionType === undefined) {
+          const errorMsg = this.$store.state.language == 1 ? "Please select competition type" : "请选择比赛类型";
+          this.$message.error(errorMsg);
+          this.loading = false;
+          return;
+        }
+
+        if (peopleNum === null || peopleNum === undefined) {
+          const errorMsg = this.$store.state.language == 1 ? "Please select number of participants" : "请选择比赛人数";
+          this.$message.error(errorMsg);
+          this.loading = false;
+          return;
+        }
 
         let targetRoute = "";
         switch (competitionType) {
@@ -555,24 +583,32 @@ export default {
           default:
             break;
         }
+        //console.log("[CompeteTeam] Target route determined:", targetRoute);
 
         // 检查目标路由是否有效
         if (!targetRoute) {
-          const errorMsg = this.language == 1 ? "Unable to determine target route" : "无法确定目标路由";
-          throw new Error(errorMsg);
+          const errorMsg = this.$store.state.language == 1 ? "Unable to determine target route" : "无法确定目标路由";
+          this.$message.error(errorMsg);
+          this.loading = false;
+          //console.log("[CompeteTeam] Unable to determine target route, showing error message");
+          return;
         }
+
         // 检查目标路由是否与当前路由相同
         if (this.$route.path === targetRoute) {
           this.loading = false;
+          //console.log("[CompeteTeam] Already on target route, no navigation needed");
           return;
         }
 
         // 先调用 setassignId
+        //console.log("[CompeteTeam] Calling setassignId with number:", this.selectList[0].number);
         await setassignId({
           number: this.selectList[0].number,
         });
 
         // 然后再初始化 WebSocket
+        //console.log("[CompeteTeam] Initializing WebSocket");
         await websocket.initWebSocket();
 
         const waitForOpen = () => {
@@ -580,7 +616,9 @@ export default {
             const maxTries = 50; // 最多等待5秒
             let tries = 0;
             const check = () => {
-              if (websocket.getStatus() === 1) {
+              const status = websocket.getStatus();
+              //console.log("[CompeteTeam] WebSocket status:", status);
+              if (status === 1) {
                 resolve();
               } else {
                 tries++;
@@ -597,19 +635,28 @@ export default {
 
         await waitForOpen();
         const msg = JSON.stringify({ type: "init" });
+        //console.log("[CompeteTeam] Sending init message via WebSocket");
         websocket.sendWebsocket(msg);
 
         // 使用 router.push 并处理可能的重复导航错误
+        //console.log("[CompeteTeam] Navigating to target route:", targetRoute);
         this.$router.push(targetRoute).catch(err => {
           if (err.name !== "NavigationDuplicated") {
+            console.error("[CompeteTeam] Navigation error:", err);
             throw err;
+          } else {
+            //console.log("[CompeteTeam] Navigation duplicated, ignoring");
           }
         });
       } catch (e) {
-        console.error("进入比赛失败:", e);
+        console.error("[CompeteTeam] Failed to enter competition:", e);
         this.loading = false;
-        const errorMsg = this.language == 1 ? "Failed to enter competition: " : "进入比赛失败: ";
-        this.$message.error(errorMsg + e.message);
+        if (e.message === "error") {
+          this.$message.error(res.message);
+        } else {
+          const errorMsg = this.$store.state.language == 1 ? "Failed to enter competition: " : "进入比赛失败: ";
+          this.$message.error(errorMsg + (e.message || "Unknown error"));
+        }
       }
     },
     handleRowClick(row) {
@@ -784,8 +831,9 @@ export default {
   background-color: transparent !important;
 }
 
-.table-style >>> .el-table__body tr:hover > td {
-  background-color: transparent !important;
+/* 使用更具体的选择器来覆盖原有的透明背景设置 */
+::v-deep .el-table__body tr:hover > td {
+  background-color: #5a6da0 !important;
 }
 
 ::v-deep .el-select .el-select__caret.el-icon-arrow-up:before {

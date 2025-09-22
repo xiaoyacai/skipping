@@ -53,7 +53,7 @@ export default {
           this.localTitle = newTitle;
         }
       },
-      immediate: true
+      immediate: true,
     },
     // 监听语言切换，更新标题显示
     language: {
@@ -63,13 +63,13 @@ export default {
         this.$nextTick(() => {
           this.localTitle = this.title || "";
         });
-      }
-    }
+      },
+    },
   },
   mounted() {
     // 初始化标题，优先使用localTitle，如果没有则使用props传入的title
     this.localTitle = this.title || "";
-    
+
     // 初始化 lastOnlineStatus 为 Vuex 中的当前状态
     this.lastOnlineStatus = this.isOnline;
 
@@ -179,7 +179,7 @@ export default {
   top: 20px;
   left: 280px;
   color: white;
-  font-size: 24px;
+  font-size: 40px;
   text-align: center;
   font-weight: bold;
 }

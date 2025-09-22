@@ -246,7 +246,7 @@
                       :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
                       filterable
                       clearable
-                      @change="handleTwoChange1AndEnsure2($event, index)"
+                      @change="handleTwoChange2AndEnsure2($event, index,1)"
                       popper-class="install-page-dropdown"
                     >
                       <el-option
@@ -268,8 +268,9 @@
                       v-model="item.mac"
                       filterable
                       clearable
-                      @change="handleTwoChange2AndEnsure2($event, index)"
+                      @change="handleTwoChange2AndEnsure2($event, index,2)"
                       popper-class="install-page-dropdown"
+                      @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
                     >
                       <el-option
                         v-for="item in macList"
@@ -280,8 +281,6 @@
                     </el-select>
                   </div>
                 </div>
-                <div class="two1"></div>
-                <div class="two1"></div>
               </div>
               <!-- 4人PK -->
               <div class="multiplebox" v-if="typeVal == 2 && numberVal == 4">
@@ -296,6 +295,7 @@
                       clearable
                       @change="group.handler($event, index, group.group)"
                       popper-class="install-page-dropdown"
+                      @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
                     >
                       <el-option
                         v-for="mac in macList"
@@ -362,12 +362,16 @@ export default {
       currentSelectIndex: null, // 用于跟踪当前操作的选择框索引
       // 添加一个时间戳来强制刷新
       refreshTimestamp: Date.now(),
+      // 用户手动清除设备的时间戳，用于延迟恢复逻辑
+      userClearTimestamp: 0,
       debounceTimer: null,
       debounceDelay: 2000,
       item: {
         position: 1,
         batteryLevel: 3,
       },
+      // 用户手动清除设备的时间戳，用于延迟恢复逻辑
+
       // 信道选择
       selectedChannel: "",
       channelOptions: [2, 3, 4, 5, 7, 8, 9, 10, 12],
@@ -736,7 +740,7 @@ export default {
     this.macCheckTimer = setInterval(() => {
       this.clearInvalidMacs();
       // 同时尝试恢复设备选择
-      this.restoreSelectedDevices();
+      this.restoreDevicesFromCompetition();
     }, 1000);
   },
   activated() {
@@ -801,7 +805,7 @@ export default {
       await this.restoreDevicesFromCompetition(competitionRes);
 
       // 设备列表更新后，自动恢复之前选择的设备
-      this.restoreSelectedDevices();
+      this.restoreDevicesFromCompetition();
     },
     // 获取设置信息
     async getInfo() {
@@ -894,10 +898,9 @@ export default {
       }
 
       // 获取信息完成后，恢复之前选择的设备
-      this.restoreSelectedDevices();
+      this.restoreDevicesFromCompetition();
     },
-    // 比赛模式
-    modeFun(val) {},
+
     // 比赛类型
     typeFun(val) {
       //
@@ -910,18 +913,6 @@ export default {
     },
     ...mapMutations(["SET_SELECTED_DEVICE"]),
 
-    handleMultipleChangeAndEnsure2(value, index) {
-      // 当选择改变时，存储到vuex
-      if (value) {
-        this.SET_SELECTED_DEVICE({ index, deviceId: value });
-      } else {
-        // 如果清空选择，也要从vuex中移除
-        this.$delete(this.selectedDevices, index);
-      }
-      // 原有的其他逻辑...
-      this.handleMultipleChange(value, index);
-      this.ensure2();
-    },
     handleVisibleChange(visible) {
       // 清理之前的定时器
       if (this.visibleChangeTimer) {
@@ -944,28 +935,17 @@ export default {
               let isOccupied = false;
               if (this.typeVal == 1) {
                 // 多人对战
-                isOccupied = this.multipleList.some((item, i) => 
-                  item.mac == storedDeviceId && i !== currentIndex
-                );
+                isOccupied = this.multipleList.some((item, i) => item.mac == storedDeviceId && i !== currentIndex);
               } else if (this.typeVal == 2) {
                 // 团体赛
                 if (this.numberVal == 2) {
                   // 2人团体赛
                   const allPositions = [...this.twoposition1, ...this.twoposition2];
-                  isOccupied = allPositions.some((item, i) => 
-                    item.mac == storedDeviceId && i !== currentIndex
-                  );
+                  isOccupied = allPositions.some((item, i) => item.mac == storedDeviceId && i !== currentIndex);
                 } else if (this.numberVal == 4) {
                   // 4人团体赛
-                  const allPositions = [
-                    ...this.fourposition1, 
-                    ...this.fourposition2, 
-                    ...this.fourposition3, 
-                    ...this.fourposition4
-                  ];
-                  isOccupied = allPositions.some((item, i) => 
-                    item.mac == storedDeviceId && i !== currentIndex
-                  );
+                  const allPositions = [...this.fourposition1, ...this.fourposition2, ...this.fourposition3, ...this.fourposition4];
+                  isOccupied = allPositions.some((item, i) => item.mac == storedDeviceId && i !== currentIndex);
                 }
               }
 
@@ -990,7 +970,7 @@ export default {
                     const positionsPerGroup = 6;
                     const groupIndex = Math.floor(currentIndex / positionsPerGroup);
                     const positionIndex = currentIndex % positionsPerGroup;
-                    
+
                     if (groupIndex === 0 && this.fourposition1[positionIndex]) {
                       this.fourposition1[positionIndex].mac = storedDeviceId;
                     } else if (groupIndex === 1 && this.fourposition2[positionIndex]) {
@@ -1022,514 +1002,13 @@ export default {
         }
 
         // 恢复之前选择的设备
-        this.restoreSelectedDevices();
+        this.restoreDevicesFromCompetition();
       }
       // 双人PK
       if (this.type == 2) {
       }
     },
-    // 2人团体赛
-    handleTwoChange1(event, index) {
-      if (event && event != "") {
-        let arr = this.twoposition1.concat(this.twoposition2);
-        // console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                // this.$message.error("请勿重复选择位置");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.twoposition1[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              // this.$message.error("请勿重复选择位置");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.twoposition1[index].mac = "";
-              return;
-            }
-          }
-        }
-      } else {
-        this.twoposition1[index].mac = "";
-      }
-    },
-    handleTwoChange2(event, index) {
-      if (event && event != "") {
-        let arr = this.twoposition1.concat(this.twoposition2);
-        // console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                // this.$message.error("请勿重复选择位置");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.twoposition2[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              // this.$message.error("请勿重复选择位置");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.twoposition2[index].mac = "";
-              return;
-            }
-          }
-        }
-      } else {
-        this.twoposition2[index].mac = "";
-      }
-    },
-    // 4人团体赛
-    handleFourChange1(event, index) {
-      if (event && event != "") {
-        let arr = [
-          ...this.fourposition1,
-          ...this.fourposition2,
-          ...this.fourposition3,
-          ...this.fourposition4,
-        ];
-        if (index == 0) {
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition1[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition1[index].mac = "";
-              return;
-            }
-          }
-        }
-      } else {
-        this.fourposition1[index].mac = "";
-      }
-    },
-    handleFourChange2(event, index) {
-      if (event && event != "") {
-        let arr = [
-          ...this.fourposition1,
-          ...this.fourposition2,
-          ...this.fourposition3,
-          ...this.fourposition4,
-        ];
-        if (index == 0) {
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition2[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition2[index].mac = "";
-              return;
-            }
-          }
-        }
-      } else {
-        this.fourposition2[index].mac = "";
-      }
-    },
-    handleFourChange3(event, index) {
-      if (event && event != "") {
-        let arr = [
-          ...this.fourposition1,
-          ...this.fourposition2,
-          ...this.fourposition3,
-          ...this.fourposition4,
-        ];
-        if (index == 0) {
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition3[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition3[index].mac = "";
-              return;
-            }
-          }
-        }
-      } else {
-        this.fourposition3[index].mac = "";
-      }
-    },
-    handleFourChange4(event, index) {
-      if (event && event != "") {
-        let arr = [
-          ...this.fourposition1,
-          ...this.fourposition2,
-          ...this.fourposition3,
-          ...this.fourposition4,
-        ];
-        if (index == 0) {
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition4[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.twoposition1[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
-    handleTwoChange2(event, index) {
-      if (event && event != "") {
-        // console.log(event, index);
-        // console.log(this.twoposition2, "1212121");
-        let arr = this.twoposition2.concat(this.twoposition1);
 
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                console.log(arr[i].mac, i, "******");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.twoposition2[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              console.log(arr[i].mac, i, "******");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.twoposition2[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
-    // 4人团体赛
-    handleFourChange1(event, index) {
-      if (event && event != "") {
-        let arr = this.fourposition1.concat(this.fourposition2);
-        arr = arr.concat(this.fourposition3);
-        arr = arr.concat(this.fourposition4);
-        // console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                console.log(arr[i].mac, i, "******");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition1[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              console.log(arr[i].mac, i, "******");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition1[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
-    handleFourChange2(event, index) {
-      if (event && event != "") {
-        let arr = this.fourposition2.concat(this.fourposition1);
-        arr = arr.concat(this.fourposition3);
-        arr = arr.concat(this.fourposition4);
-        console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                console.log(arr[i].mac, i, "******");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition2[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              console.log(arr[i].mac, i, "******");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition2[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
-    handleFourChange3(event, index) {
-      if (event && event != "") {
-        let arr = this.fourposition3.concat(this.fourposition1);
-        arr = arr.concat(this.fourposition2);
-        arr = arr.concat(this.fourposition4);
-        // console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                console.log(arr[i].mac, i, "******");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition3[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              console.log(arr[i].mac, i, "******");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              return;
-            }
-          }
-        }
-      }
-    },
-    handleFourChange4(event, index) {
-      if (event && event != "") {
-        let arr = this.fourposition4.concat(this.fourposition1);
-        arr = arr.concat(this.fourposition2);
-        arr = arr.concat(this.fourposition3);
-        // console.log(arr, "----");
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                console.log(arr[i].mac, i, "******");
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.fourposition4[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              console.log(arr[i].mac, i, "******");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.fourposition4[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
-    // 多人PK
-    handleMultipleChange(event, index) {
-      if (event && event != "") {
-        let arr = this.multipleList;
-
-        if (index == 0) {
-          // 如果是第一个可以选，其他的没选
-          // 如果有其他的有选择过的
-          let flag = true;
-          flag = arr.every(element => element.mac == "");
-          if (flag) {
-          } else {
-            for (let i = 0; i < arr.length; i++) {
-              if (arr[i].mac == event && i != index && event != "") {
-                this.$message({
-                  message: "请勿重复选择位置",
-                  type: "warning",
-                  customClass: "warning-message",
-                });
-                this.multipleList[index].mac = "";
-                return;
-              }
-            }
-          }
-        } else {
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i].mac == event && i != index && event != "") {
-              // this.$message.error("请勿重复选择位置");
-              this.$message({
-                message: "请勿重复选择位置",
-                type: "warning",
-                customClass: "warning-message",
-              });
-              this.multipleList[index].mac = "";
-              return;
-            }
-          }
-        }
-      }
-    },
     async ensure2() {
       this.isSaving = true;
       this.saveSuccess = false;
@@ -1635,37 +1114,7 @@ export default {
         this.ensure();
       }, this.debounceDelay);
     },
-    jumpByList() {
-      // console.log(this.numberVal, "this.numberVal", this.typeVal, "this.typeVal");
-      this.$router.push("/competeTeamTbale");
-    },
-    // 跳转方法
-    jumpByType() {
-      if (this.typeVal == 2 && this.numberVal == 2) {
-        this.$router.push("/groupTwo");
-      }
-      if (this.typeVal == 2 && this.numberVal == 4) {
-        this.$router.push("/groupFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 2) {
-        this.$router.push("/teamTwo");
-      }
-      if (this.typeVal == 1 && this.numberVal == 4) {
-        this.$router.push("/teamFour");
-      }
-      if (this.typeVal == 1 && this.numberVal == 8) {
-        this.$router.push("/teamEight");
-      }
-      if (this.typeVal == 1 && this.numberVal == 16) {
-        this.$router.push("/teamSixteen");
-      }
-      if (this.typeVal == 1 && this.numberVal == 32) {
-        this.$router.push("/teamThirtytwo");
-      }
-      if (this.typeVal == 1 && this.numberVal == 60) {
-        this.$router.push("/teamSixty");
-      }
-    },
+
     // 全部断开
     async disconnect() {
       let res = await setDisconect();
@@ -1688,14 +1137,10 @@ export default {
     },
     //
     changeLanguage(val) {
-      console.log(val, "=========");
       this.typeOptions = this.$store.commit("SET_LANG", val);
     },
-    goBack() {
-      this.$router.go(-1);
-    },
+
     modeFunAndEnsure(val) {
-      this.modeFun(val);
       this.ensure();
     },
     typeFunAndEnsure(val) {
@@ -1710,131 +1155,53 @@ export default {
       this.changeLanguage(val);
       this.ensure();
     },
-    handleTwoChange1AndEnsure(event, index) {
-      this.handleTwoChange1(event, index);
-      this.ensure();
-    },
-    handleTwoChange2AndEnsure(event, index) {
-      this.handleTwoChange2(event, index);
-      this.ensure();
-    },
-    handleFourChange1AndEnsure(event, index) {
-      this.handleFourChange1(event, index);
-      this.ensure();
-    },
-    handleFourChange2AndEnsure(event, index) {
-      this.handleFourChange2(event, index);
-      this.ensure();
-    },
-    handleFourChange3AndEnsure(event, index) {
-      this.handleFourChange3(event, index);
-      this.ensure();
-    },
-    handleFourChange4AndEnsure(event, index) {
-      this.handleFourChange4(event, index);
-      this.ensure();
-    },
-    handleMultipleChangeAndEnsure(event, index) {
-      console.log("四人团体赛-位置1-选择的值:", event, "索引:", index);
-      this.handleMultipleChange(event, index);
-      this.ensure();
-    },
-    // 创建一个通用的设备重复检查方法
-    checkDeviceDuplicate(event, currentIndex, listType = "multiple") {
-      if (!event || event === "") return false;
 
-      // 检查 multipleList 中是否已有相同设备被选择
-      for (let i = 0; i < this.multipleList.length; i++) {
-        if (this.multipleList[i].mac == event && !(listType === "multiple" && i === currentIndex)) {
-          return true;
-        }
-      }
-
-      // 检查 twoposition1 中是否已有相同设备被选择
-      for (let i = 0; i < this.twoposition1.length; i++) {
-        if (this.twoposition1[i].mac == event) {
-          return true;
-        }
-      }
-
-      // 检查 twoposition2 中是否已有相同设备被选择
-      for (let i = 0; i < this.twoposition2.length; i++) {
-        if (this.twoposition2[i].mac == event) {
-          return true;
-        }
-      }
-
-      // 检查 fourposition1-4 中是否已有相同设备被选择
-      for (let i = 0; i < this.fourposition1.length; i++) {
-        if (this.fourposition1[i].mac == event) {
-          return true;
-        }
-      }
-
-      for (let i = 0; i < this.fourposition2.length; i++) {
-        if (this.fourposition2[i].mac == event) {
-          return true;
-        }
-      }
-
-      for (let i = 0; i < this.fourposition3.length; i++) {
-        if (this.fourposition3[i].mac == event) {
-          return true;
-        }
-      }
-
-      for (let i = 0; i < this.fourposition4.length; i++) {
-        if (this.fourposition4[i].mac == event) {
-          return true;
-        }
-      }
-
-      return false;
-    },
     // 修改 handleTwoChange1AndEnsure2 方法，增加重复设备检查
     handleTwoChange1AndEnsure2(event, index) {
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, index);
+       // 如果是清空操作（event为空），记录时间戳
+      if (!event) {
+        this.userClearTimestamp = Date.now();
+        this.ensure2();
+        return;
       }
-
       // 检查是否重复选择设备
       if (event && event !== "") {
         // 获取当前选择的设备MAC地址
         const selectedDevice = this.macList.find(mac => mac.id === event);
         if (selectedDevice) {
           // 获取当前比赛设置中的所有设备信息
-          getCompetition().then(res => {
-            if (res && res.devices && Array.isArray(res.devices)) {
-              // 检查是否有相同MAC的设备已被选择
-              const isDuplicate = res.devices.some(device => 
-                device.mac === selectedDevice.mac && 
-                // 确保不是当前正在操作的设备
-                !(this.multipleList[index] && this.multipleList[index].mac === event)
-              );
-              
-              if (isDuplicate) {
-                this.$message({
-                  message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
-                  type: "warning",
-                  customClass: "warning-message"
-                });
-                
-                // 清空当前选择
-                this.$nextTick(() => {
-                  if (this.multipleList[index]) {
-                    this.multipleList[index].mac = "";
-                  }
-                });
-                return; // 阻止继续执行
+          getCompetition()
+            .then(res => {
+              if (res && res.devices && Array.isArray(res.devices)) {
+                // 检查是否有相同MAC的设备已被选择
+                const isDuplicate = res.devices.some(
+                  device =>
+                    device.mac === selectedDevice.mac &&
+                    // 确保不是当前正在操作的设备
+                    !(this.multipleList[index] && this.multipleList[index].mac === event),
+                );
+
+                if (isDuplicate) {
+                  this.$message({
+                    message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+                    type: "warning",
+                    customClass: "warning-message",
+                  });
+
+                  // 清空当前选择
+                  this.$nextTick(() => {
+                    if (this.multipleList[index]) {
+                      this.multipleList[index].mac = "";
+                    }
+                  });
+                  return; // 阻止继续执行
+                }
               }
-            }
-          }).catch(error => {
-            console.error("获取比赛设置失败:", error);
-          });
-          
+            })
+            .catch(error => {
+              console.error("获取比赛设置失败:", error);
+            });
+
           // 检查在当前multipleList中是否已有相同设备被选择
           let isDuplicateInCurrent = false;
           this.multipleList.forEach((item, itemIndex) => {
@@ -1845,15 +1212,15 @@ export default {
               }
             }
           });
-          
+
           // 如果发现重复选择，提示用户并清空选择
           if (isDuplicateInCurrent) {
             this.$message({
               message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
               type: "warning",
-              customClass: "warning-message"
+              customClass: "warning-message",
             });
-            
+
             // 清空当前选择
             this.$nextTick(() => {
               if (this.multipleList[index]) {
@@ -1865,269 +1232,271 @@ export default {
         }
       }
 
-      this.handleTwoChange1(event, index);
       this.ensure2();
     },
 
-    // 添加 handleTwoChange2AndEnsure2 方法
-    handleTwoChange2AndEnsure2(event, index) {
-      // 计算全局索引 (位置1有6个设备，所以位置2的索引需要偏移6)
-      const globalIndex = this.twoposition1.length + index;
-      
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, globalIndex);
+    // 2组团队方法
+    handleTwoChange2AndEnsure2(event, index, group) {
+      // 如果是清空操作（event为空），记录时间戳
+      if (!event) {
+        this.userClearTimestamp = Date.now();
+        this.ensure2();
+        return;
       }
 
       // 检查是否重复选择设备
       if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [...this.twoposition1, ...this.twoposition2];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(i === globalIndex)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          this.twoposition2[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
+        // 获取当前选择的设备信息
+        const selectedDevice = this.macList.find(mac => mac.id === event);
+
+        if (selectedDevice) {
+          // 先检查当前组件中是否已有相同设备被选择（本地检查）
+          let isDuplicateInCurrent = false;
+          
+          // 检查twoposition1中是否有重复
+          if (group === 1) {
+            this.twoposition1.forEach((item, itemIndex) => {
+              if (itemIndex !== index && item.mac) {
+                const existingDevice = this.macList.find(mac => mac.id === item.mac);
+                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                  isDuplicateInCurrent = true;
+                }
+              }
+            });
+          }
+          
+          // 检查twoposition2中是否有重复
+          if (group === 2) {
+            this.twoposition2.forEach((item, itemIndex) => {
+              if (itemIndex !== index && item.mac) {
+                const existingDevice = this.macList.find(mac => mac.id === item.mac);
+                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                  isDuplicateInCurrent = true;
+                }
+              }
+            });
+          }
+          
+          // 检查另一组中是否有重复
+          if (group === 1) {
+            this.twoposition2.forEach((item) => {
+              if (item.mac) {
+                const existingDevice = this.macList.find(mac => mac.id === item.mac);
+                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                  isDuplicateInCurrent = true;
+                }
+              }
+            });
+          } else if (group === 2) {
+            this.twoposition1.forEach((item) => {
+              if (item.mac) {
+                const existingDevice = this.macList.find(mac => mac.id === item.mac);
+                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                  isDuplicateInCurrent = true;
+                }
+              }
+            });
+          }
+
+          // 如果发现本地重复选择，提示用户并清空选择
+          if (isDuplicateInCurrent) {
+            this.$message({
+              message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+              type: "warning",
+              customClass: "warning-message",
+            });
+
+            // 清空当前选择
+            this.$nextTick(() => {
+              if (group === 1 && this.twoposition1[index]) {
+                this.twoposition1[index].mac = "";
+              }
+              if (group === 2 && this.twoposition2[index]) {
+                this.twoposition2[index].mac = "";
+              }
+              // 强制更新视图
+              this.$forceUpdate();
+            });
+            return; // 阻止继续执行
+          }
+
+          // 获取比赛设置中的所有设备信息
+          getCompetition()
+            .then(res => {
+              if (res && res.devices && Array.isArray(res.devices)) {
+                // 检查是否有相同MAC的设备已被选择
+                const isDuplicate = res.devices.some(device => {
+                  // 检查MAC地址是否相同
+                  return device.mac === selectedDevice.mac;
+                });
+
+                if (isDuplicate) {
+                  this.$message({
+                    message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+                    type: "warning",
+                    customClass: "warning-message",
+                  });
+
+                  // 清空当前选择
+                  this.$nextTick(() => {
+                    if (group === 1 && this.twoposition1[index]) {
+                      this.twoposition1[index].mac = "";
+                    }
+                    if (group === 2 && this.twoposition2[index]) {
+                      this.twoposition2[index].mac = "";
+                    }
+                    // 强制更新视图
+                    this.$forceUpdate();
+                  });
+                  return; // 阻止继续执行
+                } else {
+                  // 没有重复设备，正常执行
+                  this.ensure2();
+                }
+              } else {
+                // 如果响应数据不完整，继续执行
+                this.ensure2();
+              }
+            })
+            .catch(error => {
+              console.error("获取比赛设置失败:", error);
+              // 即使检查失败也继续执行，避免网络问题阻塞用户操作
+              this.ensure2();
+            });
+        } else {
+          // 如果找不到选中的设备信息，继续执行
+          this.ensure2();
         }
-      }
-
-      this.handleTwoChange2(event, index);
-      this.ensure2();
-    },
-
-    handleFourChange1AndEnsure2(event, index) {
-      // 计算全局索引 (位置1无需偏移)
-      const globalIndex = index;
-      
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
       } else {
-        this.$delete(this.selectedDevices, globalIndex);
+        // 如果event为空或其他情况，继续执行
+        this.ensure2();
       }
-
-      // 检查是否重复选择设备
-      if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [
-          ...this.fourposition1, 
-          ...this.fourposition2, 
-          ...this.fourposition3, 
-          ...this.fourposition4
-        ];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(item.groupid === 1 && i === index)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          this.fourposition1[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
-        }
-      }
-
-      this.handleFourChange1(event, index);
-      this.ensure2();
     },
-    handleFourChange2AndEnsure2(event, index) {
-      // 计算全局索引 (位置1有6个设备，所以位置2的索引需要偏移6)
-      const globalIndex = 6 + index;
-      
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, globalIndex);
-      }
 
-      // 检查是否重复选择设备
-      if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [
-          ...this.fourposition1, 
-          ...this.fourposition2, 
-          ...this.fourposition3, 
-          ...this.fourposition4
-        ];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(item.groupid === 2 && i === index)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          this.fourposition2[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
-        }
-      }
-
-      this.handleFourChange2(event, index);
-      this.ensure2();
-    },
-    handleFourChange3AndEnsure2(event, index) {
-      // 计算全局索引 (前两组各有6个设备，所以位置3的索引需要偏移12)
-      const globalIndex = 12 + index;
-      
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, globalIndex);
-      }
-
-      // 检查是否重复选择设备
-      if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [
-          ...this.fourposition1, 
-          ...this.fourposition2, 
-          ...this.fourposition3, 
-          ...this.fourposition4
-        ];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(item.groupid === 3 && i === index)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          this.fourposition3[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
-        }
-      }
-
-      this.handleFourChange3(event, index);
-      this.ensure2();
-    },
-    handleFourChange4AndEnsure2(event, index) {
-      // 计算全局索引 (前三组各有6个设备，所以位置4的索引需要偏移18)
-      const globalIndex = 18 + index;
-      
-      // 存储到vuex
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, globalIndex);
-      }
-
-      // 检查是否重复选择设备
-      if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [
-          ...this.fourposition1, 
-          ...this.fourposition2, 
-          ...this.fourposition3, 
-          ...this.fourposition4
-        ];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(item.groupid === 4 && i === index)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          this.fourposition4[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
-        }
-      }
-
-      this.handleFourChange4(event, index);
-      this.ensure2();
-    },
-    handleMultipleChangeAndEnsure2(event, index) {
-      this.handleMultipleChange(event, index);
-      this.ensure2();
-    },
-    // 合并为一个通用方法
+    // 四人团队
     handleFourChangeAndEnsure2(event, index, group) {
-      // 存储到vuex，计算全局索引
-      const positionsPerGroup = 6;
-      const globalIndex = (group - 1) * positionsPerGroup + index;
-
-      if (event) {
-        this.SET_SELECTED_DEVICE({ index: globalIndex, deviceId: event });
-      } else {
-        this.$delete(this.selectedDevices, globalIndex);
+      // 如果是清空操作（event为空），记录时间戳
+      if (!event) {
+        this.userClearTimestamp = Date.now();
+        this.ensure2();
+        return;
       }
 
       // 检查是否重复选择设备
       if (event && event !== "") {
-        // 检查所有位置是否有重复选择设备
-        const allPositions = [
-          ...this.fourposition1, 
-          ...this.fourposition2, 
-          ...this.fourposition3, 
-          ...this.fourposition4
-        ];
-        const isDuplicated = allPositions.some((item, i) => 
-          item.mac == event && !(item.groupid === group && i === index)
-        );
-        
-        if (isDuplicated) {
-          this.$message({
-            message: "请勿重复选择位置",
-            type: "warning",
-            customClass: "warning-message",
-          });
-          // 清空当前下拉框的值
-          if (group === 1) this.fourposition1[index].mac = "";
-          if (group === 2) this.fourposition2[index].mac = "";
-          if (group === 3) this.fourposition3[index].mac = "";
-          if (group === 4) this.fourposition4[index].mac = "";
-          // 同时从 Vuex 中删除该索引的存储
-          this.$delete(this.selectedDevices, globalIndex);
-          return;
-        }
-      }
+        // 获取当前选择的设备信息
+        const selectedDevice = this.macList.find(mac => mac.id === event);
 
-      // group: 1~4
-      if (group === 1) this.handleFourChange1(event, index);
-      if (group === 2) this.handleFourChange2(event, index);
-      if (group === 3) this.handleFourChange3(event, index);
-      if (group === 4) this.handleFourChange4(event, index);
-      this.ensure2();
-    },
-    // 通用方法：打印下拉框选择的值
-    logSelectValue(fieldName, value) {
-      // console.log(`下拉框 ${fieldName} 选择的值:`, value);
-      // console.log(`当前 ${fieldName}:`, this[fieldName]);
+        if (selectedDevice) {
+          // 先检查当前组件中是否已有相同设备被选择（本地检查）
+          let isDuplicateInCurrent = false;
+          const allPositions = [...this.fourposition1, ...this.fourposition2, ...this.fourposition3, ...this.fourposition4];
+          
+          // 检查所有位置中是否有重复
+          allPositions.forEach((item, itemIndex) => {
+            if (item.mac) {
+              const existingDevice = this.macList.find(mac => mac.id === item.mac);
+              if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                // 确定当前操作的设备位置
+                let currentIndexInGroup = -1;
+                let currentGroupIndex = -1;
+                
+                if (group === 1) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 0;
+                } else if (group === 2) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 1;
+                } else if (group === 3) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 2;
+                } else if (group === 4) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 3;
+                }
+                
+                const globalIndex = currentGroupIndex * 6 + currentIndexInGroup;
+                
+                // 如果不是当前正在操作的设备，则认为是重复
+                if (itemIndex !== globalIndex) {
+                  isDuplicateInCurrent = true;
+                }
+              }
+            }
+          });
+
+          // 如果发现本地重复选择，提示用户并清空选择
+          if (isDuplicateInCurrent) {
+            this.$message({
+              message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+              type: "warning",
+              customClass: "warning-message",
+            });
+
+            // 清空当前选择
+            this.$nextTick(() => {
+              if (group === 1) this.fourposition1[index].mac = "";
+              if (group === 2) this.fourposition2[index].mac = "";
+              if (group === 3) this.fourposition3[index].mac = "";
+              if (group === 4) this.fourposition4[index].mac = "";
+              // 强制更新视图
+              this.$forceUpdate();
+            });
+            return; // 阻止继续执行
+          }
+
+          // 获取比赛设置中的所有设备信息
+          getCompetition()
+            .then(res => {
+              if (res && res.devices && Array.isArray(res.devices)) {
+                // 检查是否有相同MAC的设备已被选择
+                const isDuplicate = res.devices.some(device => {
+                  // 确保不是当前正在操作的设备
+                  const isCurrentDevice = device.groupid === group && device.position === index + 1;
+
+                  // 检查MAC地址是否相同且不是当前设备
+                  return device.mac === selectedDevice.mac && !isCurrentDevice;
+                });
+
+                if (isDuplicate) {
+                  this.$message({
+                    message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+                    type: "warning",
+                    customClass: "warning-message",
+                  });
+
+                  // 清空当前选择
+                  this.$nextTick(() => {
+                    if (group === 1) this.fourposition1[index].mac = "";
+                    if (group === 2) this.fourposition2[index].mac = "";
+                    if (group === 3) this.fourposition3[index].mac = "";
+                    if (group === 4) this.fourposition4[index].mac = "";
+                    // 强制更新视图
+                    this.$forceUpdate();
+                  });
+                  return; // 阻止继续执行
+                } else {
+                  // 没有重复，继续执行原有逻辑
+                  this.ensure2();
+                }
+              } else {
+                // 如果响应数据不完整，继续执行
+                this.ensure2();
+              }
+            })
+            .catch(error => {
+              console.error("获取比赛设置失败:", error);
+              // 发生错误时，继续执行原有逻辑
+              this.ensure2();
+            });
+        } else {
+          // 如果找不到选中的设备信息，继续执行
+          this.ensure2();
+        }
+      } else {
+        // 如果event为空或其他情况，继续执行
+        this.ensure2();
+      }
     },
 
     // 清理页面状态
@@ -2161,8 +1530,6 @@ export default {
         this.twoposition1.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
-            // 不再从 Vuex 中删除，只清空界面显示
-            // this.$delete(this.selectedDevices, index);
           }
         });
       }
@@ -2170,25 +1537,21 @@ export default {
       // 清理 twoposition2 中无效的设备
       if (Array.isArray(this.twoposition2)) {
         this.twoposition2.forEach((item, index) => {
-          const globalIndex = this.twoposition1.length + index;
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
-            // 不再从 Vuex 中删除，只清空界面显示
-            // this.$delete(this.selectedDevices, globalIndex);
           }
         });
       }
-      
+
       // 清理 fourposition 中无效的设备
       if (Array.isArray(this.fourposition1)) {
         this.fourposition1.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
-            // 修复：不要清除Vuex中的值，这样设备重新上线后可以自动恢复选择
           }
         });
       }
-      
+
       if (Array.isArray(this.fourposition2)) {
         this.fourposition2.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
@@ -2197,7 +1560,7 @@ export default {
           }
         });
       }
-      
+
       if (Array.isArray(this.fourposition3)) {
         this.fourposition3.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
@@ -2206,7 +1569,7 @@ export default {
           }
         });
       }
-      
+
       if (Array.isArray(this.fourposition4)) {
         this.fourposition4.forEach((item, index) => {
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
@@ -2217,239 +1580,105 @@ export default {
       }
     },
 
-    // 恢复之前选择的设备
-    restoreSelectedDevices() {
-      // 遍历所有存储的设备选择
-      Object.keys(this.selectedDevices).forEach(index => {
-        const deviceId = this.selectedDevices[index];
-        const deviceExists = this.macList.some(item => item.id === deviceId);
-
-        if (deviceExists) {
-          // 根据当前比赛类型和人数，更新对应的列表
-          if (this.typeVal == 1) {
-            // 多人对战
-            if (this.multipleList[index]) {
-              // 检查设备是否已被其他下拉框占用
-              const isOccupied = this.multipleList.some((item, i) => 
-                item.mac == deviceId && i !== index
-              );
-              
-              if (!isOccupied) {
-                this.multipleList[index].mac = deviceId;
-              } else {
-                // 如果设备已被占用，则清除Vuex中的存储
-                this.$delete(this.selectedDevices, index);
-              }
-            }
-          } else if (this.typeVal == 2) {
-            // 团体赛
-            if (this.numberVal == 2) {
-              // 2人团体赛
-              if (index < this.twoposition1.length) {
-                // 确保当前下拉框没有被其他设备占用
-                const isOccupied = this.twoposition1.some((item, i) => 
-                  item.mac == deviceId && i !== index
-                ) || this.twoposition2.some(item => item.mac == deviceId);
-                
-                if (!isOccupied) {
-                  this.twoposition1[index].mac = deviceId;
-                } else {
-                  // 如果设备已被占用，则清除Vuex中的存储
-                  this.$delete(this.selectedDevices, index);
-                }
-              } else if (index < this.twoposition1.length + this.twoposition2.length) {
-                const adjustedIndex = index - this.twoposition1.length;
-                // 确保当前下拉框没有被其他设备占用
-                const isOccupied = this.twoposition2.some((item, i) => 
-                  item.mac == deviceId && i !== adjustedIndex
-                ) || this.twoposition1.some(item => item.mac == deviceId);
-                
-                if (!isOccupied) {
-                  this.twoposition2[adjustedIndex].mac = deviceId;
-                } else {
-                  // 如果设备已被占用，则清除Vuex中的存储
-                  this.$delete(this.selectedDevices, index);
-                }
-              }
-            } else if (this.numberVal == 4) {
-              // 4人团体赛
-              const positionsPerGroup = 6; // 每组6个位置
-              const groupIndex = Math.floor(index / positionsPerGroup);
-              const positionIndex = index % positionsPerGroup;
-
-              // 检查设备是否已被其他下拉框占用
-              const allPositions = [
-                ...this.fourposition1, 
-                ...this.fourposition2, 
-                ...this.fourposition3, 
-                ...this.fourposition4
-              ];
-              const isOccupied = allPositions.some((item, i) => 
-                item.mac == deviceId && i !== index
-              );
-              
-              if (!isOccupied) {
-                if (groupIndex === 0 && this.fourposition1[positionIndex]) {
-                  // 检查该位置是否已经被其他设备占用
-                  if (!this.fourposition1[positionIndex].mac) {
-                    this.fourposition1[positionIndex].mac = deviceId;
-                  }
-                } else if (groupIndex === 1 && this.fourposition2[positionIndex]) {
-                  // 检查该位置是否已经被其他设备占用
-                  if (!this.fourposition2[positionIndex].mac) {
-                    this.fourposition2[positionIndex].mac = deviceId;
-                  }
-                } else if (groupIndex === 2 && this.fourposition3[positionIndex]) {
-                  // 检查该位置是否已经被其他设备占用
-                  if (!this.fourposition3[positionIndex].mac) {
-                    this.fourposition3[positionIndex].mac = deviceId;
-                  }
-                } else if (groupIndex === 3 && this.fourposition4[positionIndex]) {
-                  // 检查该位置是否已经被其他设备占用
-                  if (!this.fourposition4[positionIndex].mac) {
-                    this.fourposition4[positionIndex].mac = deviceId;
-                  }
-                }
-              } else {
-                // 如果设备已被占用，则清除Vuex中的存储
-                this.$delete(this.selectedDevices, index);
-              }
-            }
-          }
-        }
-      });
-    },
-
     // 根据competition_get接口数据恢复设备显示
     async restoreDevicesFromCompetition(competitionRes) {
       try {
+        // 检查是否在用户清除后的2秒延迟期内
+        const now = Date.now();
+        if (now - this.userClearTimestamp < 3000) {
+          // 如果在延迟期内，不执行恢复逻辑
+          return;
+        }
         // 检查是否为多人对战模式
         if (this.typeVal == 1 && competitionRes && competitionRes.devices) {
           // 遍历competition中的所有设备
           competitionRes.devices.forEach(device => {
             // 检查设备是否在当前get_devices列表中
-            const deviceInGetDevices = this.macList.find(macItem => 
-              macItem.mac == device.mac
-            );
-            
+            const deviceInGetDevices = this.macList.find(macItem => macItem.mac == device.mac);
+
             if (deviceInGetDevices) {
               // 查找对应的multipleList位置
-              const positionIndex = this.multipleList.findIndex(item => 
-                item.position === device.position && item.groupid === device.groupid
-              );
-              
+              const positionIndex = this.multipleList.findIndex(item => item.position === device.position && item.groupid === device.groupid);
+
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
               if (positionIndex !== -1 && !this.multipleList[positionIndex].mac) {
                 this.multipleList[positionIndex].mac = deviceInGetDevices.id;
-                // 同时更新Vuex中的存储
-                this.SET_SELECTED_DEVICE({ 
-                  index: positionIndex, 
-                  deviceId: deviceInGetDevices.id 
-                });
               }
             }
           });
-        } else if (this.typeVal == 2 && this.numberVal == 2 && 
-                   competitionRes && competitionRes.devices) {
+        } else if (this.typeVal == 2 && this.numberVal == 2 && competitionRes && competitionRes.devices) {
           // 2人团体赛
           competitionRes.devices.forEach(device => {
             // 检查设备是否在当前get_devices列表中
-            const deviceInGetDevices = this.macList.find(macItem => 
-              macItem.mac == device.mac
-            );
-            
+            const deviceInGetDevices = this.macList.find(macItem => macItem.mac == device.mac);
+
             if (deviceInGetDevices) {
               let positionItem = null;
               let positionIndex = -1;
               let globalIndex = -1;
-              
+
               // 根据groupid确定位置
               if (device.groupid === 1) {
-                positionIndex = this.twoposition1.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.twoposition1.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.twoposition1[positionIndex];
                   globalIndex = positionIndex;
                 }
               } else if (device.groupid === 2) {
-                positionIndex = this.twoposition2.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.twoposition2.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.twoposition2[positionIndex];
                   globalIndex = this.twoposition1.length + positionIndex;
                 }
               }
-              
+
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
               if (positionItem && !positionItem.mac) {
                 positionItem.mac = deviceInGetDevices.id;
-                // 同时更新Vuex中的存储
-                this.SET_SELECTED_DEVICE({ 
-                  index: globalIndex, 
-                  deviceId: deviceInGetDevices.id 
-                });
               }
             }
           });
-        } else if (this.typeVal == 2 && this.numberVal == 4 && 
-                   competitionRes && competitionRes.devices) {
+        } else if (this.typeVal == 2 && this.numberVal == 4 && competitionRes && competitionRes.devices) {
           // 4人团体赛
           competitionRes.devices.forEach(device => {
             // 检查设备是否在当前get_devices列表中
-            const deviceInGetDevices = this.macList.find(macItem => 
-              macItem.mac == device.mac
-            );
-            
+            const deviceInGetDevices = this.macList.find(macItem => macItem.mac == device.mac);
+
             if (deviceInGetDevices) {
               let positionItem = null;
               let positionIndex = -1;
               let globalIndex = -1;
-              
+
               // 根据groupid确定位置
               if (device.groupid === 1) {
-                positionIndex = this.fourposition1.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.fourposition1.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.fourposition1[positionIndex];
                   globalIndex = positionIndex;
                 }
               } else if (device.groupid === 2) {
-                positionIndex = this.fourposition2.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.fourposition2.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.fourposition2[positionIndex];
                   globalIndex = 6 + positionIndex;
                 }
               } else if (device.groupid === 3) {
-                positionIndex = this.fourposition3.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.fourposition3.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.fourposition3[positionIndex];
                   globalIndex = 12 + positionIndex;
                 }
               } else if (device.groupid === 4) {
-                positionIndex = this.fourposition4.findIndex(item => 
-                  item.position === device.position
-                );
+                positionIndex = this.fourposition4.findIndex(item => item.position === device.position);
                 if (positionIndex !== -1) {
                   positionItem = this.fourposition4[positionIndex];
                   globalIndex = 18 + positionIndex;
                 }
               }
-              
+
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
               if (positionItem && !positionItem.mac) {
                 positionItem.mac = deviceInGetDevices.id;
-                // 同时更新Vuex中的存储
-                this.SET_SELECTED_DEVICE({ 
-                  index: globalIndex, 
-                  deviceId: deviceInGetDevices.id 
-                });
               }
             }
           });
@@ -2562,7 +1791,6 @@ span {
   background-color: transparent;
   color: white;
   margin-top: 5px;
-
 }
 
 .setbox,

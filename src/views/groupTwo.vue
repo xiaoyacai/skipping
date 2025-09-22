@@ -24,7 +24,7 @@
                   ></div>
                   <div class="tipsbox2" v-else></div>-->
                 </div>
-                <div class="numbox_container">
+                <div class="numbox_container1">
                   <div
                     class="numbox"
                     :style="getAdaptiveNumberBoxStyle(data[0].jump_times)"
@@ -192,7 +192,7 @@ export default {
       }
     },
     // 处理来自操作框的下一步事件
-    // 处理来自操作框的下一步事件
+
     nextGroup() {
       // 强制重置标志位，确保每次都执行默认全选设置
       this.hasSetDefaultCheckAll = false;
@@ -589,7 +589,7 @@ export default {
 }
 .topbox1 {
   width: 100%;
-  height: 230px;
+  height: 50%;
 
   display: flex;
   margin: 20px 0 0 20px;
@@ -641,14 +641,14 @@ export default {
 
   font-weight: 900;
   line-height: 1;
-  margin: 0 auto;
+
   text-align: center;
 
   font-family: Arial, Helvetica, sans-serif;
 }
 .topbox2 {
   width: 100%;
-  height: 230px;
+  height: 50%;
   display: flex;
   justify-content: flex-end;
   margin: 20px 0px 0px 0px;
@@ -656,9 +656,15 @@ export default {
   padding-right: 20px;
 }
 .numbox_container {
-  width: 80%;
+  width: 100%;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+  align-items: center;
+}
+.numbox_container1 {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
   align-items: center;
 }
 .vsbox {
@@ -671,7 +677,7 @@ export default {
 }
 .groupbox {
   //flex: 1;
-  height: 200px;
+  height: 30%;
   //width: 100%;
   width: 88%;
   margin: 0 auto;
@@ -680,22 +686,22 @@ export default {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding-bottom: 30px;
+  padding-bottom: 10px;
   box-sizing: border-box;
-  border-bottom: 3px solid #999;
+  border-bottom: 3px solid #adadad;
 }
 .box {
   color: #fff;
   width: 220px;
   // height: 30%;
-  height: 50px;
+  height: 40px;
   //   margin-top: 15px;
 }
 .group {
   width: 100%;
-  height: 50px;
+  height: 40px;
   //  height: 30%;
-  line-height: 50px;
+  line-height: 40px;
   padding: 0 10px;
   box-sizing: border-box;
   display: flex;
@@ -728,15 +734,12 @@ export default {
   white-space: nowrap;
   //  flex: 1;
   display: flex;
-  width: 70%;
+  width: 75%;
   margin: 0 auto;
-  height: 70px;
-  line-height: 70px;
+  height: 10%;
+  line-height: 50px;
   font-size: 20px;
   justify-content: space-between;
-  // background-color: #ff512f;
-  //   height: 60px;
-  //   line-height: 60px;
 }
 
 .tipbox {

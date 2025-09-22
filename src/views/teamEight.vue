@@ -284,7 +284,7 @@ export default {
       for (let i = 0; i < 8; i++) {
         emptyData.push({
           groups_id: i + 1,
-          name: this.language !== 1 ? "No Date" : "无数据",
+          name: this.language == 1 ? "No Date" : "无数据",
           group_name: "",
           jump_time: "00:00.00",
           cal: 0,
