@@ -9,13 +9,15 @@
     <div class="dialogMain">
       <div class="dialogHeader">
         <span>{{ $store.state.language == 1 ? 'Device Not Connected' : '设备未连接' }}</span>
-        <i class="el-icon-close" @click="handleCancel"></i>
       </div>
       <div class="dialogContent">
         <slot></slot>
       </div>
       <div class="dialogFooter">
-        <el-button type="primary" @click="handleConfirm">{{ $store.state.language == 1 ? 'Confirm' : '确定' }}</el-button>
+        <el-button
+          type="primary"
+          @click="handleConfirm"
+        >{{ $store.state.language == 1 ? 'Confirm' : '确定' }}</el-button>
       </div>
     </div>
   </el-dialog>
@@ -37,10 +39,10 @@ export default {
     handleConfirm() {
       this.$router.push("/install");
     },
-    
+
     handleCancel() {
       this.visible = false;
-    }
+    },
   },
 };
 </script>
@@ -94,5 +96,8 @@ export default {
 
 .close-btn:hover {
   color: #cfcfcf;
+}
+.dialogContent {
+  padding: 20px 0;
 }
 </style>

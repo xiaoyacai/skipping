@@ -250,10 +250,10 @@
                       popper-class="install-page-dropdown"
                     >
                       <el-option
-                        v-for="item in macList"
-                        :key="item.id"
-                        :label="item.mac"
-                        :value="item.id"
+                        v-for="macItem in getFilteredMacList(twoposition1, index)"
+                        :key="macItem.id"
+                        :label="macItem.mac"
+                        :value="macItem.id"
                       ></el-option>
                     </el-select>
                   </div>
@@ -273,10 +273,10 @@
                       @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
                     >
                       <el-option
-                        v-for="item in macList"
-                        :key="item.id"
-                        :label="item.mac"
-                        :value="item.id"
+                        v-for="macItem in getFilteredMacList(twoposition2, index)"
+                        :key="macItem.id"
+                        :label="macItem.mac"
+                        :value="macItem.id"
                       ></el-option>
                     </el-select>
                   </div>
@@ -298,10 +298,10 @@
                       @visible-change="(visible) => { currentSelectIndex = index; handleVisibleChange(visible); }"
                     >
                       <el-option
-                        v-for="mac in macList"
-                        :key="mac.id"
-                        :label="mac.mac"
-                        :value="mac.id"
+                        v-for="macItem in getFilteredMacList(group.list, index)"
+                        :key="macItem.id"
+                        :label="macItem.mac"
+                        :value="macItem.id"
                       />
                     </el-select>
                   </div>
@@ -329,10 +329,10 @@
                       popper-class="install-page-dropdown"
                     >
                       <el-option
-                        v-for="item in macList"
-                        :key="item.id"
-                        :label="item.mac"
-                        :value="item.id"
+                        v-for="macItem in getFilteredMacList(multipleList, index)"
+                        :key="macItem.id"
+                        :label="macItem.mac"
+                        :value="macItem.id"
                       ></el-option>
                     </el-select>
                   </div>
@@ -360,6 +360,7 @@ export default {
       goinstall: false,
       visibleChangeTimer: null,
       currentSelectIndex: null, // 用于跟踪当前操作的选择框索引
+      activeDropdowns: {}, // 用于跟踪活跃的下拉框，避免自动更新冲突
       // 添加一个时间戳来强制刷新
       refreshTimestamp: Date.now(),
       // 用户手动清除设备的时间戳，用于延迟恢复逻辑
@@ -920,6 +921,9 @@ export default {
       }
 
       if (visible) {
+        // 当下拉框打开时，标记为活跃状态
+        this.$set(this.activeDropdowns, this.currentSelectIndex, true);
+
         // 延迟一段时间后检查，确保下拉选项已经加载
         this.visibleChangeTimer = setTimeout(() => {
           // 需要传递 index 参数或者通过其他方式获取当前处理的是哪个选择框
@@ -986,6 +990,9 @@ export default {
             }
           }
         }, 1000); // 短暂延迟确保DOM更新
+      } else {
+        // 当下拉框关闭时，取消活跃状态标记
+        this.$set(this.activeDropdowns, this.currentSelectIndex, false);
       }
     },
     // 对战人数
@@ -1156,91 +1163,28 @@ export default {
       this.ensure();
     },
 
-    // 修改 handleTwoChange1AndEnsure2 方法，增加重复设备检查
-    handleTwoChange1AndEnsure2(event, index) {
-       // 如果是清空操作（event为空），记录时间戳
-      if (!event) {
-        this.userClearTimestamp = Date.now();
-        this.ensure2();
-        return;
-      }
-      // 检查是否重复选择设备
-      if (event && event !== "") {
-        // 获取当前选择的设备MAC地址
-        const selectedDevice = this.macList.find(mac => mac.id === event);
-        if (selectedDevice) {
-          // 获取当前比赛设置中的所有设备信息
-          getCompetition()
-            .then(res => {
-              if (res && res.devices && Array.isArray(res.devices)) {
-                // 检查是否有相同MAC的设备已被选择
-                const isDuplicate = res.devices.some(
-                  device =>
-                    device.mac === selectedDevice.mac &&
-                    // 确保不是当前正在操作的设备
-                    !(this.multipleList[index] && this.multipleList[index].mac === event),
-                );
-
-                if (isDuplicate) {
-                  this.$message({
-                    message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
-                    type: "warning",
-                    customClass: "warning-message",
-                  });
-
-                  // 清空当前选择
-                  this.$nextTick(() => {
-                    if (this.multipleList[index]) {
-                      this.multipleList[index].mac = "";
-                    }
-                  });
-                  return; // 阻止继续执行
-                }
-              }
-            })
-            .catch(error => {
-              console.error("获取比赛设置失败:", error);
-            });
-
-          // 检查在当前multipleList中是否已有相同设备被选择
-          let isDuplicateInCurrent = false;
-          this.multipleList.forEach((item, itemIndex) => {
-            if (itemIndex !== index && item.mac) {
-              const existingDevice = this.macList.find(mac => mac.id === item.mac);
-              if (existingDevice && existingDevice.mac === selectedDevice.mac) {
-                isDuplicateInCurrent = true;
-              }
-            }
-          });
-
-          // 如果发现重复选择，提示用户并清空选择
-          if (isDuplicateInCurrent) {
-            this.$message({
-              message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
-              type: "warning",
-              customClass: "warning-message",
-            });
-
-            // 清空当前选择
-            this.$nextTick(() => {
-              if (this.multipleList[index]) {
-                this.multipleList[index].mac = "";
-              }
-            });
-            return; // 阻止继续执行
-          }
-        }
-      }
-
-      this.ensure2();
-    },
-
-    // 2组团队方法
+    // 二人团队
     handleTwoChange2AndEnsure2(event, index, group) {
+      // 计算全局索引
+      let globalIndex = -1;
+      if (group === 1) {
+        globalIndex = index;
+      } else if (group === 2) {
+        globalIndex = this.twoposition1.length + index;
+      }
+
+      // 标记该下拉框为活跃状态
+      this.$set(this.activeDropdowns, globalIndex, true);
+
       // 如果是清空操作（event为空），记录时间戳
       if (!event) {
         this.userClearTimestamp = Date.now();
         this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, globalIndex, false);
+        }, 2000);
         return;
       }
 
@@ -1252,51 +1196,34 @@ export default {
         if (selectedDevice) {
           // 先检查当前组件中是否已有相同设备被选择（本地检查）
           let isDuplicateInCurrent = false;
-          
-          // 检查twoposition1中是否有重复
-          if (group === 1) {
-            this.twoposition1.forEach((item, itemIndex) => {
-              if (itemIndex !== index && item.mac) {
-                const existingDevice = this.macList.find(mac => mac.id === item.mac);
-                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+          const allPositions = [...this.twoposition1, ...this.twoposition2];
+
+          // 检查所有位置中是否有重复
+          allPositions.forEach((item, itemIndex) => {
+            if (item.mac) {
+              const existingDevice = this.macList.find(mac => mac.id === item.mac);
+              if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                // 确定当前操作的设备位置
+                let currentIndexInGroup = -1;
+                let currentGroupIndex = -1;
+
+                if (group === 1) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 0;
+                } else if (group === 2) {
+                  currentIndexInGroup = index;
+                  currentGroupIndex = 1;
+                }
+
+                const globalIndex = currentGroupIndex * 6 + currentIndexInGroup;
+
+                // 如果不是当前正在操作的设备，则认为是重复
+                if (itemIndex !== globalIndex) {
                   isDuplicateInCurrent = true;
                 }
               }
-            });
-          }
-          
-          // 检查twoposition2中是否有重复
-          if (group === 2) {
-            this.twoposition2.forEach((item, itemIndex) => {
-              if (itemIndex !== index && item.mac) {
-                const existingDevice = this.macList.find(mac => mac.id === item.mac);
-                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
-                  isDuplicateInCurrent = true;
-                }
-              }
-            });
-          }
-          
-          // 检查另一组中是否有重复
-          if (group === 1) {
-            this.twoposition2.forEach((item) => {
-              if (item.mac) {
-                const existingDevice = this.macList.find(mac => mac.id === item.mac);
-                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
-                  isDuplicateInCurrent = true;
-                }
-              }
-            });
-          } else if (group === 2) {
-            this.twoposition1.forEach((item) => {
-              if (item.mac) {
-                const existingDevice = this.macList.find(mac => mac.id === item.mac);
-                if (existingDevice && existingDevice.mac === selectedDevice.mac) {
-                  isDuplicateInCurrent = true;
-                }
-              }
-            });
-          }
+            }
+          });
 
           // 如果发现本地重复选择，提示用户并清空选择
           if (isDuplicateInCurrent) {
@@ -1308,12 +1235,10 @@ export default {
 
             // 清空当前选择
             this.$nextTick(() => {
-              if (group === 1 && this.twoposition1[index]) {
-                this.twoposition1[index].mac = "";
-              }
-              if (group === 2 && this.twoposition2[index]) {
-                this.twoposition2[index].mac = "";
-              }
+              if (group === 1) this.twoposition1[index].mac = "";
+              if (group === 2) this.twoposition2[index].mac = "";
+              // 取消活跃状态
+              this.$set(this.activeDropdowns, globalIndex, false);
               // 强制更新视图
               this.$forceUpdate();
             });
@@ -1326,8 +1251,11 @@ export default {
               if (res && res.devices && Array.isArray(res.devices)) {
                 // 检查是否有相同MAC的设备已被选择
                 const isDuplicate = res.devices.some(device => {
-                  // 检查MAC地址是否相同
-                  return device.mac === selectedDevice.mac;
+                  // 确保不是当前正在操作的设备
+                  const isCurrentDevice = device.groupid === group && device.position === index + 1;
+
+                  // 检查MAC地址是否相同且不是当前设备
+                  return device.mac === selectedDevice.mac && !isCurrentDevice;
                 });
 
                 if (isDuplicate) {
@@ -1339,12 +1267,141 @@ export default {
 
                   // 清空当前选择
                   this.$nextTick(() => {
-                    if (group === 1 && this.twoposition1[index]) {
-                      this.twoposition1[index].mac = "";
-                    }
-                    if (group === 2 && this.twoposition2[index]) {
-                      this.twoposition2[index].mac = "";
-                    }
+                    if (group === 1) this.twoposition1[index].mac = "";
+                    if (group === 2) this.twoposition2[index].mac = "";
+                    // 取消活跃状态
+                    this.$set(this.activeDropdowns, globalIndex, false);
+                    // 强制更新视图
+                    this.$forceUpdate();
+                  });
+                  return; // 阻止继续执行
+                } else {
+                  // 没有重复，继续执行原有逻辑
+                  this.ensure2();
+
+                  // 延迟一段时间后取消活跃状态
+                  setTimeout(() => {
+                    this.$set(this.activeDropdowns, globalIndex, false);
+                  }, 2000);
+                }
+              } else {
+                // 如果响应数据不完整，继续执行
+                this.ensure2();
+
+                // 延迟一段时间后取消活跃状态
+                setTimeout(() => {
+                  this.$set(this.activeDropdowns, globalIndex, false);
+                }, 2000);
+              }
+            })
+            .catch(error => {
+              console.error("获取比赛设置失败:", error);
+              // 即使检查失败也继续执行，避免网络问题阻塞用户操作
+              this.ensure2();
+
+              // 延迟一段时间后取消活跃状态
+              setTimeout(() => {
+                this.$set(this.activeDropdowns, globalIndex, false);
+              }, 2000);
+            });
+        } else {
+          // 如果找不到选中的设备信息，继续执行
+          this.ensure2();
+
+          // 延迟一段时间后取消活跃状态
+          setTimeout(() => {
+            this.$set(this.activeDropdowns, globalIndex, false);
+          }, 2000);
+        }
+      } else {
+        // 如果event为空或其他情况，继续执行
+        this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, globalIndex, false);
+        }, 2000);
+      }
+    },
+
+    // 多人对战
+    handleTwoChange1AndEnsure2(event, index) {
+      // 标记该下拉框为活跃状态
+      this.$set(this.activeDropdowns, index, true);
+
+      // 如果是清空操作（event为空），记录时间戳
+      if (!event) {
+        this.userClearTimestamp = Date.now();
+        this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, index, false);
+        }, 2000);
+        return;
+      }
+
+      // 检查是否重复选择设备
+      if (event && event !== "") {
+        // 获取当前选择的设备信息
+        const selectedDevice = this.macList.find(mac => mac.id === event);
+
+        if (selectedDevice) {
+          // 先检查当前组件中是否已有相同设备被选择（本地检查）
+          let isDuplicateInCurrent = false;
+          this.multipleList.forEach((item, itemIndex) => {
+            if (item.mac && itemIndex !== index) {
+              const existingDevice = this.macList.find(mac => mac.id === item.mac);
+              if (existingDevice && existingDevice.mac === selectedDevice.mac) {
+                isDuplicateInCurrent = true;
+              }
+            }
+          });
+
+          // 如果发现本地重复选择，提示用户并清空选择
+          if (isDuplicateInCurrent) {
+            this.$message({
+              message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+              type: "warning",
+              customClass: "warning-message",
+            });
+
+            // 清空当前选择
+            this.$nextTick(() => {
+              this.multipleList[index].mac = "";
+              // 取消活跃状态
+              this.$set(this.activeDropdowns, index, false);
+              // 强制更新视图
+              this.$forceUpdate();
+            });
+            return; // 阻止继续执行
+          }
+
+          // 获取比赛设置中的所有设备信息
+          getCompetition()
+            .then(res => {
+              if (res && res.devices && Array.isArray(res.devices)) {
+                // 检查是否有相同MAC的设备已被选择
+                const isDuplicate = res.devices.some(device => {
+                  // 确保不是当前正在操作的设备
+                  const isCurrentDevice = device.position === index + 1 && device.groupid === 0;
+
+                  // 检查MAC地址是否相同且不是当前设备
+                  return device.mac === selectedDevice.mac && !isCurrentDevice;
+                });
+
+                if (isDuplicate) {
+                  this.$message({
+                    message: this.$store.state.language !== 1 ? "请勿重复选择设备" : "Please do not select the same device",
+                    type: "warning",
+                    customClass: "warning-message",
+                  });
+
+                  // 清空当前选择
+                  this.$nextTick(() => {
+                    this.multipleList[index].mac = "";
+                    // 取消活跃状态
+                    this.$set(this.activeDropdowns, index, false);
                     // 强制更新视图
                     this.$forceUpdate();
                   });
@@ -1352,33 +1409,78 @@ export default {
                 } else {
                   // 没有重复设备，正常执行
                   this.ensure2();
+
+                  // 延迟一段时间后取消活跃状态
+                  setTimeout(() => {
+                    this.$set(this.activeDropdowns, index, false);
+                  }, 2000);
                 }
               } else {
                 // 如果响应数据不完整，继续执行
                 this.ensure2();
+
+                // 延迟一段时间后取消活跃状态
+                setTimeout(() => {
+                  this.$set(this.activeDropdowns, index, false);
+                }, 2000);
               }
             })
             .catch(error => {
               console.error("获取比赛设置失败:", error);
               // 即使检查失败也继续执行，避免网络问题阻塞用户操作
               this.ensure2();
+
+              // 延迟一段时间后取消活跃状态
+              setTimeout(() => {
+                this.$set(this.activeDropdowns, index, false);
+              }, 2000);
             });
         } else {
           // 如果找不到选中的设备信息，继续执行
           this.ensure2();
+
+          // 延迟一段时间后取消活跃状态
+          setTimeout(() => {
+            this.$set(this.activeDropdowns, index, false);
+          }, 2000);
         }
       } else {
         // 如果event为空或其他情况，继续执行
         this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, index, false);
+        }, 2000);
       }
     },
 
     // 四人团队
     handleFourChangeAndEnsure2(event, index, group) {
+      // 计算全局索引
+      let globalIndex = -1;
+      if (group === 1) {
+        globalIndex = index;
+      } else if (group === 2) {
+        globalIndex = 6 + index;
+      } else if (group === 3) {
+        globalIndex = 12 + index;
+      } else if (group === 4) {
+        globalIndex = 18 + index;
+      }
+
+      // 标记该下拉框为活跃状态
+      this.$set(this.activeDropdowns, globalIndex, true);
+
       // 如果是清空操作（event为空），记录时间戳
       if (!event) {
         this.userClearTimestamp = Date.now();
         this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, globalIndex, false);
+        }, 2000);
         return;
       }
 
@@ -1391,7 +1493,7 @@ export default {
           // 先检查当前组件中是否已有相同设备被选择（本地检查）
           let isDuplicateInCurrent = false;
           const allPositions = [...this.fourposition1, ...this.fourposition2, ...this.fourposition3, ...this.fourposition4];
-          
+
           // 检查所有位置中是否有重复
           allPositions.forEach((item, itemIndex) => {
             if (item.mac) {
@@ -1400,7 +1502,7 @@ export default {
                 // 确定当前操作的设备位置
                 let currentIndexInGroup = -1;
                 let currentGroupIndex = -1;
-                
+
                 if (group === 1) {
                   currentIndexInGroup = index;
                   currentGroupIndex = 0;
@@ -1414,9 +1516,9 @@ export default {
                   currentIndexInGroup = index;
                   currentGroupIndex = 3;
                 }
-                
+
                 const globalIndex = currentGroupIndex * 6 + currentIndexInGroup;
-                
+
                 // 如果不是当前正在操作的设备，则认为是重复
                 if (itemIndex !== globalIndex) {
                   isDuplicateInCurrent = true;
@@ -1439,6 +1541,8 @@ export default {
               if (group === 2) this.fourposition2[index].mac = "";
               if (group === 3) this.fourposition3[index].mac = "";
               if (group === 4) this.fourposition4[index].mac = "";
+              // 取消活跃状态
+              this.$set(this.activeDropdowns, globalIndex, false);
               // 强制更新视图
               this.$forceUpdate();
             });
@@ -1471,6 +1575,8 @@ export default {
                     if (group === 2) this.fourposition2[index].mac = "";
                     if (group === 3) this.fourposition3[index].mac = "";
                     if (group === 4) this.fourposition4[index].mac = "";
+                    // 取消活跃状态
+                    this.$set(this.activeDropdowns, globalIndex, false);
                     // 强制更新视图
                     this.$forceUpdate();
                   });
@@ -1478,24 +1584,49 @@ export default {
                 } else {
                   // 没有重复，继续执行原有逻辑
                   this.ensure2();
+
+                  // 延迟一段时间后取消活跃状态
+                  setTimeout(() => {
+                    this.$set(this.activeDropdowns, globalIndex, false);
+                  }, 2000);
                 }
               } else {
                 // 如果响应数据不完整，继续执行
                 this.ensure2();
+
+                // 延迟一段时间后取消活跃状态
+                setTimeout(() => {
+                  this.$set(this.activeDropdowns, globalIndex, false);
+                }, 2000);
               }
             })
             .catch(error => {
               console.error("获取比赛设置失败:", error);
-              // 发生错误时，继续执行原有逻辑
+              // 即使检查失败也继续执行，避免网络问题阻塞用户操作
               this.ensure2();
+
+              // 延迟一段时间后取消活跃状态
+              setTimeout(() => {
+                this.$set(this.activeDropdowns, globalIndex, false);
+              }, 2000);
             });
         } else {
           // 如果找不到选中的设备信息，继续执行
           this.ensure2();
+
+          // 延迟一段时间后取消活跃状态
+          setTimeout(() => {
+            this.$set(this.activeDropdowns, globalIndex, false);
+          }, 2000);
         }
       } else {
         // 如果event为空或其他情况，继续执行
         this.ensure2();
+
+        // 延迟一段时间后取消活跃状态
+        setTimeout(() => {
+          this.$set(this.activeDropdowns, globalIndex, false);
+        }, 2000);
       }
     },
 
@@ -1517,6 +1648,11 @@ export default {
       // 清理 multipleList 中无效的设备，但保留 Vuex 中的值
       if (Array.isArray(this.multipleList)) {
         this.multipleList.forEach((item, index) => {
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[index]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
             // 不再从 Vuex 中删除，只清空界面显示
@@ -1528,6 +1664,13 @@ export default {
       // 清理 twoposition1 中无效的设备
       if (Array.isArray(this.twoposition1)) {
         this.twoposition1.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
           }
@@ -1537,6 +1680,13 @@ export default {
       // 清理 twoposition2 中无效的设备
       if (Array.isArray(this.twoposition2)) {
         this.twoposition2.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = this.twoposition1.length + index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
           }
@@ -1546,6 +1696,13 @@ export default {
       // 清理 fourposition 中无效的设备
       if (Array.isArray(this.fourposition1)) {
         this.fourposition1.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
           }
@@ -1554,6 +1711,13 @@ export default {
 
       if (Array.isArray(this.fourposition2)) {
         this.fourposition2.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = 6 + index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
             // 修复：不要清除Vuex中的值，这样设备重新上线后可以自动恢复选择
@@ -1563,6 +1727,13 @@ export default {
 
       if (Array.isArray(this.fourposition3)) {
         this.fourposition3.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = 12 + index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
             // 修复：不要清除Vuex中的值，这样设备重新上线后可以自动恢复选择
@@ -1572,6 +1743,13 @@ export default {
 
       if (Array.isArray(this.fourposition4)) {
         this.fourposition4.forEach((item, index) => {
+          // 计算全局索引
+          const globalIndex = 18 + index;
+          // 如果该下拉框处于活跃状态（用户正在操作），则跳过清理
+          if (this.activeDropdowns[globalIndex]) {
+            return;
+          }
+
           if (item.mac && !this.macList.some(mac => mac.id === item.mac)) {
             item.mac = "";
             // 修复：不要清除Vuex中的值，这样设备重新上线后可以自动恢复选择
@@ -1599,6 +1777,11 @@ export default {
             if (deviceInGetDevices) {
               // 查找对应的multipleList位置
               const positionIndex = this.multipleList.findIndex(item => item.position === device.position && item.groupid === device.groupid);
+
+              // 如果该下拉框处于活跃状态（用户正在操作），则跳过恢复
+              if (this.activeDropdowns[positionIndex]) {
+                return;
+              }
 
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
               if (positionIndex !== -1 && !this.multipleList[positionIndex].mac) {
@@ -1630,6 +1813,11 @@ export default {
                   positionItem = this.twoposition2[positionIndex];
                   globalIndex = this.twoposition1.length + positionIndex;
                 }
+              }
+
+              // 如果该下拉框处于活跃状态（用户正在操作），则跳过恢复
+              if (this.activeDropdowns[globalIndex]) {
+                return;
               }
 
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
@@ -1676,6 +1864,11 @@ export default {
                 }
               }
 
+              // 如果该下拉框处于活跃状态（用户正在操作），则跳过恢复
+              if (this.activeDropdowns[globalIndex]) {
+                return;
+              }
+
               // 如果找到了对应位置且该位置当前为空，则恢复设备显示
               if (positionItem && !positionItem.mac) {
                 positionItem.mac = deviceInGetDevices.id;
@@ -1686,6 +1879,52 @@ export default {
       } catch (error) {
         console.error("根据competition数据恢复设备显示失败:", error);
       }
+    },
+    
+    // 获取过滤后的设备列表（排除已选择的设备）
+    getFilteredMacList(currentList, currentIndex) {
+      // 收集所有已选择的设备MAC地址，排除当前项
+      let selectedMacs = [];
+      
+      // 根据不同的比赛模式收集已选择的设备
+      if (this.typeVal == 1) {
+        // 多人对战模式
+        selectedMacs = this.multipleList
+          .filter((item, index) => item.mac && index !== currentIndex)
+          .map(item => item.mac);
+      } else if (this.typeVal == 2) {
+        // 团体赛模式
+        if (this.numberVal == 2) {
+          // 2人团体赛
+          const allPositions = [...this.twoposition1, ...this.twoposition2];
+          let globalIndex = currentIndex;
+          if (currentList === this.twoposition2) {
+            globalIndex = this.twoposition1.length + currentIndex;
+          }
+          
+          selectedMacs = allPositions
+            .filter((item, index) => item.mac && index !== globalIndex)
+            .map(item => item.mac);
+        } else if (this.numberVal == 4) {
+          // 4人团体赛
+          const allPositions = [...this.fourposition1, ...this.fourposition2, ...this.fourposition3, ...this.fourposition4];
+          let globalIndex = currentIndex;
+          if (currentList === this.fourposition2) {
+            globalIndex = this.fourposition1.length + currentIndex;
+          } else if (currentList === this.fourposition3) {
+            globalIndex = this.fourposition1.length + this.fourposition2.length + currentIndex;
+          } else if (currentList === this.fourposition4) {
+            globalIndex = this.fourposition1.length + this.fourposition2.length + this.fourposition3.length + currentIndex;
+          }
+          
+          selectedMacs = allPositions
+            .filter((item, index) => item.mac && index !== globalIndex)
+            .map(item => item.mac);
+        }
+      }
+      
+      // 返回未被选择的设备列表
+      return this.macList.filter(macItem => !selectedMacs.includes(macItem.id));
     },
   },
 };
