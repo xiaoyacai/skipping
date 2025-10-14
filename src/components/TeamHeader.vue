@@ -72,7 +72,8 @@ export default {
 
     // 初始化 lastOnlineStatus 为 Vuex 中的当前状态
     this.lastOnlineStatus = this.isOnline;
-
+    websocket.initWebSocket();
+    window.addEventListener("onmessageWS", this.handleMessage);
     // 使用全局事件监听，避免重复设置 websocket.onmessage
     this.handleWebSocketMessage = event => {
       try {
@@ -91,26 +92,15 @@ export default {
         }
         // 根据 Authentication 状态设置在线状态
         if (data.type === "deviceStatus") {
-          let newOnlineStatus = false;
-          if (data.Authentication !== "offline") {
-            newOnlineStatus = true;
-          }
+          const newOnlineStatus = data.Authentication !== "offline";
 
-          // 只有在状态真正发生变化时才更新，并添加防抖机制
-          if (this.lastOnlineStatus !== newOnlineStatus) {
-            // 清除之前的定时器
-            if (this.statusUpdateTimer) {
-              clearTimeout(this.statusUpdateTimer);
-            }
-
-            // 设置新的定时器，延迟更新状态
-            this.statusUpdateTimer = setTimeout(() => {
-              this.lastOnlineStatus = newOnlineStatus;
-              // 将在线状态存储到 Vuex 中
-              this.$store.dispatch("updateOnlineStatus", newOnlineStatus);
-            }, 300); // 300ms防抖延迟
+          // 如果状态变化，立即更新
+          if (newOnlineStatus !== this.lastOnlineStatus) {
+            this.lastOnlineStatus = newOnlineStatus;
+            this.$store.dispatch("updateOnlineStatus", newOnlineStatus);
           }
         }
+
       } catch (e) {
         console.error("处理WebSocket消息时出错:", e);
       }
@@ -131,6 +121,7 @@ export default {
     }
   },
   methods: {
+
     // 进入表格
     goExcel() {
       const message = {
@@ -157,6 +148,7 @@ export default {
 .header {
   width: 100%;
 }
+
 /* 你可以将原有样式复制到这里，或保留在父组件 */
 .logbox {
   width: 220px;

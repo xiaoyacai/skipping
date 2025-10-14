@@ -20,27 +20,18 @@
             </div>
           </div>
           <div class="viewbox">
-            <div
-              class="numbox"
-              :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-            >{{ item.jump_times }}</div>
+            <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
             <div :class="['namebox', item.device_online === 0 ? 'offline' : '']">
               <div class="imgbox">
                 <div class="nameinfo">{{ item.name }}</div>
                 <!-- 静态图片 -->
-                <img
-                  class="imgContainer"
-                  :class="{ 'gray-img': item.device_online === 0 }"
+                <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
                   v-if="item.status !== 'running' || item.device_online === 0"
-                  :src="require(`../assets/staticChild${(index % 4) + 1}.png`)"
-                />
+                  :src="require(`../assets/staticChild${(index % 4) + 1}.png`)" />
                 <!-- 动态图片 -->
-                <img
-                  class="imgContainer"
-                  :class="{ 'gray-img': item.device_online === 0 }"
+                <img class="imgContainer" :class="{ 'gray-img': item.device_online === 0 }"
                   v-if="item.status === 'running' && item.device_online === 1"
-                  :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)"
-                />
+                  :src="require(`../assets/childIcon${(index % 4) + 1}.gif`)" />
               </div>
             </div>
           </div>
@@ -77,7 +68,7 @@ export default {
   mounted() {
     // 初始化WebSocket连接
     this.initWebSocket();
-    
+
     // 从父窗口接收数据 (浏览器环境)
     window.addEventListener("message", event => {
       const receivedData = event.data;
@@ -115,10 +106,10 @@ export default {
     if (window.opener) {
       window.opener.postMessage({ type: "REQUEST_TEAM_FOUR_DATA" }, "*");
     }
-    
+
     // 添加键盘事件监听
     window.addEventListener("keydown", this.handleKeyDown);
-    
+
     // 监听全局键盘事件
     if (window.ipcRenderer) {
       window.ipcRenderer.on("global-keydown", this.handleGlobalKeyDown);
@@ -134,15 +125,15 @@ export default {
     if (websocket) {
       websocket.close();
     }
-    
+
     // 清理定时器
     if (this.fontAdjustTimer) {
       clearTimeout(this.fontAdjustTimer);
     }
-    
+
     // 移除键盘事件监听
     window.removeEventListener("keydown", this.handleKeyDown);
-    
+
     // 移除全局键盘事件监听
     if (window.ipcRenderer) {
       window.ipcRenderer.removeListener('global-keydown', this.handleGlobalKeyDown);
@@ -284,7 +275,7 @@ export default {
         });
       }, 100); // 100ms 防抖延迟
     },
-    
+
     // 处理本地键盘事件
     handleKeyDown(event) {
       // F11 切换全屏
@@ -297,7 +288,7 @@ export default {
         this.exitFullscreen();
       }
     },
-    
+
     // 处理全局键盘事件
     handleGlobalKeyDown(event, keyData) {
       // F11 切换全屏
@@ -309,7 +300,7 @@ export default {
         this.exitFullscreen();
       }
     },
-    
+
     // 切换全屏模式
     toggleFullscreen() {
       const element = document.documentElement;
@@ -319,11 +310,11 @@ export default {
         this.enterFullscreen();
       }
     },
-    
+
     // 进入全屏模式
     enterFullscreen() {
       const element = document.documentElement;
-      
+
       try {
         if (element.requestFullscreen) {
           element.requestFullscreen();
@@ -340,7 +331,7 @@ export default {
         console.warn("进入全屏失败:", error);
       }
     },
-    
+
     // 退出全屏模式
     exitFullscreen() {
       try {
@@ -357,7 +348,7 @@ export default {
         console.warn("退出全屏失败:", error);
       }
     },
-    
+
     // 尝试自动进入全屏模式
     attemptAutoFullscreen() {
       // 延迟执行以确保页面完全加载
@@ -614,9 +605,9 @@ export default {
 
 .checkView {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  width: 64%;
+  width: 70%;
   line-height: 50px;
   margin: 0 auto;
   margin-top: 5px;

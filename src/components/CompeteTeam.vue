@@ -1,44 +1,22 @@
 <template>
   <div>
-    <TeamHeader
-      :goTeam="goTeam"
-      :title="$store.state.language !== 1 ?'比赛场次' :'Competition Rounds'"
-    />
+    <TeamHeader :goTeam="goTeam" :title="$store.state.language !== 1 ? '比赛场次' : 'Competition Rounds'" />
     <Loading v-if="loading" />
     <template v-else>
       <div class="contentbox">
         <div class="operatebox">
           <div>
-            <el-select
-              popper-class="competeEight-page-dropdown"
-              v-model="groupValue"
-              :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
-              style="margin-right: 18px"
-              @change="changeGroup"
-              filterable
-              :no-data-text="language == 1 ? 'No Data' : '暂无数据'"
-            >
-              <el-option
-                v-for="item in groupList"
-                :key="item.value"
-                :label="item.value"
-                :value="item.value"
-              ></el-option>
+            <el-select popper-class="competeEight-page-dropdown" v-model="groupValue"
+              :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'" style="margin-right: 18px"
+              @change="changeGroup" filterable :no-data-text="language == 1 ? 'No Data' : '暂无数据'">
+              <el-option v-for="item in groupList" :key="item.value" :label="item.value"
+                :value="item.value"></el-option>
             </el-select>
-            <el-select
-              :no-data-text="language == 1 ? 'No Data' : '暂无数据'"
-              popper-class="competeEight-page-dropdown"
-              v-model="numberValue"
-              :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
-              @change="changeNumber"
-              filterable
-            >
-              <el-option
-                v-for="item in newNumberList"
-                :key="item.value"
-                :label="item.value"
-                :value="item.value"
-              ></el-option>
+            <el-select :no-data-text="language == 1 ? 'No Data' : '暂无数据'" popper-class="competeEight-page-dropdown"
+              v-model="numberValue" :placeholder="$store.state.language !== 1 ? '请选择' : 'Please select'"
+              @change="changeNumber" filterable>
+              <el-option v-for="item in newNumberList" :key="item.value" :label="item.value"
+                :value="item.value"></el-option>
             </el-select>
           </div>
           <div style="display: flex">
@@ -66,24 +44,12 @@
         </div>
         <!-- 表格 -->
         <div class="tablebox" @scroll="handleScroll">
-          <el-table
-            class="table-style"
-            ref="multipleTable"
-            :data="tableData"
-            row-key="id"
-            tooltip-effect="dark"
-            default-expand-all
-            style="width: 100%"
-            height="100%"
-            @selection-change="handleSelectionChange"
-            :header-cell-style="headerCellStyle"
-            :span-method="spanMethod"
-            :cell-style="cellStyle"
-            :row-class-name="tableRowClassName"
-            @row-click="handleRowClick"
-            :selectable="selectableMethod"
-            :empty-text="language == 1 ? 'No Data' : '暂无数据'"
-          >
+          <el-table class="table-style" ref="multipleTable" :data="tableData" row-key="id" tooltip-effect="dark"
+            default-expand-all style="width: 100%" height="100%" @selection-change="handleSelectionChange"
+            :header-cell-style="headerCellStyle" :span-method="spanMethod" :cell-style="cellStyle"
+            :row-class-name="tableRowClassName" @row-click="handleRowClick" :selectable="selectableMethod"
+            :empty-text="language == 1 ? 'No Data' : '暂无数据'" @cell-mouse-enter="handleCellMouseEnter"
+            @cell-mouse-leave="handleCellMouseLeave">
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column label="场次" prop="number" align="center">
               <template slot="header">
@@ -154,6 +120,7 @@ export default {
   },
   data() {
     return {
+      hoverGroupKey: null, // 当前悬停的分组 key
       goTeam: false,
       groupList: [{ value: "A" }, { value: "B" }, { value: "C" }, { value: "D" }, { value: "E" }],
       groupValue: "", // 这个将在 mounted 中从 Vuex 初始化
@@ -356,6 +323,8 @@ export default {
         this.loading = false;
       }
     },
+    cellStyle({ row, column, rowIndex, columnIndex }) {
+    },
     headerCellStyle({ row, column, rowIndex, columnIndex }) {
       return {
         color: "white",
@@ -363,15 +332,27 @@ export default {
         textAlign: "center",
       };
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) {},
-    tableRowClassName({ row, rowIndex }) {
-      // 判断当前行是否属于已选中的合并块
-      const isSelectedBlock = this.selectList.some(selected => selected.number === row.number && selected.project === row.project);
-      if (isSelectedBlock) {
-        return "selected-row";
-      }
-      return rowIndex % 2 == 0 ? "warning-row1" : "warning-row2";
+    handleCellMouseEnter(row, column, cell, event) {
+      // 记录当前悬停的分组 key
+      this.hoverGroupKey = row.groupKey;
     },
+    handleCellMouseLeave() {
+      // 鼠标移出时清空
+      this.hoverGroupKey = null;
+    },
+    tableRowClassName({ row }) {
+      const isSelectedBlock = this.selectList.some(
+        selected => selected.groupKey === row.groupKey
+      );
+      const isHoverBlock = row.groupKey === this.hoverGroupKey;
+
+      let classList = [];
+      if (isSelectedBlock) classList.push('selected-row');
+      if (isHoverBlock) classList.push('hover-row');
+
+      return classList.join(' ');
+    },
+
     handleSelectionChange(selection) {
       this.selectList = [];
       if (selection.length > 1) {
@@ -726,6 +707,7 @@ export default {
 ::v-deep .el-table__body td {
   vertical-align: middle !important;
 }
+
 .el-popper[x-placement^="bottom"] .popper__arrow::after {
   border-bottom-color: #394d7f !important;
 }
@@ -734,7 +716,7 @@ export default {
   border-bottom-color: #394d7f !important;
 }
 
-.el-table__row > td {
+.el-table__row>td {
   border: none;
 }
 
@@ -757,6 +739,7 @@ export default {
 .export {
   font-size: 14px;
 }
+
 .el-select-dropdown__item.selected {
   background-color: #233561 !important;
 }
@@ -811,7 +794,7 @@ export default {
   line-height: 70px;
 }
 
-.el-table th > .cell {
+.el-table th>.cell {
   text-align: center;
   font-size: 20px;
   height: 48px;
@@ -824,17 +807,16 @@ export default {
   color: white;
   font-size: 14px;
 }
+
 ::v-deep .el-table__body tr {
   border-bottom: 1px solid #ebeef54a !important;
 }
+
 ::v-deep .el-table tr {
   background-color: transparent !important;
 }
 
-/* 使用更具体的选择器来覆盖原有的透明背景设置 */
-::v-deep .el-table__body tr:hover > td {
-  background-color: #5a6da0 !important;
-}
+
 
 ::v-deep .el-select .el-select__caret.el-icon-arrow-up:before {
   content: "\e790";
@@ -1004,7 +986,25 @@ export default {
   font-weight: bold;
   box-sizing: border-box;
 }
+
 ::v-deep.el-table td.el-table__cell {
   border-bottom: 1px solid #ebeef527 !important;
+}
+
+/* 新增选中行高亮样式 */
+::v-deep .el-table .selected-row {
+  background-color: #233561 !important;
+  /* 高亮背景色 */
+}
+
+
+::v-deep.el-table .hover-row>td {
+  background-color: #5a6da0 !important;
+  /* 纯色底，不透明 */
+}
+
+/* 当同时是选中行 + hover 时，保持选中行样式，不让 hover 覆盖 */
+::v-deep.el-table .selected-row.hover-row>td {
+  background-color: rgba(64, 160, 255, 0) !important;
 }
 </style>
