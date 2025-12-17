@@ -81,7 +81,7 @@ export default {
           this.routers = "/groupFour";
         }
       }
-      
+
       // 根据服务器返回的语言设置更新Vuex中的语言状态
       if (res.competition_set.language !== undefined) {
         this.$store.commit("SET_LANGUAGE", res.competition_set.language);

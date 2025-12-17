@@ -29,7 +29,8 @@ const initWebSocket = async () => {
   // console.log("开始初始化 WebSocket 连接...");
 
   if ("WebSocket" in window) {
-    const wsUrl = process.env.VUE_APP_WS_URL || "ws://localhost:8091/";
+    //const wsUrl = process.env.VUE_APP_WS_URL || "ws://localhost:8091/";
+    const wsUrl = process.env.VUE_APP_WS_URL || "ws://192.168.3.166:8091/";
     //  console.log("尝试连接到 WebSocket 地址:", wsUrl);
 
     try {

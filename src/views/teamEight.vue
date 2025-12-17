@@ -355,29 +355,28 @@ export default {
         this.$nextTick(() => {
           this.matchList.forEach((item, index) => {
             const refName = `groupName${index}`;
-            const element = this.$refs[refName];
+            const elements = this.$refs[refName];
+            // 确保拿到 DOM 元素
+            const element = Array.isArray(elements) ? elements[0] : elements;
 
-            // 处理元素可能是数组的情况
-            let targetElement = element;
-            if (Array.isArray(element)) {
-              targetElement = element[0]; // 取第一个元素
-            }
+            if (element && item.group_name) {
+              // 重置字体大小以获取准确的 scrollWidth
+              const initialSize = 24;
+              element.style.fontSize = `${initialSize}px`;
 
-            // 检查是否已经调整过这个组名，避免重复调整
-            const groupKey = `${index}-${item.group_name}`;
-            if (targetElement && item.group_name && item.group_name.trim() !== "" && !this.adjustedGroupNames.has(groupKey)) {
-              try {
-                watchTextSize(targetElement, {
-                  initialSize: 24,
-                  minSize: 8,
-                  step: 1,
-                  widthThreshold: 100, // 当文字宽度超过100%时开始缩小字体
-                  text: item.group_name,
-                });
-                // 记录已调整过的组名
-                this.adjustedGroupNames.add(groupKey);
-              } catch (error) {
-                console.warn(`Failed to adjust font size for ${refName}:`, error);
+              // 获取容器可视宽度和内容实际宽度
+              const clientWidth = element.clientWidth;
+              const scrollWidth = element.scrollWidth;
+
+              // 如果内容宽度超过容器宽度
+              if (scrollWidth > clientWidth) {
+                // 计算缩放比例，预留一点 buffer (0.95)
+                const ratio = (clientWidth / scrollWidth) * 0.95;
+                let newSize = Math.floor(initialSize * ratio);
+
+                // 限制最小字号
+                newSize = Math.max(newSize, 12);
+                element.style.fontSize = `${newSize}px`;
               }
             }
           });
@@ -935,7 +934,11 @@ export default {
   letter-spacing: 2px;
   /* 字间距适当 */
   font-family: "Microsoft YaHei", "Arial", sans-serif;
-  max-width: 90%;
+  /* max-width: 90%; */
+  flex: 1;
+  width: 0; /* 关键：让flex item能正确收缩 */
+  overflow: hidden;
   white-space: nowrap;
+  font-size: 24px; /* 默认字号 */
 }
 </style>

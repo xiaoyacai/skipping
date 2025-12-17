@@ -1165,6 +1165,22 @@ export default {
 
     // 二人团队
     handleTwoChange2AndEnsure2(event, index, group) {
+      if (event) {
+        // 查找对应的 MAC 地址字符串
+        const selectedDevice = this.macList.find(item => item.id === event);
+        const macStr = selectedDevice ? selectedDevice.mac : "";
+        const wsData = {
+          type: "devicebind",
+          // mac: macStr,
+          // position: index + 1,
+          // groupid: group, // 1 或 2
+        };
+        // 发送 WebSocket 消息
+        if (this.$websocket && this.$websocket.sendWebsocket) {
+          this.$websocket.sendWebsocket(JSON.stringify(wsData));
+        }
+      }
+
       // 计算全局索引
       let globalIndex = -1;
       if (group === 1) {
@@ -1326,6 +1342,22 @@ export default {
 
     // 多人对战
     handleTwoChange1AndEnsure2(event, index) {
+      if (event) {
+        // 查找对应的 MAC 地址字符串
+        const selectedDevice = this.macList.find(item => item.id === event);
+        const macStr = selectedDevice ? selectedDevice.mac : "";
+        const wsData = {
+          type: "devicebind",
+          // mac: macStr,
+          // position: index + 1,
+          // groupid: 0,
+        };
+        // 发送 WebSocket 消息
+        if (this.$websocket && this.$websocket.sendWebsocket) {
+          this.$websocket.sendWebsocket(JSON.stringify(wsData));
+        }
+      }
+
       // 标记该下拉框为活跃状态
       this.$set(this.activeDropdowns, index, true);
 
@@ -1457,6 +1489,22 @@ export default {
 
     // 四人团队
     handleFourChangeAndEnsure2(event, index, group) {
+      if (event) {
+        // 查找对应的 MAC 地址字符串
+        const selectedDevice = this.macList.find(item => item.id === event);
+        const macStr = selectedDevice ? selectedDevice.mac : "";
+        const wsData = {
+          type: "devicebind",
+          // mac: macStr,
+          // position: index + 1,
+          // groupid: group,
+        };
+        // 发送 WebSocket 消息
+        if (this.$websocket && this.$websocket.sendWebsocket) {
+          this.$websocket.sendWebsocket(JSON.stringify(wsData));
+        }
+      }
+
       // 计算全局索引
       let globalIndex = -1;
       if (group === 1) {
@@ -1880,18 +1928,16 @@ export default {
         console.error("根据competition数据恢复设备显示失败:", error);
       }
     },
-    
+
     // 获取过滤后的设备列表（排除已选择的设备）
     getFilteredMacList(currentList, currentIndex) {
       // 收集所有已选择的设备MAC地址，排除当前项
       let selectedMacs = [];
-      
+
       // 根据不同的比赛模式收集已选择的设备
       if (this.typeVal == 1) {
         // 多人对战模式
-        selectedMacs = this.multipleList
-          .filter((item, index) => item.mac && index !== currentIndex)
-          .map(item => item.mac);
+        selectedMacs = this.multipleList.filter((item, index) => item.mac && index !== currentIndex).map(item => item.mac);
       } else if (this.typeVal == 2) {
         // 团体赛模式
         if (this.numberVal == 2) {
@@ -1901,10 +1947,8 @@ export default {
           if (currentList === this.twoposition2) {
             globalIndex = this.twoposition1.length + currentIndex;
           }
-          
-          selectedMacs = allPositions
-            .filter((item, index) => item.mac && index !== globalIndex)
-            .map(item => item.mac);
+
+          selectedMacs = allPositions.filter((item, index) => item.mac && index !== globalIndex).map(item => item.mac);
         } else if (this.numberVal == 4) {
           // 4人团体赛
           const allPositions = [...this.fourposition1, ...this.fourposition2, ...this.fourposition3, ...this.fourposition4];
@@ -1916,13 +1960,11 @@ export default {
           } else if (currentList === this.fourposition4) {
             globalIndex = this.fourposition1.length + this.fourposition2.length + this.fourposition3.length + currentIndex;
           }
-          
-          selectedMacs = allPositions
-            .filter((item, index) => item.mac && index !== globalIndex)
-            .map(item => item.mac);
+
+          selectedMacs = allPositions.filter((item, index) => item.mac && index !== globalIndex).map(item => item.mac);
         }
       }
-      
+
       // 返回未被选择的设备列表
       return this.macList.filter(macItem => !selectedMacs.includes(macItem.id));
     },

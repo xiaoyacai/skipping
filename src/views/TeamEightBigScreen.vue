@@ -97,7 +97,7 @@ export default {
 
     // 从Electron主进程接收数据 (Electron环境)
     if (window.electronAPI && window.electronAPI.receive) {
-      window.electronAPI.receive('data-from-main', (data) => {
+      window.electronAPI.receive("data-from-main", data => {
         if (data.type === "UPDATE_TEAM_EIGHT_DATA") {
           const newData = data.data;
           // 检查数据是否为数组，或者是否为Vue响应式对象但包含数组
@@ -116,10 +116,10 @@ export default {
     if (window.opener) {
       window.opener.postMessage({ type: "REQUEST_TEAM_EIGHT_DATA" }, "*");
     }
-    
+
     // 添加键盘事件监听
     window.addEventListener("keydown", this.handleKeyDown);
-    
+
     // 监听全局键盘事件
     if (window.ipcRenderer) {
       window.ipcRenderer.on("global-keydown", this.handleGlobalKeyDown);
@@ -140,13 +140,13 @@ export default {
     if (this.fontAdjustTimer) {
       clearTimeout(this.fontAdjustTimer);
     }
-    
+
     // 移除键盘事件监听
     window.removeEventListener("keydown", this.handleKeyDown);
-    
+
     // 移除全局键盘事件监听
     if (window.ipcRenderer) {
-      window.ipcRenderer.removeListener('global-keydown', this.handleGlobalKeyDown);
+      window.ipcRenderer.removeListener("global-keydown", this.handleGlobalKeyDown);
     }
   },
   methods: {
@@ -166,7 +166,6 @@ export default {
         // 添加WebSocket消息监听
         this.handleWebSocketMessage = event => {
           // TeamHeader组件会自己处理它需要的消息
-         
         };
 
         window.addEventListener("onmessageWS", this.handleWebSocketMessage);
@@ -262,7 +261,7 @@ export default {
                   initialSize: 24,
                   minSize: 8,
                   step: 1,
-                  widthThreshold: 100, // 当文字宽度超过100%时开始缩小字体
+                  widthThreshold: 85, // 当文字宽度超过100%时开始缩小字体
                   text: item.group_name,
                 });
                 // 记录已调整过的组名
@@ -275,7 +274,7 @@ export default {
         });
       }, 100); // 100ms 防抖延迟
     },
-    
+
     // 处理本地键盘事件
     handleKeyDown(event) {
       // F11 切换全屏
@@ -288,7 +287,7 @@ export default {
         this.exitFullscreen();
       }
     },
-    
+
     // 处理全局键盘事件
     handleGlobalKeyDown(event, keyData) {
       // F11 切换全屏
@@ -300,7 +299,7 @@ export default {
         this.exitFullscreen();
       }
     },
-    
+
     // 切换全屏模式
     toggleFullscreen() {
       const element = document.documentElement;
@@ -310,11 +309,11 @@ export default {
         this.enterFullscreen();
       }
     },
-    
+
     // 进入全屏模式
     enterFullscreen() {
       const element = document.documentElement;
-      
+
       try {
         if (element.requestFullscreen) {
           element.requestFullscreen();
@@ -331,7 +330,7 @@ export default {
         console.warn("进入全屏失败:", error);
       }
     },
-    
+
     // 退出全屏模式
     exitFullscreen() {
       try {
@@ -347,7 +346,7 @@ export default {
       } catch (error) {
         console.warn("退出全屏失败:", error);
       }
-    }
+    },
   },
 };
 </script>
@@ -600,6 +599,7 @@ export default {
 
 .group-name {
   color: #19e6ff;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: 2px;
   font-family: "Microsoft YaHei", "Arial", sans-serif;
