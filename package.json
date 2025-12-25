@@ -82,6 +82,9 @@
   "build": {
     "appId": "com.skipping.id",
     "productName": "skipping",
+    "directories": {
+      "output": "release"
+    },
     "files": [
       "dist/**/*",
       "background.js",

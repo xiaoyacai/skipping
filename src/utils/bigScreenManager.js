@@ -159,10 +159,8 @@ class BigScreenManager {
         if (process.env.NODE_ENV === "development") {
           ////console.log("bigScreenManager: 通过Electron API发送数据");
         }
-        window.electronAPI.sendDataToBigScreen({
-          type: this.dataType,
-          data: this.pendingData,
-        });
+        // 直接发送完整的pendingData对象
+        window.electronAPI.sendDataToBigScreen(this.pendingData);
       }
       return;
     }
@@ -174,13 +172,8 @@ class BigScreenManager {
         if (process.env.NODE_ENV === "development") {
           ////console.log("bigScreenManager: 通过postMessage发送数据");
         }
-        this.bigScreenWindow.postMessage(
-          {
-            type: this.dataType,
-            data: this.pendingData,
-          },
-          "*",
-        );
+        // 直接发送完整的pendingData对象
+        this.bigScreenWindow.postMessage(this.pendingData, "*");
       }
     }
   }

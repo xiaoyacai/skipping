@@ -1,11 +1,6 @@
 <template>
-  <MatchList
-    :peopleNum="32"
-    @data-updated="handleDataUpdated"
-    :athleteList="athleteList"
-    @checkbox-change="handleCheckboxChangeInParent"
-    @next-group="nextGroup"
-  >
+  <MatchList :peopleNum="32" @data-updated="handleDataUpdated" :athleteList="athleteList"
+    @checkbox-change="handleCheckboxChangeInParent" @next-group="nextGroup">
     <template #views>
       <div class="timebox">{{ time }}</div>
 
@@ -22,15 +17,12 @@
               <div class="calbox">{{ item.cal }}</div>
               <div class="statusbox">
                 <div class="signbox">{{ index + 1 }}</div>
-                <div class="tipsbox1" v-if="item.device_online === 1 "></div>
+                <div class="tipsbox1" v-if="item.device_online === 1"></div>
                 <div class="tipsbox2" v-else></div>
               </div>
             </div>
             <div class="viewbox" @click="toggleCheckbox(item.groups_id)">
-              <div
-                class="numbox"
-                :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-              >{{ item.jump_times }}</div>
+              <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
               <div class="groupbox">{{ item.group_name }}</div>
             </div>
@@ -40,8 +32,8 @@
     </template>
   </MatchList>
 </template>
-  
-  <script>
+
+<script>
 import MatchList from "../components/MatchList.vue";
 import bigScreenManager from "../utils/bigScreenManager";
 
@@ -59,6 +51,7 @@ export default {
       hasSetDefaultCheckAll: false,
     };
   },
+
   mounted() {
     // 监听来自大屏窗口的请求 (浏览器环境)
     window.addEventListener("message", this.handleMessage);
@@ -93,6 +86,7 @@ export default {
         {
           type: "UPDATE_TEAM_THIRTYTWO_DATA",
           data: this.data,
+          time: this.time, // 同时发送time值
         },
         "UPDATE_TEAM_THIRTYTWO_DATA",
       );
@@ -178,7 +172,7 @@ export default {
       const emptyData = [];
       for (let i = 0; i < 32; i++) {
         emptyData.push({
-          groups_id: i + 1,
+          groups_id: `empty_${i + 1}`, // 使用字符串标识空数据项，避免与真实数据ID冲突
           name: this.language !== 1 ? "No Date" : "无数据",
           group_name: "",
           jump_time: "00:00.00",
@@ -195,6 +189,27 @@ export default {
         });
       }
       return emptyData;
+    },
+
+    // 从选中的运动员数据中更新时间
+    updateTimeFromSelectedAthletes() {
+      if (this.athleteList.length === 0) {
+        this.time = 0;
+        return;
+      }
+
+      // 获取第一个被选中的运动员的groups_id
+      const firstSelectedId = this.athleteList[0];
+
+      // 在data中找到对应的运动员数据
+      const selectedAthlete = this.data.find(item => item.groups_id === firstSelectedId);
+
+      // 更新时间
+      if (selectedAthlete && selectedAthlete.jump_time) {
+        this.time = selectedAthlete.jump_time;
+      } else {
+        this.time = 0;
+      }
     },
 
     // 获取自适应数字框样式（根据屏幕大小和数字长度）
@@ -237,11 +252,12 @@ export default {
       // 数据加载完成后，隐藏loading
       this.loading = false;
       //  console.log(this.data);
-      this.time = this.data[0].jump_time;
 
       // 数据更新后设置默认全选状态
       this.$nextTick(() => {
         this.setDefaultCheckAll();
+        // 在设置默认全选后更新时间
+        this.updateTimeFromSelectedAthletes();
       });
 
       // 同时更新大屏窗口中的数据
@@ -251,6 +267,9 @@ export default {
       this.$nextTick(() => {
         this.athleteList = (this.checkList || []).map(item => Number(item));
         console.log("athleteList 更新后:", this.athleteList);
+
+        // 更新时间显示
+        this.updateTimeFromSelectedAthletes();
 
         // 检测athleteList的长度与data的长度是否不同
         // 过滤掉空数据项，只计算有效数据的长度
@@ -277,6 +296,14 @@ export default {
       // 标记用户已经操作过选择状态
       this.hasSetDefaultCheckAll = true;
 
+      // 查找对应的数据项
+      const item = this.data.find(dataItem => dataItem.groups_id === groupId);
+
+      // 如果是空数据项，不允许选中
+      if (item && item.isEmpty) {
+        return;
+      }
+
       const index = this.checkList.indexOf(groupId);
       if (index > -1) {
         // 如果已经选中，则取消选中
@@ -294,7 +321,7 @@ export default {
   },
 };
 </script>
-  <style>
+<style>
 .fullscreen-button-container {
   text-align: center;
   margin-bottom: 20px;
@@ -319,12 +346,13 @@ export default {
   width: 18px;
   height: 18px;
 }
+
 .el-checkbox .el-checkbox__inner::after {
   height: 10px;
   left: 6px;
 }
 </style>
-  <style scoped>
+<style scoped>
 ::v-deep .el-checkbox-group {
   display: flex;
   justify-content: space-between;
@@ -332,14 +360,16 @@ export default {
   color: black !important;
   font-size: 16px;
 }
+
 ::v-deep .el-checkbox__label {
   padding: 0;
   width: 0;
   font-size: 0;
 }
 </style>
-  <style lang="scss" scoped>
+<style lang="scss" scoped>
 @import "../style/common.scss";
+
 ::v-deep .el-checkbox__inner {
   width: 20px !important;
   /* 调大宽度 */
@@ -368,6 +398,7 @@ export default {
   width: 6px !important;
   height: 12px !important;
 }
+
 .timebox {
   width: 50%;
   height: 70px;
@@ -402,6 +433,7 @@ export default {
   margin-top: 10px;
   // background-color: aquamarine;
 }
+
 .rankingbox {
   width: 80px;
   height: 80px;
@@ -409,6 +441,7 @@ export default {
   bottom: 0;
   left: 0;
 }
+
 .matchbox {
   width: 210px;
   // height: 160px;
@@ -431,6 +464,7 @@ export default {
   align-items: center;
   // background-color: rgb(0, 255, 85);
 }
+
 .signbox {
   width: 30px;
   height: 30px;
@@ -445,6 +479,7 @@ export default {
   font-weight: 700;
   margin-right: 10px;
 }
+
 .tipsbox1 {
   width: 15px;
   height: 15px;
@@ -453,18 +488,21 @@ export default {
   // margin: auto 0;
   margin-top: 6px;
 }
+
 .tipsbox2 {
   width: 15px;
   height: 15px;
   background-color: #999;
   border-radius: 50%;
 }
+
 .consumebox {
   float: right;
   font-size: 18px;
   font-weight: bold;
   color: rgb(221, 221, 231);
 }
+
 .viewbox {
   width: 100%;
   height: calc(100% - 35px);
@@ -474,8 +512,9 @@ export default {
   justify-content: space-between;
   align-items: center;
 }
-.depletebox {
-}
+
+.depletebox {}
+
 .numbox {
   height: 80%;
   // flex: 1;
@@ -493,6 +532,7 @@ export default {
   font-size: 90px;
   font-weight: bold;
 }
+
 .namebox {
   width: 80%;
   // line-height: 40px;
@@ -503,6 +543,7 @@ export default {
   //   background-color: blue;
   // border-bottom: 4px solid rgb(209, 204, 226);
 }
+
 .checkView {
   height: 30px;
   width: 100%;
@@ -512,15 +553,18 @@ export default {
   //   line-height: 40px;
   margin: 0 auto;
 }
+
 .calbox {
   color: #fff;
   font-weight: bold;
   font-size: 16px;
 }
+
 .groupbox {
   font-size: 14px;
   color: #19e6ff;
 }
+
 .rankingtext {
   font-size: 36px;
 }

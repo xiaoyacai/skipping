@@ -13,15 +13,12 @@
           <div class="calbox">{{ item.cal }}</div>
           <div class="statusbox">
             <div class="signbox">{{ index + 1 }}</div>
-            <div class="tipsbox1" v-if="item.device_online === 1 "></div>
+            <div class="tipsbox1" v-if="item.device_online === 1"></div>
             <div class="tipsbox2" v-else></div>
           </div>
         </div>
         <div class="viewbox">
-          <div
-            class="numbox"
-            :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-          >{{ item.jump_times }}</div>
+          <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
           <div class="namebox">{{ item.name }}</div>
           <div class="groupbox">{{ item.group_name }}</div>
         </div>
@@ -53,6 +50,7 @@ export default {
     // 从父窗口接收数据 (浏览器环境)
     window.addEventListener("message", event => {
       const receivedData = event.data;
+
       if (receivedData.type === "UPDATE_TEAM_SIXTY_DATA") {
         const newData = receivedData.data;
         // 检查数据是否为数组，或者是否为Vue响应式对象但包含数组
@@ -60,7 +58,7 @@ export default {
           // 如果是嵌套对象，则使用newData.data
           this.data = Array.isArray(newData) ? newData : newData.data;
           if (this.data.length > 0) {
-            this.time = this.data[0].jump_time;
+            this.time = receivedData.time;
           }
         }
       }
@@ -76,7 +74,7 @@ export default {
             // 如果是嵌套对象，则使用newData.data
             this.data = Array.isArray(newData) ? newData : newData.data;
             if (this.data.length > 0) {
-              this.time = this.data[0].jump_time;
+              this.time = data.time;
             }
           }
         }
@@ -278,6 +276,7 @@ export default {
 
 <style scoped>
 @import "../style/common.scss";
+
 .timebox {
   width: 50%;
   height: 70px;

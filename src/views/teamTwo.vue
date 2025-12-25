@@ -98,19 +98,21 @@ export default {
           device_online: 0,
           jump_times: 0,
           cal: 0,
-          groups_id: 0,
+          groups_id: "empty_1", // 使用字符串标识空数据项，避免与真实数据ID冲突
           group_name: "",
           name: this.language !== 1 ? "No Date" : "无数据",
           jump_time: 0,
+          isEmpty: true,
         },
         {
           device_online: 0,
           jump_times: 0,
           cal: 0,
-          groups_id: 0,
+          groups_id: "empty_2", // 使用字符串标识空数据项，避免与真实数据ID冲突
           group_name: "",
           name: this.language !== 1 ? "No Date" : "无数据",
           jump_time: 0,
+          isEmpty: true,
         },
       ],
       peopleNum: 2,
@@ -231,7 +233,7 @@ export default {
       }
 
       // 检查是否有有效数据（至少有一个非空数据）
-      const hasValidData = this.data.some(item => item.groups_id > 0);
+      const hasValidData = this.data.some(item => !item.isEmpty);
       if (!hasValidData) {
         //   //console.log("没有有效数据项，跳过默认全选设置");
         return;
@@ -244,14 +246,16 @@ export default {
       // 将两个groupId添加到athleteList中（避免重复添加）
       const groupId1 = this.data[0].groups_id;
       const groupId2 = this.data[1].groups_id;
+      const item1 = this.data[0];
+      const item2 = this.data[1];
 
       // 清空并重新设置athleteList
       this.athleteList = [];
 
-      if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+      if (!item1.isEmpty && groupId1 && !this.athleteList.includes(groupId1)) {
         this.athleteList.push(groupId1);
       }
-      if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+      if (!item2.isEmpty && groupId2 && !this.athleteList.includes(groupId2)) {
         this.athleteList.push(groupId2);
       }
 
@@ -277,14 +281,16 @@ export default {
         // 将两个groupId添加到athleteList中（避免重复添加）
         const groupId1 = this.data[0].groups_id;
         const groupId2 = this.data[1].groups_id;
+        const item1 = this.data[0];
+        const item2 = this.data[1];
 
         // 清空并重新设置athleteList，确保数据一致性
         this.athleteList = [];
 
-        if (groupId1 > 0 && !this.athleteList.includes(groupId1)) {
+        if (!item1.isEmpty && groupId1 && !this.athleteList.includes(groupId1)) {
           this.athleteList.push(groupId1);
         }
-        if (groupId2 > 0 && !this.athleteList.includes(groupId2)) {
+        if (!item2.isEmpty && groupId2 && !this.athleteList.includes(groupId2)) {
           this.athleteList.push(groupId2);
         }
       } else {
@@ -429,6 +435,15 @@ export default {
       // 设置标志位，表示已经设置过默认全选
       this.hasSetDefaultCheckAll = true;
       if (e.target.closest(".large-checkbox")) return; // 点击的是checkbox，不做处理
+
+      // 查找对应的数据项
+      const item = this.data[groupNumber - 1];
+
+      // 如果是空数据项，不允许选中
+      if (item && item.isEmpty) {
+        return;
+      }
+
       if (groupNumber === 1) {
         this.checked = !this.checked;
         this.handleCheckedChange(this.checked, this.data[0].groups_id);

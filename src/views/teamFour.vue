@@ -287,6 +287,15 @@ export default {
     toggleCheckbox(groupId) {
       // 标记用户已经操作过选择状态
       this.hasSetDefaultCheckAll = true;
+
+      // 查找对应的数据项
+      const item = this.newTableDta.find(dataItem => dataItem.groups_id === groupId);
+
+      // 如果是空数据项，不允许选中
+      if (item && item.isEmpty) {
+        return;
+      }
+
       const index = this.checkList.indexOf(groupId);
       if (index > -1) {
         // 如果已经选中，则取消选中
@@ -306,7 +315,7 @@ export default {
       const emptyData = [];
       for (let i = 0; i < 4; i++) {
         emptyData.push({
-          groups_id: i + 1,
+          groups_id: `empty_${i + 1}`, // 使用字符串标识空数据项，避免与真实数据ID冲突
           name: this.$store.state.language === 1 ? "No Data" : "无数据",
           group_name: "",
           jump_time: "00:00.00",

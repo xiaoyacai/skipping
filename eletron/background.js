@@ -2,6 +2,9 @@ const { app, BrowserWindow, Menu, screen, ipcMain } = require("electron");
 const path = require("path");
 const url = require("url");
 const isDev = !app.isPackaged;
+// 强制打开 DevTools（需要关闭时改为 false）
+const forceOpenDevTools = false;
+const shouldOpenDevTools = forceOpenDevTools || process.argv.includes("--devtools") || process.env.ELECTRON_OPEN_DEVTOOLS === "1";
 // const isDev = true;
 let mainWindow;
 let bigScreenWindow = null;
@@ -58,6 +61,7 @@ function createBigScreenWindow(url) {
       webPreferences: {
         nodeIntegration: false, // 更安全的设置
         contextIsolation: true, // 更安全的设置
+        //  devTools: true, // 明确允许打开开发者工具（打包时也有效）
         webSecurity: !isDev, // 开发环境禁用web安全，生产环境启用
         preload: path.join(__dirname, "preload.js"), // 修正preload.js路径
       },
@@ -117,10 +121,10 @@ function createBigScreenWindow(url) {
       // 记录显示后的状态
       //console.log('窗口已显示，可见状态:', bigScreenWindow.isVisible());
 
-      // 仅在开发环境中打开开发者工具
-      if (isDev) {
-        //console.log('开发环境中打开大屏窗口开发者工具');
-        bigScreenWindow.webContents.openDevTools();
+      // 强制打开 / 可控打开 DevTools
+      if (shouldOpenDevTools) {
+        // 在全屏或打包时使用 'detach' 模式打开独立的开发者工具窗口，保证可见
+        // bigScreenWindow.webContents.openDevTools({ mode: "detach" });
       }
 
       // 延迟一点时间再进入全屏，确保窗口已在正确显示器上
@@ -151,12 +155,6 @@ function createBigScreenWindow(url) {
     bigScreenWindow.on("blur", () => {
       //console.log('大屏窗口事件: blur');
     });
-
-    // 仅在开发环境中打开开发者工具
-    if (isDev) {
-      //console.log('开发环境中打开大屏窗口开发者工具');
-      bigScreenWindow.webContents.openDevTools();
-    }
 
     // 监听窗口关闭事件
     bigScreenWindow.on("close", () => {
@@ -265,6 +263,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false, // 更安全的设置
       contextIsolation: true, // 更安全的设置
+      //  devTools: true, // 明确允许打开开发者工具（打包时也有效）
       webSecurity: !isDev, // 开发环境禁用web安全，生产环境启用
       preload: path.join(__dirname, "preload.js"), // 确保主窗口也加载preload.js
     },
@@ -291,10 +290,10 @@ function createWindow() {
   // 窗口准备好后显示
   mainWindow.once("ready-to-show", () => {
     mainWindow.show();
-    // 仅在开发环境中打开开发者工具
-    if (isDev) {
-      //console.log('开发环境中打开主窗口开发者工具');
-      mainWindow.webContents.openDevTools();
+    // 强制打开 / 可控打开 DevTools
+    if (shouldOpenDevTools) {
+      // 在全屏或打包时使用 'detach' 模式打开独立的开发者工具窗口，保证可见
+      //   mainWindow.webContents.openDevTools({ mode: "detach" });
     }
   });
 
