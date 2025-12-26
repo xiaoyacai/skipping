@@ -167,7 +167,7 @@ export default {
           while (arr.length < this.peopleNum) {
             const idx = arr.length;
             arr.push({
-              groups_id: idx + 1,
+              groups_id: `empty_${idx + 1}`, // 使用字符串前缀避免与真实数据ID冲突
               name: this.$store.state.language === 1 ? "No Data" : "无数据",
               group_name: "",
               jump_time: "00:00.00",

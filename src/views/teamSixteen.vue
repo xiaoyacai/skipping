@@ -1,11 +1,6 @@
 <template>
-  <MatchList
-    :peopleNum="16"
-    @data-updated="handleDataUpdated"
-    :athleteList="athleteList"
-    @checkbox-change="handleCheckboxChangeInParent"
-    @next-group="nextGroup"
-  >
+  <MatchList :peopleNum="16" @data-updated="handleDataUpdated" :athleteList="athleteList"
+    @checkbox-change="handleCheckboxChangeInParent" @next-group="nextGroup">
     <template #views>
       <div class="contentbox">
         <el-checkbox-group v-model="checkList" @change="handleCheckedCitiesChange">
@@ -19,23 +14,17 @@
             <div class="statusbox">
               <div class="signbox">{{ index + 1 }}</div>
               <div class="consumebox">{{ item.cal }}</div>
-              <div class="tipsbox2" v-if="item.device_online === 0 "></div>
+              <div class="tipsbox2" v-if="item.device_online === 0"></div>
               <div class="tipsbox1" v-else></div>
             </div>
 
             <div class="viewbox" @click="toggleCheckbox(item.groups_id)">
-              <div
-                class="numbox"
-                :style="getAdaptiveNumberBoxStyle(item.jump_times)"
-              >{{ item.jump_times }}</div>
+              <div class="numbox" :style="getAdaptiveNumberBoxStyle(item.jump_times)">{{ item.jump_times }}</div>
               <div class="namebox">{{ item.name }}</div>
             </div>
             <div class="checkView">
-              <div
-                class="group-name"
-                :ref="`groupName_${item.groups_id}`"
-                :style="{ fontSize: item.groupNameFontSize + 'px' }"
-              >{{ item.group_name }}</div>
+              <div class="group-name" :ref="`groupName_${item.groups_id}`"
+                :style="{ fontSize: item.groupNameFontSize + 'px' }">{{ item.group_name }}</div>
 
               <el-checkbox :label="item.groups_id" :key="item.groups_id"></el-checkbox>
             </div>
@@ -45,7 +34,7 @@
     </template>
   </MatchList>
 </template>
-  
+
 <script>
 import { mapGetters } from "vuex";
 import MatchList from "../components/MatchList.vue";
@@ -94,7 +83,7 @@ export default {
         return;
       }
 
-      ///  //console.log("尝试设置默认全选，当前数据:", this.data);
+
 
       // 检查数据是否已经加载
       if (!this.data || this.data.length === 0) {
@@ -383,12 +372,13 @@ export default {
   align-items: center;
   justify-content: center;
 }
+
 .el-checkbox .el-checkbox__inner::after {
   height: 10px;
   left: 6px;
 }
 </style>
-  <style scoped>
+<style scoped>
 ::v-deep .el-checkbox-group {
   display: flex;
   justify-content: space-between;
@@ -396,14 +386,16 @@ export default {
   color: black !important;
   font-size: 16px;
 }
+
 ::v-deep .el-checkbox__label {
   padding: 0;
   width: 0;
   font-size: 0;
 }
 </style>
-  <style lang="scss" scoped>
+<style lang="scss" scoped>
 @import "../style/common.scss";
+
 ::v-deep .el-checkbox__inner {
   width: 20px !important;
   /* 调大宽度 */
@@ -432,6 +424,7 @@ export default {
   width: 6px !important;
   height: 12px !important;
 }
+
 .timebox {
   position: absolute;
   width: 100%;
@@ -464,6 +457,7 @@ export default {
   justify-content: space-between;
   // background-color: aquamarine;
 }
+
 .matchbox {
   position: relative;
   width: 200px;
@@ -481,12 +475,14 @@ export default {
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+
 .rankingbox {
   width: 80px;
   height: 80px;
   right: 0;
   position: absolute;
 }
+
 .statusbox {
   width: 100%;
   display: flex;
@@ -496,6 +492,7 @@ export default {
   box-sizing: border-box;
   // background-color: rgb(0, 255, 85);
 }
+
 .signbox {
   width: 40px;
   height: 40px;
@@ -509,6 +506,7 @@ export default {
   color: rgb(212, 184, 242);
   font-weight: 800;
 }
+
 .tipsbox1 {
   width: 15px;
   height: 15px;
@@ -517,12 +515,14 @@ export default {
   // margin: auto 0;
   margin-top: 6px;
 }
+
 .tipsbox2 {
   width: 15px;
   height: 15px;
   background-color: #999;
   border-radius: 50%;
 }
+
 .consumebox {
   position: absolute;
   width: 100%;
@@ -532,6 +532,7 @@ export default {
   font-weight: bold;
   color: rgb(221, 221, 231);
 }
+
 .viewbox {
   cursor: pointer;
   width: 100%;
@@ -560,6 +561,7 @@ export default {
   font-size: 130px;
   font-weight: bold;
 }
+
 .namebox {
   width: 80%;
   // line-height: 40px;
@@ -569,6 +571,7 @@ export default {
   color: rgb(221, 221, 231);
   // border-bottom: 4px solid rgb(209, 204, 226);
 }
+
 .checkView {
   height: 50px;
   width: 90%;
